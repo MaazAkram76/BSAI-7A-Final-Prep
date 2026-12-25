@@ -101,7 +101,7 @@
 
   function subject(s) {
     document.title = s.name; subjectBar(s, '');
-    main.innerHTML = `<header class="hero"><h1>${s.name}</h1><p>${T(s.intro)}</p>${filterHTML([s])}</header><div class="wrap">${s.source ? `<p class="src">${T(s.source)}</p>` : ''}
+    main.innerHTML = `<header class="hero"><h1>${s.name}</h1><p>${T(s.intro)}</p>${filterHTML([s])}</header><div class="wrap"><div class="srcs">${SRC.subject(s.id)}</div>${s.source ? `<details class="info"><summary aria-label="${T('About these notes')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 11v6M12 7v.5"/></svg></summary><p>${T(s.source)}</p></details>` : ''}
       ${[0, 1].map(k => { const v = visible(s).filter(t => !!t.lab === !!k); return v.length ? `<h2 class="labhead">${T(k ? 'Lab exam practice' : 'Theory topics')}</h2><ol class="topics">${v.map(t => { const id = s.id + '-' + t.id; return `<li class="${done[id] ? 'done' : ''}"><a href="#${id}"><b>${T(t.title)}</b><span>${T(t.say)}</span></a>${tick(id, t)}</li>`; }).join('')}</ol>` : ''; }).join('') || none()}<ol class="topics"><li><a href="#${s.id}-test"><b>${T('Mixed test')}</b><span>${T('Fifteen random questions from all topics.')}</span></a></li></ol></div>`;
   }
 
@@ -115,7 +115,7 @@
     const id = s.id + '-' + t.id, i = s.topics.indexOf(t), next = s.topics[i + 1], prev = s.topics[i - 1];
     const label = () => T(done[id] ? 'Done. Click to undo' : 'I understand this topic');
     document.title = T(t.title); subjectBar(s, t.id);
-    main.innerHTML = `<header class="hero"><p class="crumb"><a href="#${s.id}">${s.name}</a></p><h1>${T(t.title)}</h1><p>${T(t.say)}</p></header>
+    main.innerHTML = `<header class="hero"><p class="crumb"><a href="#${s.id}">${s.name}</a></p><h1>${T(t.title)}</h1><p>${T(t.say)}</p>${SRC.topic(s.id, t.id)}</header>
       <article class="wrap">${T(t.html)}
       ${t.exam ? `<section><h2>${T('Exam questions with full answers')}</h2><p>${T('Write your own answer on paper first. Then open the model answer.')}</p>${t.exam.map(examHTML).join('')}</section>` : ''}
       ${t.quiz ? `<section><h2>${T('Check yourself')}</h2>${quizHTML(t.quiz, id)}</section>` : ''}
