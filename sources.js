@@ -77,7 +77,7 @@
   window.SRC = {
     FILES, FROM,
     topic: (s, t) => { const f = FROM[s] && FROM[s][t]; return f ? `<div class="srcs">${f.split(' ').map(x => { const [k, at] = x.split(':'); return chip(FILES[s][k], at); }).join('')}</div>` : ''; },
-    // Every file that at least one topic uses
-    subject: s => { const used = new Set(Object.values(FROM[s] || {}).join(' ').split(' ').map(x => x.split(':')[0])); return Object.entries(FILES[s] || {}).filter(([k]) => used.has(k)).map(([, f]) => chip(f)).join(''); }
+    // Every file that at least one topic uses. Lab manuals show in the lab section, everything else in theory.
+    subject: (s, lab) => { const used = new Set(Object.values(FROM[s] || {}).join(' ').split(' ').map(x => x.split(':')[0])); return Object.entries(FILES[s] || {}).filter(([k, f]) => used.has(k) && (f[0] === 'lab') === !!lab).map(([, f]) => chip(f)).join(''); }
   };
 })();
