@@ -72,6 +72,8 @@ fieldset button{display:block;width:100%;text-align:left;margin:6px 0;color:var(
 .calc{font-size:18px;font-weight:700;line-height:1.7;overflow-wrap:anywhere;background:var(--soft);border-radius:4px;padding:8px 14px;margin:4px 0}.sums .lab{margin-top:8px}.sums .ex{padding-top:0}.run{white-space:pre-wrap}
 .labhead{font-size:24px;margin:34px 0 0}
 @media(max-width:600px){.flow{flex-direction:column;gap:30px}.flow li{flex:none}.flow li:not(:last-child)::after{content:"↓";right:auto;left:50%;top:auto;bottom:-31px;transform:translateX(-50%)}.tl li{grid-template-columns:78px minmax(0,1fr);gap:28px}.tl li::before{left:85px}.tl li:not(:last-child)::after{left:91px}.walk{padding-inline:12px}.steps.sums>li{padding-left:44px}.bars{grid-template-columns:minmax(0,1fr) max-content}.bars .bl{grid-column:1/-1;margin-bottom:-6px}}
+#bar .who{margin-left:auto;margin-right:8px;font-weight:700;text-decoration:underline;text-underline-offset:4px}
+.acct form{max-width:440px;margin:20px 0}.acct form label{display:block;font-weight:700;margin-top:16px}.acct input:not([type=checkbox]){display:block;width:100%;font:17px "Atkinson Hyperlegible",Verdana,sans-serif;min-height:48px;padding:0 12px;margin-top:4px;border:2px solid var(--link);border-radius:4px;background:var(--bg);color:var(--ink)}.acct input[hidden]{display:none}.acct form .tick{display:flex;font-weight:400;padding:0;margin-top:6px}.hint{font-size:16px;margin:6px 0 0}.acct .go{background:var(--pen);border-color:var(--pen);color:#fff;margin-top:16px;padding:12px 22px}.acct .go:disabled{opacity:.6;cursor:wait}.msg{min-height:1.6em;margin:12px 0 0}.more{display:flex;flex-wrap:wrap;gap:4px 26px}.more a{min-height:44px;display:flex;align-items:center}.btn{display:inline-flex;align-items:center;font-weight:700;font-size:16px;min-height:44px;padding:8px 14px;border:2px solid var(--link);border-radius:4px;text-decoration:none}.btn:hover{background:var(--soft)}.acct .modes{margin-top:32px}.bl span{font-size:15px}
 @media print{#bar,.tool,.end{display:none}}
 </style>
 </head>
@@ -83,7 +85,7 @@ fieldset button{display:block;width:100%;text-align:left;margin:6px 0;color:var(
 </defs></svg>
 <div id="bar"></div>
 <div id="lost" hidden><p>Some lessons did not load. Check your internet, then reload.<br>Kuch lessons load nahi hue. Internet check karo, phir reload karo.</p><button type="button" onclick="location.reload()">Reload</button></div>
-<script>addEventListener('error',e=>{if(e.target.tagName==='SCRIPT')document.getElementById('lost').hidden=false},true)</script>
+<script>addEventListener('error',e=>{if(e.target.tagName==='SCRIPT'&&!e.target.dataset.cloud)document.getElementById('lost').hidden=false},true)</script>
 <main id="main"><p style="padding:24px">Loading your lessons…</p></main>
 <script src="calc.js"></script>
 <script src="kit.js"></script>
@@ -110,5 +112,7 @@ fieldset button{display:block;width:100%;text-align:left;margin:6px 0;color:var(
 <script src="lab-pe.js"></script>
 <script src="more-pak.js"></script>
 <script src="app.js"></script>
+<script src="cloud-config.js"></script>
+<script src="account.js"></script>
 </body>
 </html>

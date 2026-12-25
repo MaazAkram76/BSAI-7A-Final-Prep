@@ -4,10 +4,14 @@
   const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
   const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* storage is optional */ } };
   const done = load('prep-done', {}), inputs = load('prep-in', {}), dates = load('prep-dates', {}), best = load('prep-best', {});
-  let lang = load('prep-lang', 'en'), theme = load('prep-theme', ''), show = load('prep-show', 'all'), quizzes = {};
+  let lang = load('prep-lang', 'en'), theme = load('prep-theme', ''), show = load('prep-show', 'all'), quizzes = {}, soft = null;
   const T = h => lang === 'ur' ? UR.tr(h) : h, root = document.documentElement;
   const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const count = s => s.topics.filter(t => done[s.id + '-' + t.id]).length;
+
+  // account.js uses this to add accounts. Without it, every part here does nothing.
+  const APP = window.APP = { T, load, save, done, best, dates, subjects, count, pages: {}, note: () => {}, acct: () => '', bar: () => drawBar(), route: () => route() };
+  APP.refresh = () => { if (soft) return soft(); const y = scrollY; route(); scrollTo(0, y); };
 
   const daysLeft = d => { if (!d) return ''; const [y, m, x] = d.split('-').map(Number), n = new Date(), k = Math.round((new Date(y, m - 1, x) - new Date(n.getFullYear(), n.getMonth(), n.getDate())) / 864e5); return k < 0 ? 'exam over' : k === 0 ? 'exam today' : k === 1 ? 'exam tomorrow' : k + ' days left'; };
 
@@ -17,7 +21,7 @@
   new MutationObserver(paint).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
 
   function drawBar(nav = '') {
-    bar.innerHTML = `<div class="top"><a href="#home" class="brand">Finals prep</a><div class="opts"><div class="seg" role="group" aria-label="Language"><button type="button" data-lang="en" aria-pressed="${lang === 'en'}">English</button><button type="button" data-lang="ur" aria-pressed="${lang === 'ur'}">Roman Urdu</button></div><button type="button" data-theme-btn>${T(isDark() ? 'Light theme' : 'Dark theme')}</button></div></div>${nav}`;
+    bar.innerHTML = `<div class="top"><a href="#home" class="brand">Finals prep</a>${APP.acct()}<div class="opts"><div class="seg" role="group" aria-label="Language"><button type="button" data-lang="en" aria-pressed="${lang === 'en'}">English</button><button type="button" data-lang="ur" aria-pressed="${lang === 'ur'}">Roman Urdu</button></div><button type="button" data-theme-btn>${T(isDark() ? 'Light theme' : 'Dark theme')}</button></div></div>${nav}`;
   }
 
   // Lists of topics with a tick box, shown on the home page and on each subject page
@@ -49,7 +53,7 @@
       f.querySelectorAll('button').forEach(x => { x.disabled = true; if (+x.dataset.k === q.a) x.classList.add('yes'); else if (+x.dataset.k === k) x.classList.add('no'); });
       const w = f.querySelector('.why'); w.hidden = false; w.innerHTML = `<b>${T(ok ? 'Correct.' : 'Not this one.')}</b> ${T(q.w)}${q.more ? ` <a href="${q.more[0]}">${T('Read:')} ${T(q.more[1])}</a>` : ''}`;
       const s = el.querySelector('.score'); s.textContent = T(`${right} right out of ${seen} answered (${list.length} questions)`);
-      if (seen === list.length) { best[id] = Math.max(best[id] || 0, Math.round(100 * right / seen)); save('prep-best', best); s.textContent = T(`Finished: ${right} of ${list.length}. Best so far: ${best[id]}%.`); }
+      if (seen === list.length) { best[id] = Math.max(best[id] || 0, Math.round(100 * right / seen)); save('prep-best', best); APP.note('best', id, best[id]); s.textContent = T(`Finished: ${right} of ${list.length}. Best so far: ${best[id]}%.`); }
     };
     st.picks.forEach(([i, k]) => pick(el.querySelector(`fieldset[data-i="${i}"]`), k));
     el.addEventListener('click', e => {
@@ -118,13 +122,14 @@
       <div class="end">${prev ? turn('prev', `#${s.id}-${prev.id}`, 'Previous', T(prev.title)) : turn('prev', '#' + s.id, 'Previous', T('All topics'))}<button type="button" id="mark" aria-pressed="${!!done[id]}">${label()}</button>${next ? turn('next', `#${s.id}-${next.id}`, 'Next', T(next.title)) : turn('next', `#${s.id}-test`, 'Next', T('Mixed test'))}</div></article>`;
     main.querySelectorAll('.tool').forEach(mountTool); main.querySelectorAll('.walk').forEach(mountWalk);
     const q = main.querySelector('.quiz'); if (q) wireQuiz(q, t.quiz, id);
-    const m = document.getElementById('mark'); m.addEventListener('click', () => { setDone(id, !done[id]); m.textContent = label(); m.setAttribute('aria-pressed', !!done[id]); subjectBar(s, t.id); });
+    const m = document.getElementById('mark'); m.addEventListener('click', () => { setDone(id, !done[id]); soft(); });
+    soft = () => { m.textContent = label(); m.setAttribute('aria-pressed', !!done[id]); subjectBar(s, t.id); };
   }
-  const setDone = (id, on) => { if (on) done[id] = 1; else delete done[id]; save('prep-done', done); };
+  const setDone = (id, on) => { if (on) done[id] = 1; else delete done[id]; save('prep-done', done); APP.note('done', id, !!on); };
 
   function test(s) {
     const all = s.topics.flatMap(t => (t.quiz || []).map(q => ({ ...q, more: [`#${s.id}-${t.id}`, t.title] }))), id = s.id + '-test', list = quizzes[id]?.list || shuffle(all).slice(0, 15), last = s.topics[s.topics.length - 1];
-    document.title = s.name + ' test'; subjectBar(s, 'test');
+    document.title = s.name + ' test'; subjectBar(s, 'test'); soft = () => subjectBar(s, 'test');
     main.innerHTML = `<header class="hero"><p class="crumb"><a href="#${s.id}">${s.name}</a></p><h1>${T('Mixed test')}</h1><p>${T(`${list.length} questions picked at random from ${all.length}.`)}${best[id] ? ' ' + T(`Your best is ${best[id]}%.`) : ''}</p></header><div class="wrap">${quizHTML(list, id)}<div class="end">${turn('prev', `#${s.id}-${last.id}`, 'Previous', T(last.title))}<button type="button" id="again">${T('New questions')}</button>${turn('next', '#' + s.id, 'Next', T('All topics'))}</div></div>`;
     wireQuiz(main.querySelector('.quiz'), list, id);
     document.getElementById('again').addEventListener('click', () => { quizzes = {}; test(s); scrollTo(0, 0); });
@@ -132,13 +137,14 @@
 
   function route() {
     const h = location.hash.slice(1), k = h.indexOf('-'), sid = k < 0 ? h : h.slice(0, k), tid = k < 0 ? '' : h.slice(k + 1);
+    soft = null; if (APP.pages[sid]) return APP.pages[sid](tid);
     const s = subjects.find(x => x.id === sid);
     if (!s) return home();
     if (!tid) return subject(s);
     if (tid === 'test') return test(s);
     const t = s.topics.find(x => x.id === tid); t ? topic(s, t) : subject(s);
   }
-  main.addEventListener('change', e => { const k = e.target.dataset?.date; if (!k) return; dates[k] = e.target.value; save('prep-dates', dates); document.getElementById('left-' + k).textContent = T(daysLeft(dates[k])); });
+  main.addEventListener('change', e => { const k = e.target.dataset?.date; if (!k) return; dates[k] = e.target.value; save('prep-dates', dates); APP.note('date', k, dates[k]); document.getElementById('left-' + k).textContent = T(daysLeft(dates[k])); });
   main.addEventListener('change', e => {
     const id = e.target.dataset?.tick; if (!id) return; setDone(id, e.target.checked); const y = scrollY; route(); scrollTo(0, y);
     (main.querySelector(`[data-tick="${id}"]`) || main.querySelector(`[data-show="${show}"]`)).focus({ preventScroll: true });
