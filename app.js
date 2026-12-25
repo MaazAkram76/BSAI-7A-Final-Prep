@@ -40,10 +40,10 @@
 
   function home(lab) {
     document.title = T('Finals prep'); drawBar();
-    const order = subjects.filter(s => part(s, lab).length).sort((a, b) => (dates[a.id] || '9') < (dates[b.id] || '9') ? -1 : (dates[a.id] || '9') > (dates[b.id] || '9') ? 1 : 0);
+    const order = subjects.filter(s => part(s, lab).length).sort((a, b) => { const x = dates[at(a, lab)] || '9', y = dates[at(b, lab)] || '9'; return x < y ? -1 : x > y ? 1 : 0; });
     main.innerHTML = `<header class="hero"><h1>${T('After-mids finals prep')}</h1><p>${T('Pick a topic. Read the steps, try the calculator, then test yourself. Tick a topic when you finish it, and it turns yellow.')}</p>${tabs('home', lab)}${filterHTML(subjects, lab)}</header>
-    <div class="board">${order.map(s => { const v = visible(s, lab); return `<section class="subj"><div class="sh"><h2><a href="#${at(s, lab)}">${s.name}</a></h2><p>${T(`${count(s, lab)} of ${part(s, lab).length} topics done`)}</p>
-      <label for="date-${s.id}">${T('Exam date')}</label><input type="date" id="date-${s.id}" data-date="${s.id}" value="${esc(dates[s.id] || '')}"><span class="left" id="left-${s.id}">${T(daysLeft(dates[s.id]))}</span></div>
+    <div class="board">${order.map(s => { const v = visible(s, lab), k = at(s, lab); return `<section class="subj"><div class="sh"><h2><a href="#${at(s, lab)}">${s.name}</a></h2><p>${T(`${count(s, lab)} of ${part(s, lab).length} topics done`)}</p>
+      <label for="date-${k}">${T(lab ? 'Lab exam date' : part(s, 1).length ? 'Theory exam date' : 'Exam date')}</label><input type="date" id="date-${k}" data-date="${k}" value="${esc(dates[k] || '')}"><span class="left" id="left-${k}">${T(daysLeft(dates[k]))}</span></div>
       <div class="cells">${v.map(t => { const id = s.id + '-' + t.id; return `<div class="cell ${done[id] ? 'done' : ''}"><a href="#${id}">${T(t.title)}</a>${tick(id, t)}</div>`; }).join('') || none()}<a class="test" href="#${testId(s, lab)}">${T(testName(lab))}</a></div></section>`; }).join('')}</div>`;
   }
 
