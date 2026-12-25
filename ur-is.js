@@ -549,7 +549,7 @@ UR.add({"Thirteen topics from Week 9, Weeks 10 to 12 and Quiz 3.":"Week 9, Week 
 "There is no wall inside to stop the spread.":"Andar koi deewar nahi jo phailne se roke.",
 "Firewall, IDS and IPS":"Firewall, IDS aur IPS",
 "A firewall checks who may enter. An IDS warns. An IPS stops the attack.":"Firewall check karta hai ke kaun andar aa sakta hai. IDS khabardar karta hai. IPS hamla rok deta hai.",
-"The firewall and IPS stand in the road and can block. The IDS stands beside the road and only warns.":"Firewall aur IPS raaste ke beech mein khare hain aur block kar sakte hain. IDS raaste ke side par khara hai aur sirf khabardar karta hai.",
+"All traffic passes through the firewall and the IPS, so they can block it. The IDS gets only a copy, so it can only warn.":"Saari traffic firewall aur IPS se guzarti hai, is liye woh block kar sakte hain. IDS ko sirf copy milti hai, is liye woh sirf khabardar kar sakta hai.",
 "Allow or deny by rules":"Rules ke mutabiq allow ya deny",
 "Detect and warn":"Pakarta hai aur khabardar karta hai",
 "Detect and block":"Pakarta hai aur block karta hai",

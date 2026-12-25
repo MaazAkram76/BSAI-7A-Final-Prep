@@ -140,7 +140,7 @@
     ['steps', 'Step by step', '<path d="M3 20h5v-5h5v-5h5V5h3"/>'],
     ['pictures', 'Only diagrams', '<rect x="3" y="4" width="7" height="6" rx="1"/><rect x="14" y="14" width="7" height="6" rx="1"/><path d="M10 7h7.5v7M15 11.5l2.5 2.5 2.5-2.5"/>']
   ], icon = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
-  let mode = load('prep-mode', 'analogy'); if (!MODES.some(m => m[0] === mode)) mode = 'analogy';
+  let mode = load('prep-mode', 'direct'); if (!MODES.some(m => m[0] === mode)) mode = 'direct';
   const stepAt = {};
   const modeBar = () => `<div class="ways" role="group" aria-label="${T('How should it be explained?')}">${MODES.map(([k, name, d]) => `<button type="button" data-way="${k}" aria-pressed="${k === mode}">${icon(d)}<span>${T(name)}</span></button>`).join('')}</div>`;
   // The lesson text for the chosen mode, still in English
