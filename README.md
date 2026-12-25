@@ -27,6 +27,10 @@ Accounts use Supabase. They stay hidden until `cloud-config.js` has a project UR
 3. In Supabase, open Authentication, then URL Configuration, and add the address of the site.
 4. To send emails to students, connect an email service such as Resend. Resend needs a domain that you own.
 
+## Lecture files
+
+The PDFs in `slides` were made by the course teachers and are shared here with their permission. They belong to the teachers.
+
 ## Please note
 
 - Mark numbers are estimates. Topics that had no teacher slides are marked on their pages.

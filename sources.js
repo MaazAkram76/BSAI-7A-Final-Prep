@@ -1,62 +1,62 @@
 // Which lecture file each topic comes from. Shown as small icons.
-// Links open the teacher's own file in Google Drive or Classroom, so only people with access can open it.
+// Most files are PDF copies in the slides folder, shared with the teachers' permission. The icon opens the first page listed.
 (function () {
-  const D = id => `https://drive.google.com/file/d/${id}/view`, C = id => `https://classroom.google.com/c/ODg0MjEzMTI5MjQ2/a/${id}/details`;
+  const D = id => `https://drive.google.com/file/d/${id}/view`;
   // key: [icon, short name, file name, link]
   const FILES = {
     is: {
-      w5: ['slides', 'Week 5', 'Week 5 Additiona.pptx', D('1xK8zR0nPUAZaKBa-2stEPEyxI5hCDia-')],
-      w7: ['slides', 'Week 7', 'IS-Week7.pptx', D('1zFT-PULSM80H6ngt36rmLLv6Gi1Zq3Nr')],
-      w9: ['slides', 'Week 9', 'IS-Week9.pptx', D('1kgKSDO8zqny80QzrVBh0nq66gL5RrVQV')],
-      w10: ['slides', 'Week 10–12', 'Week 10 11 12.pptx', D('17rD1VQU17VC9wqOSDaL4tZ39j_IepHUZ')],
-      l6: ['lab', 'Lab 6', 'Lab_6_IDS_IPS.docx', C('ODI2ODA1MTExNDkw')],
-      l7: ['lab', 'Lab 7', 'Lab_7_Cryptography_Fundamentals.docx', D('16KnMGrfOqYlwijtFNnW5c1vSVCGeBoFC')],
-      l8: ['lab', 'Lab 8', 'Lab_8_RSA_Algorithm.docx', C('OTAwMzkzODEzNjAx')],
-      l9: ['lab', 'Lab 9', 'Lab_9_Elliptic_Curve_Cryptography.docx', D('1fVSle80jeAOpUEMEOlIqp_hDfTktFZ8i')],
-      l10: ['lab', 'Lab 10', 'Lab_10_Firewalls.docx', C('OTAyMDUwNDkzNzYz')],
-      l11: ['lab', 'Lab 11', 'Lab_11_Authentication_Access_Control.docx', C('OTAyMDQ4ODUxNTUz')],
-      l12: ['lab', 'Lab 12', 'Lab_12_Public_Key_Infrastructure.docx', C('OTAyMDUwNjM2NzMw')]
+      w5: ['slides', 'Week 5', 'Week 5 Additiona.pptx', 'slides/is/Week-5.pdf'],
+      w7: ['slides', 'Week 7', 'IS-Week7.pptx', 'slides/is/Week-7.pdf'],
+      w9: ['slides', 'Week 9', 'IS-Week9.pptx', 'slides/is/Week-9.pdf'],
+      w10: ['slides', 'Week 10–12', 'Week 10 11 12.pptx', 'slides/is/Week-10-12.pdf'],
+      l6: ['lab', 'Lab 6', 'Lab_6_IDS_IPS.docx', 'slides/is/Lab-6.pdf'],
+      l7: ['lab', 'Lab 7', 'Lab_7_Cryptography_Fundamentals.docx', 'slides/is/Lab-7.pdf'],
+      l8: ['lab', 'Lab 8', 'Lab_8_RSA_Algorithm.docx', 'slides/is/Lab-8.pdf'],
+      l9: ['lab', 'Lab 9', 'Lab_9_Elliptic_Curve_Cryptography.docx', 'slides/is/Lab-9.pdf'],
+      l10: ['lab', 'Lab 10', 'Lab_10_Firewalls.docx', 'slides/is/Lab-10.pdf'],
+      l11: ['lab', 'Lab 11', 'Lab_11_Authentication_Access_Control.docx', 'slides/is/Lab-11.pdf'],
+      l12: ['lab', 'Lab 12', 'Lab_12_Public_Key_Infrastructure.docx', 'slides/is/Lab-12.pdf']
     },
     pdc: {
-      mpi: ['slides', 'MPI II', 'PDC_MPI_II_Collectives_Decomposition.pptx', D('1hS8ApLokkAsDgWN2NX8LCdpyvJsGBU0q')],
-      c1: ['slides', 'CUDA I', 'PDC_Week__CUDA_10_Fundamentals.pptx', D('1_JkX52OGw7jSaIjCCh6ygTcukWtreWLS')],
-      c2: ['slides', 'CUDA II', 'PDC_Week_11_CUDA_II.pptx', D('1NfS0pWmQ1KCRDZcAKxezz8hOkz-tjHoH')],
-      c3: ['slides', 'CUDA III', 'PDC_WEEK14_CUDA_III.pptx', D('1aEmd308UGVlvk-vFM54mgEwmk8hnZIYU')],
-      l9: ['lab', 'MPI lab', 'PDC__09_MPI_II_Lab.pdf', D('1z2B6l6dzxcAbuTlezmqS-VPul5-efD6b')],
-      l10: ['lab', 'CUDA I lab', 'PDC_CUDA_I_Lab10.pdf', D('1kXGWuY5RAfkSHKLQmAgfbDqtdmAL9luC')],
-      l11: ['lab', '2D arrays lab', 'PDC_Lab11_CUDA_II_2D_Arrays.pdf', D('1ZE2IV5VTVPoWLD2va-BUr5ChY__NzuLD')],
-      l11b: ['lab', 'Matrix lab', 'PDC_CUDA_Lab_11_CUDA_Cores_Matrix_Operations_BW.pdf', D('1NsHYao9X_Cm8IeheajzmKmYCLvm3Z1QF')],
-      l12: ['lab', 'CUDA memory lab', 'PDC_CUDA_III.pdf', D('1IBR-3SXyhH7NLfpVBdp3CmzfOKgM6vr8')]
+      mpi: ['slides', 'MPI II', 'PDC_MPI_II_Collectives_Decomposition.pptx', 'slides/pdc/MPI-II.pdf'],
+      c1: ['slides', 'CUDA I', 'PDC_Week__CUDA_10_Fundamentals.pptx', 'slides/pdc/CUDA-I.pdf'],
+      c2: ['slides', 'CUDA II', 'PDC_Week_11_CUDA_II.pptx', 'slides/pdc/CUDA-II.pdf'],
+      c3: ['slides', 'CUDA III', 'PDC_WEEK14_CUDA_III.pptx', 'slides/pdc/CUDA-III.pdf'],
+      l9: ['lab', 'MPI lab', 'PDC__09_MPI_II_Lab.pdf', 'slides/pdc/MPI-lab.pdf'],
+      l10: ['lab', 'CUDA I lab', 'PDC_CUDA_I_Lab10.pdf', 'slides/pdc/CUDA-I-lab.pdf'],
+      l11: ['lab', '2D arrays lab', 'PDC_Lab11_CUDA_II_2D_Arrays.pdf', 'slides/pdc/2D-arrays-lab.pdf'],
+      l11b: ['lab', 'Matrix lab', 'PDC_CUDA_Lab_11_CUDA_Cores_Matrix_Operations_BW.pdf', 'slides/pdc/Matrix-lab.pdf'],
+      l12: ['lab', 'CUDA memory lab', 'PDC_CUDA_III.pdf', 'slides/pdc/CUDA-memory-lab.pdf']
     },
     ai: {
       ab: ['slides', 'Arduino Basics', 'Arduino-Basics.pptx', D('1BwWSjjIcR5s-N1oRaBfqLdG9phuzLqY2')],
-      hw: ['slides', 'Hardware', 'Arduino & Hardware Interfaces for AI Systems.pptx', D('1dzsIhjgEsNlw2IHqZa0lwbv7PFF5CXj1')],
-      sys: ['slides', 'AI + Arduino', 'AI + Arduino System Architecture.pptx', D('1ZyA29QPof0v_DaLQufnK_Q__MUk8x91o')],
-      act: ['doc', 'Class activity', 'AI316_Arduino_Integration_Class_Activity.docx', D('1bJvnb2oe8pjHnrxOclB6TNkC5MQ-KH0t')],
-      l7: ['lab', 'Lab 7', 'Lab_07_Streamlit_Reactive_Dashboards_Step_by_Step_Manual.docx', D('1AKaHfMJ9djJ52RVWmhWC6O6zn5mhmd55')],
-      l8: ['lab', 'Lab 8', 'Week_08_Data_Logging_SQLite_AI_Analytics_Lab_Manual-1.docx', D('1tWjA2vMSsSyCd4XoAU6f31-IW5aMrnT_')],
-      l10: ['lab', 'Lab 10', 'Lab_10_Microcontroller_Arduino_Ecosystem_AI_Projects.docx', D('1sUSlMkwZ0ZEl5eeIm56Hd5AsUmWrUKgD')],
-      l11: ['lab', 'Lab 11', 'Lab_11_AI_Based_Sensor_Data_Acquisition.docx', D('14VcmnZuLvDptyjdo05IhHLbupfyF_zHQ')],
-      l12: ['lab', 'Lab 12', 'Lab_12_Actuation_AI_Controlled_Hardware.docx', D('1-BaQcgqJeMoTXb1c7v8xlo4wn9yc9J2T')],
-      l13: ['lab', 'Lab 13', 'Lab_13_Sensor_Fusion_AI_Based_Control.docx', D('1YeAgzQLJ47p1FmVDt8VKrgSVM7uotIHc')],
-      l14: ['lab', 'Lab 14', 'Lab_14_AI_APIs_Deployment_Application_Packaging.docx', D('17wj6KjTUXhZVoO_wFMZxVP2jyM922aDN')]
+      hw: ['slides', 'Hardware', 'Arduino & Hardware Interfaces for AI Systems.pptx', 'slides/ai/Hardware.pdf'],
+      sys: ['slides', 'AI + Arduino', 'AI + Arduino System Architecture.pptx', 'slides/ai/AI-and-Arduino.pdf'],
+      act: ['doc', 'Class activity', 'AI316_Arduino_Integration_Class_Activity.docx', 'slides/ai/Class-activity.pdf'],
+      l7: ['lab', 'Lab 7', 'Lab_07_Streamlit_Reactive_Dashboards_Step_by_Step_Manual.docx', 'slides/ai/Lab-7.pdf'],
+      l8: ['lab', 'Lab 8', 'Week_08_Data_Logging_SQLite_AI_Analytics_Lab_Manual-1.docx', 'slides/ai/Lab-8.pdf'],
+      l10: ['lab', 'Lab 10', 'Lab_10_Microcontroller_Arduino_Ecosystem_AI_Projects.docx', 'slides/ai/Lab-10.pdf'],
+      l11: ['lab', 'Lab 11', 'Lab_11_AI_Based_Sensor_Data_Acquisition.docx', 'slides/ai/Lab-11.pdf'],
+      l12: ['lab', 'Lab 12', 'Lab_12_Actuation_AI_Controlled_Hardware.docx', 'slides/ai/Lab-12.pdf'],
+      l13: ['lab', 'Lab 13', 'Lab_13_Sensor_Fusion_AI_Based_Control.docx', 'slides/ai/Lab-13.pdf'],
+      l14: ['lab', 'Lab 14', 'Lab_14_AI_APIs_Deployment_Application_Packaging.docx', 'slides/ai/Lab-14.pdf']
     },
     pe: {
-      n: ['doc', 'Notes', 'LLM_Architectures_and_Prompt_Engineering_Student_Notes (1).docx', D('1nUnyPoaqch7INdny_WEYahRmVfDcro1q')],
-      p3: ['doc', 'Lecture 3', 'Lecture 3 Prompt Engineering.docx', D('1grP0nYIE-js6K3HCkAh6x-TGxxH6kF2E')],
-      l10: ['lab', 'Lab 10', 'Lab Manual 10 Transformer_Encoder_Decoder.pdf', D('1qfKXx1ay_DFI47ynJ4O1Cttt-9wptQ0a')],
-      l11: ['lab', 'Lab 11', 'Lab Manual 11 Prompt_Engineering_Basic.pdf', D('1oNQKGBWZAJNNgpK4DwTEbkOskeBruDRH')],
-      l12: ['lab', 'Lab 12', 'Lab Manual 12 Build_chatbot_using_llm_apis.pdf', D('1csswuYaRdJVWBdmhBsJ7rpY1UsAiLK95')],
-      l13: ['lab', 'Lab 13', 'Lab Manual 13 Building a Domain-Specific Chatbot with RAG.pdf', D('1z_0wqRtxxanNV6ULZnmhSHbpPr2S64Pe')],
-      l14: ['lab', 'Lab 14', 'Lab Manual 14 Prompt Techniques.pdf', D('1oKuoDdvrxElxS52OdlHfN1cCD8vJihj7')],
-      o: ['outline', 'Outline', 'Prompt_Engineering_and_LLMs_Course & Lab_Outline (1).docx', D('1mgJX0CIJVb36Jwbd0wFqXN50aDaCtGgd')]
+      n: ['doc', 'Notes', 'LLM_Architectures_and_Prompt_Engineering_Student_Notes (1).docx', 'slides/pe/Notes.pdf'],
+      p3: ['doc', 'Lecture 3', 'Lecture 3 Prompt Engineering.docx', 'slides/pe/Lecture-3.pdf'],
+      l10: ['lab', 'Lab 10', 'Lab Manual 10 Transformer_Encoder_Decoder.pdf', 'slides/pe/Lab-10.pdf'],
+      l11: ['lab', 'Lab 11', 'Lab Manual 11 Prompt_Engineering_Basic.pdf', 'slides/pe/Lab-11.pdf'],
+      l12: ['lab', 'Lab 12', 'Lab Manual 12 Build_chatbot_using_llm_apis.pdf', 'slides/pe/Lab-12.pdf'],
+      l13: ['lab', 'Lab 13', 'Lab Manual 13 Building a Domain-Specific Chatbot with RAG.pdf', 'slides/pe/Lab-13.pdf'],
+      l14: ['lab', 'Lab 14', 'Lab Manual 14 Prompt Techniques.pdf', 'slides/pe/Lab-14.pdf'],
+      o: ['outline', 'Outline', 'Prompt_Engineering_and_LLMs_Course & Lab_Outline (1).docx', 'slides/pe/Outline.pdf']
     },
     pak: {
-      e: ['slides', 'Economy', 'Pakistan Economy and State Institutions pptx.pptx', D('1-TauTKkqKd6uVo1BQFuIZzP51U-DxJVL')],
-      c: ['slides', 'CPEC', 'CPEC_and_Its_Significance_HU115.pptx', D('1eXTWmY7iGpAY61LlT2CiKgE0t7Pjkx1G')],
-      f: ['slides', 'Foreign Policy', 'Foreign_Policy_of_Pakistan.pptx', D('1v-4VTMoCeFHgB63RDwe33Q7HwTdTWuyI')],
-      w: ['slides', 'War on Terror', 'War_on_Terror_and_Role_of_Pakistan.pptx', D('1EN2vhAcJ3mKP2lZVtzWtQbjd-iMTPpXI')],
-      o: ['outline', 'Outline', '2. Updated Pakistan studies HU-115-29 Jan 2026.docx', D('1LWckt2HclT3Hnbq0iYLpPUWIBV6b_nnR')]
+      e: ['slides', 'Economy', 'Pakistan Economy and State Institutions pptx.pptx', 'slides/pak/Economy.pdf'],
+      c: ['slides', 'CPEC', 'CPEC_and_Its_Significance_HU115.pptx', 'slides/pak/CPEC.pdf'],
+      f: ['slides', 'Foreign Policy', 'Foreign_Policy_of_Pakistan.pptx', 'slides/pak/Foreign-Policy.pdf'],
+      w: ['slides', 'War on Terror', 'War_on_Terror_and_Role_of_Pakistan.pptx', 'slides/pak/War-on-Terror.pdf'],
+      o: ['outline', 'Outline', '2. Updated Pakistan studies HU-115-29 Jan 2026.docx', 'slides/pak/Outline.pdf']
     }
   };
   // topic: "file:pages file:pages"
@@ -73,7 +73,7 @@
     lab: '<path d="M9 3h6M10 3v6l-5 10a1.4 1.4 0 0 0 1.3 2h11.4a1.4 1.4 0 0 0 1.3-2L14 9V3M7.5 15h9"/>',
     outline: '<path d="M5 4h14v17H5zM9 2h6v4H9zM8 11h1M12 11h4M8 16h1M12 16h4"/>'
   };
-  const chip = ([icon, name, file, url], at) => { const say = K.esc(`${file}${at ? ', ' + at.replace(/,/g, ', ') : ''}`); return `<a class="src-i" href="${url}" target="_blank" rel="noopener" title="${say}" aria-label="${say}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[icon]}</svg><span>${name}</span>${at ? `<b>${at.replace(/,/g, ', ')}</b>` : ''}</a>`; };
+  const chip = ([icon, name, file, url], at) => { const say = K.esc(`${file}${at ? ', ' + at.replace(/,/g, ', ') : ''}`); return `<a class="src-i" href="${url}${at && url.endsWith('.pdf') ? '#page=' + parseInt(at) : ''}" target="_blank" rel="noopener" title="${say}" aria-label="${say}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[icon]}</svg><span>${name}</span>${at ? `<b>${at.replace(/,/g, ', ')}</b>` : ''}</a>`; };
   window.SRC = {
     FILES, FROM,
     topic: (s, t) => { const f = FROM[s] && FROM[s][t]; return f ? `<div class="srcs">${f.split(' ').map(x => { const [k, at] = x.split(':'); return chip(FILES[s][k], at); }).join('')}</div>` : ''; },
