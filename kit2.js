@@ -5,7 +5,7 @@
   const ps = a => [].concat(a).map(x => `<p>${b(x)}</p>`).join('');
   const h2 = s => `<h2>${b(s)}</h2>`, h3 = s => `<h3>${b(s)}</h3>`;
   const cap = c => c ? `<figcaption>${b(c)}</figcaption>` : '';
-  const mood = s => { const m = { '!': 'bad', '+': 'ok', '*': 'hot' }[s[0]]; return m ? [m, s.slice(1)] : ['', s]; };
+  const mood = s => { const m = { '!': 'bad', '+': 'ok', '*': 'hot' }[s[0]]; return m ? [m, s.slice(1).replace('¦' + s[0], '¦')] : ['', s]; };
   UR.add({ 'Understand it from zero': 'Zero se samjho', 'In one line': 'Ek line mein', 'What you see when it runs': 'Chalane par yeh nazar aata hai', 'Start again from the first box.': 'Phir pehle dabbe se dobara shuru.', 'Final answer': 'Aakhri jawab',
     'Explain every line': 'Har line samjhao', 'Fill the blanks': 'Khaali jagah bharo', 'Write from memory': 'Yaad se likho', 'Explain every step': 'Har step samjhao', 'Solve it yourself': 'Khud hal karo', 'Copy the code': 'Code copy karo', 'Copied': 'Copy ho gaya', 'Check my answers': 'Mere jawab check karo', 'Show the answers': 'Jawab dikhao', 'Show this line': 'Yeh line dikhao', 'Show this step': 'Yeh step dikhao',
     'Type the missing words. Capital and small letters matter.': 'Missing alfaaz likho. Bare aur chhote huroof ka farq parta hai.', 'Read what each part must do. Write the code on paper. Then look.': 'Parho ke har hissa kya karta hai. Code kaghaz par likho. Phir dekho.', 'Do each step on paper first. Then look.': 'Pehle har step kaghaz par karo. Phir dekho.', 'Why:': 'Kyun:', 'How do you want to study it?': 'Kaise parhna hai?', 'Question': 'Sawal', 'Missing word': 'Missing lafz', 'Lab exam practice': 'Lab exam ki tayyari', 'Theory topics': 'Theory ke topics' },

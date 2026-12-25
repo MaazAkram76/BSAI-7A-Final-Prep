@@ -86,7 +86,7 @@
   const ways = {};
   function mountWalk(el) {
     const id = el.dataset.walk, w = PREP.walks[id];
-    const draw = () => { el.innerHTML = T(K.walkHTML(w, ways[id] || 'explain')); el.querySelectorAll('.gap').forEach(x => x.setAttribute('aria-label', T('Missing word'))); };
+    const draw = () => { const h = K.walkHTML(w, ways[id] || (mode === 'revision' ? 'memory' : 'explain')); el.innerHTML = T(mode === 'direct' || mode === 'revision' ? K.direct(h) : h); el.querySelectorAll('.gap').forEach(x => x.setAttribute('aria-label', T('Missing word'))); };
     el.addEventListener('click', e => {
       const b = e.target.closest('button'); if (!b) return;
       const gaps = [...el.querySelectorAll('.gap')], same = s => s.replace(/\s+/g, '');
@@ -122,15 +122,81 @@
     const label = () => T(done[id] ? 'Done. Click to undo' : 'I understand this topic');
     document.title = T(t.title); subjectBar(s, t.id, lab);
     main.innerHTML = `<header class="hero">${crumb(s, lab)}<h1>${T(t.title)}</h1><p>${T(t.say)}</p>${SRC.topic(s.id, t.id)}</header>
-      <article class="wrap">${T(t.html)}
-      ${t.exam ? `<section><h2>${T('Exam questions with full answers')}</h2><p>${T('Write your own answer on paper first. Then open the model answer.')}</p>${t.exam.map(examHTML).join('')}</section>` : ''}
-      ${t.quiz ? `<section><h2>${T('Check yourself')}</h2>${quizHTML(t.quiz, id)}</section>` : ''}
-      <div class="end">${prev ? turn('prev', `#${s.id}-${prev.id}`, 'Previous', T(prev.title)) : turn('prev', '#' + at(s, lab), 'Previous', T('All topics'))}<button type="button" id="mark" aria-pressed="${!!done[id]}">${label()}</button>${next ? turn('next', `#${s.id}-${next.id}`, 'Next', T(next.title)) : turn('next', '#' + testId(s, lab), 'Next', T(testName(lab)))}</div></article>`;
+      <article class="wrap way-${mode}">${modeBar()}${T(lesson(s, t))}
+      ${t.exam && mode !== 'pictures' ? `<section><h2>${T('Exam questions with full answers')}</h2><p>${T('Write your own answer on paper first. Then open the model answer.')}</p>${t.exam.map(examHTML).join('')}</section>` : ''}
+      ${t.quiz && mode !== 'pictures' ? `<section><h2>${T('Check yourself')}</h2>${quizHTML(t.quiz, id)}</section>` : ''}
+      ${mode === 'steps' ? `<div class="stepper"><span class="track"><i></i></span><button type="button" data-step="-1" aria-label="${T('Previous step')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><b aria-live="polite"></b><button type="button" data-step="1">${T('Next step')}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>` : ''}<div class="end">${prev ? turn('prev', `#${s.id}-${prev.id}`, 'Previous', T(prev.title)) : turn('prev', '#' + at(s, lab), 'Previous', T('All topics'))}<button type="button" id="mark" aria-pressed="${!!done[id]}">${label()}</button>${next ? turn('next', `#${s.id}-${next.id}`, 'Next', T(next.title)) : turn('next', '#' + testId(s, lab), 'Next', T(testName(lab)))}</div></article>`;
     main.querySelectorAll('.tool').forEach(mountTool); main.querySelectorAll('.walk').forEach(mountWalk);
     const q = main.querySelector('.quiz'); if (q) wireQuiz(q, t.quiz, id);
+    if (mode === 'steps') stepper(id);
     const m = document.getElementById('mark'); m.addEventListener('click', () => { setDone(id, !done[id]); soft(); });
     soft = () => { m.textContent = label(); m.setAttribute('aria-pressed', !!done[id]); subjectBar(s, t.id, lab); };
   }
+  // Five ways to read the same lesson. The chosen one stays for every page.
+  const MODES = [
+    ['analogy', 'Analogy', '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/>'],
+    ['direct', 'No analogy', '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/>'],
+    ['revision', 'Revision', '<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>'],
+    ['steps', 'Step by step', '<path d="M3 20h5v-5h5v-5h5V5h3"/>'],
+    ['pictures', 'Only diagrams', '<rect x="3" y="4" width="7" height="6" rx="1"/><rect x="14" y="14" width="7" height="6" rx="1"/><path d="M10 7h7.5v7M15 11.5l2.5 2.5 2.5-2.5"/>']
+  ], icon = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+  let mode = load('prep-mode', 'analogy'); if (!MODES.some(m => m[0] === mode)) mode = 'analogy';
+  const stepAt = {};
+  const modeBar = () => `<div class="ways" role="group" aria-label="${T('How should it be explained?')}">${MODES.map(([k, name, d]) => `<button type="button" data-way="${k}" aria-pressed="${k === mode}">${icon(d)}<span>${T(name)}</span></button>`).join('')}</div>`;
+  // The lesson text for the chosen mode, still in English
+  function lesson(s, t) {
+    const x = PREP.extra[s.id + '-' + t.id], START = /<section class="start">[\s\S]*?<\/section>/, key = x.key ? `<p class="key">${x.key}</p>` : (t.html.match(START)?.[0].match(/<p class="key">[\s\S]*?<\/p>/) || [''])[0];
+    if (mode === 'analogy' || mode === 'steps') return t.html;
+    const box = document.createElement('template'); box.innerHTML = t.html;
+    const all = q => [...box.content.querySelectorAll(q)].map(e => e.outerHTML).join('');
+    const facts = `<section class="start"><h2>The facts</h2>${x.plain.map(p => `<p>${p}</p>`).join('')}${key ? `<p class="lab">In one line</p>${key}` : ''}</section>`;
+    if (mode === 'direct') { const pics = (t.html.match(START)?.[0].match(/<figure[\s\S]*<\/figure>/) || [''])[0]; return facts + pics + K.direct(t.html.replace(START, '')); }
+    if (mode === 'pictures') return all('figure') + x.pics.join('');
+    // Revision: facts, words, tables, step names, code from memory, mistakes
+    const names = [...box.content.querySelectorAll('ol.steps')].filter(o => !o.closest('.proof')).map(o => `<ol class="steps short">${[...o.querySelectorAll(':scope > li > b')].map(e => `<li>${e.outerHTML}</li>`).join('')}</ol>`).join('');
+    const keys = [...box.content.querySelectorAll('.key')].filter(e => !e.closest('.start')).map(e => e.outerHTML).join('');
+    return K.direct(facts + keys + all('.words') + names + all('.tw') + all('.walk') + all('.trap'));
+  }
+  // Step by step: one small piece at a time, with a button for the next piece
+  function stepper(id) {
+    const art = main.querySelector('article'), bits = [];
+    const add = e => { const kids = e.matches('ol.steps, ol.lines, .walk, section, ul, .words, .quiz') ? [...e.children] : []; if (e.matches('.ways, .end, .stepper')) return; if (!kids.length) return bits.push([e]); e.matches('section, .walk, .quiz') ? kids.forEach(add) : kids.forEach(k => bits.push([k])); };
+    [...art.children].forEach(add);
+    // A heading or a small label always comes together with what follows it
+    const list = []; let hold = []; for (const [e] of bits) { hold.push(e); if (!e.matches('h2, h3, h4, .lab, .modes, .score, legend') && e.textContent.trim() + e.innerHTML) { list.push(hold); hold = []; } } if (hold.length) (list[list.length - 1] || []).push(...hold);
+    const nav = art.querySelector('.stepper'), end = art.querySelector('.end'), n = list.length; let at = Math.min(stepAt[id] || 1, n);
+    const shells = [...art.querySelectorAll('section, .walk, .quiz, ol, ul, dl')].filter(e => !e.closest('.end'));
+    const paintStep = () => {
+      list.forEach((l, i) => l.forEach(e => e.classList.toggle('later', i >= at)));
+      shells.forEach(e => e.classList.toggle('later', !!e.children.length && [...e.children].every(c => c.classList.contains('later'))));
+      shells.slice().reverse().forEach(e => e.classList.toggle('later', !!e.children.length && [...e.children].every(c => c.classList.contains('later'))));
+      nav.querySelector('i').style.width = 100 * at / n + '%'; nav.querySelector('b').textContent = `${at} / ${n}`;
+      nav.querySelector('[data-step="-1"]').disabled = at < 2; nav.querySelector('[data-step="1"]').disabled = at >= n; end.classList.toggle('later', at < n);
+    };
+    nav.addEventListener('click', e => {
+      const b = e.target.closest('[data-step]'); if (!b) return; at = Math.max(1, Math.min(n, at + +b.dataset.step)); stepAt[id] = at; paintStep();
+      const now = list[at - 1][0]; now.scrollIntoView({ block: 'center', behavior: calm() ? 'auto' : 'smooth' });
+      if (+b.dataset.step > 0) { list[at - 1].forEach(x => { x.classList.remove('fresh'); void x.offsetWidth; x.classList.add('fresh'); }); }
+    });
+    paintStep();
+  }
+  const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // The game screen between two modes: panels close, the new mode lands, panels open
+  let playing = null;
+  function newMode(k, swap) {
+    playing?.(); const n = MODES.findIndex(m => m[0] === k), [, name, d] = MODES[n], el = document.createElement('div');
+    el.className = 'nm'; el.setAttribute('role', 'status');
+    el.innerHTML = `<i class="p1"></i><i class="p2"></i><i class="p3"></i><div class="nm-in"><p class="nm-top">${T('New mode')}</p><div class="nm-badge">${Array.from({ length: 12 }, (_, i) => `<s style="--a:${i * 30}deg;--d:${i % 3 * 40}ms"></s>`).join('')}<div>${icon(d)}</div></div><p class="nm-name">${[...T(name)].map((c, i) => `<span style="--i:${i}">${c === ' ' ? '&nbsp;' : esc(c)}</span>`).join('')}</p><div class="nm-lv">${MODES.map((_, i) => `<u class="${i === n ? 'on' : ''}"></u>`).join('')}</div></div>`;
+    document.body.append(el); let swapped = false; const go = () => { if (!swapped) { swapped = true; swap(); } };
+    const a = setTimeout(go, calm() ? 0 : 420), z = setTimeout(() => playing?.(), calm() ? 900 : 1900);
+    playing = () => { clearTimeout(a); clearTimeout(z); playing = null; go(); el.remove(); };
+    el.addEventListener('click', () => playing?.());
+  }
+  main.addEventListener('click', e => {
+    const b = e.target.closest('[data-way]'); if (!b || b.dataset.way === mode) return; const k = b.dataset.way;
+    newMode(k, () => { mode = k; save('prep-mode', mode); if (mode === 'steps') for (const x in stepAt) delete stepAt[x]; route(); const w = main.querySelector('.ways'); if (!w) return; scrollTo(0, w.getBoundingClientRect().top + scrollY - bar.offsetHeight - 8); w.querySelector(`[data-way="${mode}"]`).focus({ preventScroll: true }); });
+  });
+  addEventListener('keydown', e => { if (e.key === 'Escape') playing?.(); });
   const setDone = (id, on) => { if (on) done[id] = 1; else delete done[id]; save('prep-done', done); APP.note('done', id, !!on); };
 
   function test(s, lab) {
