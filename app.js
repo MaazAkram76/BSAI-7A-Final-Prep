@@ -1,0 +1,164 @@
+// Page engine: routing, saved progress, quizzes and calculators.
+{
+  const { subjects, tools } = PREP, { esc } = K, main = document.getElementById('main'), bar = document.getElementById('bar');
+  const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
+  const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* storage is optional */ } };
+  const done = load('prep-done', {}), inputs = load('prep-in', {}), dates = load('prep-dates', {}), best = load('prep-best', {});
+  let lang = load('prep-lang', 'en'), theme = load('prep-theme', ''), show = load('prep-show', 'all'), quizzes = {};
+  const T = h => lang === 'ur' ? UR.tr(h) : h, root = document.documentElement;
+  const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const count = s => s.topics.filter(t => done[s.id + '-' + t.id]).length;
+
+  const daysLeft = d => { if (!d) return ''; const [y, m, x] = d.split('-').map(Number), n = new Date(), k = Math.round((new Date(y, m - 1, x) - new Date(n.getFullYear(), n.getMonth(), n.getDate())) / 864e5); return k < 0 ? 'exam over' : k === 0 ? 'exam today' : k === 1 ? 'exam tomorrow' : k + ' days left'; };
+
+  // Dark or light: the saved choice wins. With no saved choice, follow the device.
+  const isDark = () => (theme || root.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')) === 'dark';
+  const paint = () => { if (theme && root.dataset.theme !== theme) root.dataset.theme = theme; root.lang = lang === 'ur' ? 'ur-Latn' : 'en'; };
+  new MutationObserver(paint).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+
+  function drawBar(nav = '') {
+    bar.innerHTML = `<div class="top"><a href="#home" class="brand">Finals prep</a><div class="opts"><div class="seg" role="group" aria-label="Language"><button type="button" data-lang="en" aria-pressed="${lang === 'en'}">English</button><button type="button" data-lang="ur" aria-pressed="${lang === 'ur'}">Roman Urdu</button></div><button type="button" data-theme-btn>${T(isDark() ? 'Light theme' : 'Dark theme')}</button></div></div>${nav}`;
+  }
+
+  // Lists of topics with a tick box, shown on the home page and on each subject page
+  const visible = s => s.topics.filter(t => show === 'all' || !!done[s.id + '-' + t.id] === (show === 'done'));
+  function filterHTML(list) {
+    const all = list.reduce((n, s) => n + s.topics.length, 0), d = list.reduce((n, s) => n + count(s), 0);
+    return `<div class="filter" role="group" aria-label="Show topics">${[['all', 'All topics', all], ['todo', 'Not done', all - d], ['done', 'Done', d]].map(([k, l, n]) => `<button type="button" data-show="${k}" aria-pressed="${show === k}"><span>${T(l)}</span> <b>${n}</b></button>`).join('')}</div>`;
+  }
+  const tick = (id, t) => `<label class="tick"><input type="checkbox" data-tick="${id}" ${done[id] ? 'checked' : ''} aria-label="${esc(T(t.title) + ': ' + T('Done'))}"><span>${T(done[id] ? 'Done' : 'Not done')}</span></label>`;
+  const none = () => `<p class="none">${T(show === 'done' ? 'No topic is done yet.' : 'Every topic is done.')}</p>`;
+
+  function home() {
+    document.title = T('Finals prep'); drawBar();
+    const order = subjects.slice().sort((a, b) => (dates[a.id] || '9') < (dates[b.id] || '9') ? -1 : (dates[a.id] || '9') > (dates[b.id] || '9') ? 1 : 0);
+    main.innerHTML = `<header class="hero"><h1>${T('After-mids finals prep')}</h1><p>${T('Pick a topic. Read the steps, try the calculator, then test yourself. Tick a topic when you finish it, and it turns yellow.')}</p>${filterHTML(subjects)}</header>
+    <div class="board">${order.map(s => { const v = visible(s); return `<section class="subj"><div class="sh"><h2><a href="#${s.id}">${s.name}</a></h2><p>${T(`${count(s)} of ${s.topics.length} topics done`)}</p>
+      <label for="date-${s.id}">${T('Exam date')}</label><input type="date" id="date-${s.id}" data-date="${s.id}" value="${esc(dates[s.id] || '')}"><span class="left" id="left-${s.id}">${T(daysLeft(dates[s.id]))}</span></div>
+      <div class="cells">${v.map(t => { const id = s.id + '-' + t.id; return `<div class="cell ${done[id] ? 'done' : ''}"><a href="#${id}">${T(t.title)}</a>${tick(id, t)}</div>`; }).join('') || none()}<a class="test" href="#${s.id}-test">${T('Mixed test')}</a></div></section>`; }).join('')}</div>`;
+  }
+
+  function quizHTML(list, id) {
+    const st = quizzes[id] ??= { list, order: list.map(q => shuffle(q.o.map((_, k) => k))), picks: [] };
+    return `<div class="quiz" data-quiz="${id}">${list.map((q, i) => `<fieldset data-i="${i}"><legend>${i + 1}. ${T(q.q)}</legend>${st.order[i].map(k => `<button type="button" data-k="${k}">${T(q.o[k])}</button>`).join('')}<p class="why" hidden></p></fieldset>`).join('')}<p class="score" aria-live="polite"></p></div>`;
+  }
+  function wireQuiz(el, list, id) {
+    let right = 0, seen = 0; const st = quizzes[id];
+    const pick = (f, k) => {
+      f.dataset.done = 1; const q = list[+f.dataset.i], ok = k === q.a; seen++; if (ok) right++;
+      f.querySelectorAll('button').forEach(x => { x.disabled = true; if (+x.dataset.k === q.a) x.classList.add('yes'); else if (+x.dataset.k === k) x.classList.add('no'); });
+      const w = f.querySelector('.why'); w.hidden = false; w.innerHTML = `<b>${T(ok ? 'Correct.' : 'Not this one.')}</b> ${T(q.w)}${q.more ? ` <a href="${q.more[0]}">${T('Read:')} ${T(q.more[1])}</a>` : ''}`;
+      const s = el.querySelector('.score'); s.textContent = T(`${right} right out of ${seen} answered (${list.length} questions)`);
+      if (seen === list.length) { best[id] = Math.max(best[id] || 0, Math.round(100 * right / seen)); save('prep-best', best); s.textContent = T(`Finished: ${right} of ${list.length}. Best so far: ${best[id]}%.`); }
+    };
+    st.picks.forEach(([i, k]) => pick(el.querySelector(`fieldset[data-i="${i}"]`), k));
+    el.addEventListener('click', e => {
+      const b = e.target.closest('button[data-k]'); if (!b) return;
+      const f = b.closest('fieldset'); if (f.dataset.done) return;
+      st.picks.push([+f.dataset.i, +b.dataset.k]); pick(f, +b.dataset.k);
+    });
+  }
+
+  function mountTool(el) {
+    const id = el.dataset.tool, t = tools[id], fid = n => `t-${id}-${n}`;
+    const val = f => inputs[fid(f.id)] ?? f.v;
+    el.innerHTML = `<h3>${T(t.title)}</h3>${t.help ? `<p>${T(t.help)}</p>` : ''}<div class="fields">${t.fields.map(f => `<label for="${fid(f.id)}">${T(f.label)}${f.o
+      ? `<select id="${fid(f.id)}">${f.o.map(([v, l]) => `<option value="${esc(v)}" ${String(val(f)) === String(v) ? 'selected' : ''}>${T(l)}</option>`).join('')}</select>`
+      : `<input id="${fid(f.id)}" type="${f.text ? 'text' : 'number'}" ${f.text ? 'autocomplete="off" spellcheck="false"' : 'inputmode="decimal" step="any"'} value="${esc(val(f))}">`}</label>`).join('')}</div>
+      ${t.presets ? `<div class="presets">${t.presets.map((p, i) => `<button type="button" data-p="${i}">${T(p[0])}</button>`).join('')}</div>` : ''}<div class="out" aria-live="polite"></div>`;
+    const get = f => document.getElementById(fid(f.id));
+    const run = () => { const v = {}; for (const f of t.fields) { const x = get(f).value; v[f.id] = f.o || f.text ? x : x === '' ? NaN : +x; } let h; try { h = t.run(v); } catch (err) { h = '<p class="bad">Please check the numbers you typed.</p>'; } el.querySelector('.out').innerHTML = T(h); };
+    el.addEventListener('input', () => { t.fields.forEach(f => { inputs[fid(f.id)] = get(f).value; }); save('prep-in', inputs); run(); });
+    el.addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (!b) return; const p = t.presets[+b.dataset.p][1]; t.fields.forEach(f => { if (f.id in p) { get(f).value = p[f.id]; inputs[fid(f.id)] = p[f.id]; } }); save('prep-in', inputs); run(); });
+    run();
+  }
+
+  // Code and sums, one part at a time. The chosen way of studying stays when the language changes.
+  const ways = {};
+  function mountWalk(el) {
+    const id = el.dataset.walk, w = PREP.walks[id];
+    const draw = () => { el.innerHTML = T(K.walkHTML(w, ways[id] || 'explain')); el.querySelectorAll('.gap').forEach(x => x.setAttribute('aria-label', T('Missing word'))); };
+    el.addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return;
+      const gaps = [...el.querySelectorAll('.gap')], same = s => s.replace(/\s+/g, '');
+      if (b.dataset.mode) { ways[id] = b.dataset.mode; draw(); el.querySelector(`[data-mode="${b.dataset.mode}"]`).focus({ preventScroll: true }); }
+      else if ('open' in b.dataset) { b.nextElementSibling.hidden = false; b.remove(); }
+      else if ('check' in b.dataset) { let n = 0; gaps.forEach(x => { const ok = same(x.value) === same(x.dataset.a); if (ok) n++; x.classList.toggle('right', ok); x.classList.toggle('wrong', !ok); }); el.querySelector('.score').textContent = T(`${n} of ${gaps.length} correct.`); }
+      else if ('answers' in b.dataset) gaps.forEach(x => { x.value = x.dataset.a; x.classList.remove('wrong'); });
+      else if ('copy' in b.dataset) navigator.clipboard?.writeText(K.source(w)).then(() => { b.textContent = T('Copied'); }, () => {});
+    });
+    draw();
+  }
+
+  function subjectBar(s, cur) {
+    drawBar(`<nav class="scroll" aria-label="${esc(s.name)} topics">${s.topics.map(t => `<a href="#${s.id}-${t.id}" class="${t.id === cur ? 'on' : ''} ${done[s.id + '-' + t.id] ? 'done' : ''}" ${t.id === cur ? 'aria-current="page"' : ''}>${T(t.title)}</a>`).join('')}<a href="#${s.id}-test" class="${cur === 'test' ? 'on' : ''}">${T('Mixed test')}</a></nav>`);
+    const nav = bar.querySelector('nav'), on = bar.querySelector('.on'); if (on) nav.scrollLeft = on.offsetLeft - nav.offsetLeft - 40;
+  }
+
+  function subject(s) {
+    document.title = s.name; subjectBar(s, '');
+    main.innerHTML = `<header class="hero"><h1>${s.name}</h1><p>${T(s.intro)}</p>${filterHTML([s])}</header><div class="wrap">${s.source ? `<p class="src">${T(s.source)}</p>` : ''}
+      ${[0, 1].map(k => { const v = visible(s).filter(t => !!t.lab === !!k); return v.length ? `<h2 class="labhead">${T(k ? 'Lab exam practice' : 'Theory topics')}</h2><ol class="topics">${v.map(t => { const id = s.id + '-' + t.id; return `<li class="${done[id] ? 'done' : ''}"><a href="#${id}"><b>${T(t.title)}</b><span>${T(t.say)}</span></a>${tick(id, t)}</li>`; }).join('')}</ol>` : ''; }).join('') || none()}<ol class="topics"><li><a href="#${s.id}-test"><b>${T('Mixed test')}</b><span>${T('Fifteen random questions from all topics.')}</span></a></li></ol></div>`;
+  }
+
+  // The paper is in English, so the English answer always comes first. Roman Urdu explains it below.
+  const examHTML = x => lang !== 'ur'
+    ? `<details><summary>${x.q}${x.m ? ` <em>${x.m} marks</em>` : ''}</summary><div>${x.a}</div></details>`
+    : `<details><summary><span lang="en">${x.q}</span>${x.m ? ` <em>${x.m} marks</em>` : ''}<span class="mean">${T(x.q)}</span></summary><div><p class="lab">${T('Write this in the paper')}</p><div lang="en">${x.a}</div><p class="lab">${T('What it means')}</p>${T(x.a)}</div></details>`;
+  const turn = (cls, href, word, title) => `<a class="turn ${cls}" href="${href}"><b>${T(word)}</b><span>${title}</span></a>`;
+
+  function topic(s, t) {
+    const id = s.id + '-' + t.id, i = s.topics.indexOf(t), next = s.topics[i + 1], prev = s.topics[i - 1];
+    const label = () => T(done[id] ? 'Done. Click to undo' : 'I understand this topic');
+    document.title = T(t.title); subjectBar(s, t.id);
+    main.innerHTML = `<header class="hero"><p class="crumb"><a href="#${s.id}">${s.name}</a></p><h1>${T(t.title)}</h1><p>${T(t.say)}</p></header>
+      <article class="wrap">${T(t.html)}
+      ${t.exam ? `<section><h2>${T('Exam questions with full answers')}</h2><p>${T('Write your own answer on paper first. Then open the model answer.')}</p>${t.exam.map(examHTML).join('')}</section>` : ''}
+      ${t.quiz ? `<section><h2>${T('Check yourself')}</h2>${quizHTML(t.quiz, id)}</section>` : ''}
+      <div class="end">${prev ? turn('prev', `#${s.id}-${prev.id}`, 'Previous', T(prev.title)) : turn('prev', '#' + s.id, 'Previous', T('All topics'))}<button type="button" id="mark" aria-pressed="${!!done[id]}">${label()}</button>${next ? turn('next', `#${s.id}-${next.id}`, 'Next', T(next.title)) : turn('next', `#${s.id}-test`, 'Next', T('Mixed test'))}</div></article>`;
+    main.querySelectorAll('.tool').forEach(mountTool); main.querySelectorAll('.walk').forEach(mountWalk);
+    const q = main.querySelector('.quiz'); if (q) wireQuiz(q, t.quiz, id);
+    const m = document.getElementById('mark'); m.addEventListener('click', () => { setDone(id, !done[id]); m.textContent = label(); m.setAttribute('aria-pressed', !!done[id]); subjectBar(s, t.id); });
+  }
+  const setDone = (id, on) => { if (on) done[id] = 1; else delete done[id]; save('prep-done', done); };
+
+  function test(s) {
+    const all = s.topics.flatMap(t => (t.quiz || []).map(q => ({ ...q, more: [`#${s.id}-${t.id}`, t.title] }))), id = s.id + '-test', list = quizzes[id]?.list || shuffle(all).slice(0, 15), last = s.topics[s.topics.length - 1];
+    document.title = s.name + ' test'; subjectBar(s, 'test');
+    main.innerHTML = `<header class="hero"><p class="crumb"><a href="#${s.id}">${s.name}</a></p><h1>${T('Mixed test')}</h1><p>${T(`${list.length} questions picked at random from ${all.length}.`)}${best[id] ? ' ' + T(`Your best is ${best[id]}%.`) : ''}</p></header><div class="wrap">${quizHTML(list, id)}<div class="end">${turn('prev', `#${s.id}-${last.id}`, 'Previous', T(last.title))}<button type="button" id="again">${T('New questions')}</button>${turn('next', '#' + s.id, 'Next', T('All topics'))}</div></div>`;
+    wireQuiz(main.querySelector('.quiz'), list, id);
+    document.getElementById('again').addEventListener('click', () => { quizzes = {}; test(s); scrollTo(0, 0); });
+  }
+
+  function route() {
+    const h = location.hash.slice(1), k = h.indexOf('-'), sid = k < 0 ? h : h.slice(0, k), tid = k < 0 ? '' : h.slice(k + 1);
+    const s = subjects.find(x => x.id === sid);
+    if (!s) return home();
+    if (!tid) return subject(s);
+    if (tid === 'test') return test(s);
+    const t = s.topics.find(x => x.id === tid); t ? topic(s, t) : subject(s);
+  }
+  main.addEventListener('change', e => { const k = e.target.dataset?.date; if (!k) return; dates[k] = e.target.value; save('prep-dates', dates); document.getElementById('left-' + k).textContent = T(daysLeft(dates[k])); });
+  main.addEventListener('change', e => {
+    const id = e.target.dataset?.tick; if (!id) return; setDone(id, e.target.checked); const y = scrollY; route(); scrollTo(0, y);
+    (main.querySelector(`[data-tick="${id}"]`) || main.querySelector(`[data-show="${show}"]`)).focus({ preventScroll: true });
+  });
+  main.addEventListener('click', e => {
+    const b = e.target.closest('[data-show]'); if (!b) return; show = b.dataset.show; save('prep-show', show); const y = scrollY; route(); scrollTo(0, y);
+    main.querySelector(`[data-show="${show}"]`).focus({ preventScroll: true });
+  });
+  bar.addEventListener('click', e => {
+    const l = e.target.closest('[data-lang]'), t = e.target.closest('[data-theme-btn]');
+    if (t) { theme = isDark() ? 'light' : 'dark'; save('prep-theme', theme); paint(); t.textContent = T(isDark() ? 'Light theme' : 'Dark theme'); }
+    if (l && l.dataset.lang !== lang) {
+      // Stay at the same paragraph after the words change
+      const spots = () => [...main.querySelectorAll('.wrap > *, .wrap > section > *, .subj, fieldset')], h = bar.offsetHeight, a = spots(), i = a.findIndex(x => x.getBoundingClientRect().bottom > h), top = i < 0 ? 0 : a[i].getBoundingClientRect().top, opened = [...main.querySelectorAll('details')].map(d => d.open), start = scrollY < 40;
+      lang = l.dataset.lang; save('prep-lang', lang); paint(); route();
+      main.querySelectorAll('details').forEach((d, k) => { d.open = opened[k]; });
+      const x = spots()[i]; if (start) scrollTo(0, 0); else if (x) scrollBy(0, x.getBoundingClientRect().top - top);
+      bar.querySelector(`[data-lang="${lang}"]`).focus({ preventScroll: true });
+    }
+  });
+  addEventListener('hashchange', () => { quizzes = {}; route(); scrollTo(0, 0); });
+  paint(); route();
+}
