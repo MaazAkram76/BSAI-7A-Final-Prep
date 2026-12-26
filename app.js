@@ -8,7 +8,8 @@
   const T = h => lang === 'ur' ? UR.tr(h) : h, root = document.documentElement;
   const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   // Theory and lab are two separate sections: own list, own top bar, own next/previous, own test
-  const part = (s, lab) => s.topics.filter(t => !!t.lab === !!lab), at = (s, lab) => s.id + (lab ? '-lab' : ''), testId = (s, lab) => s.id + (lab ? '-labtest' : '-test'), testName = lab => lab ? 'Lab test' : 'Theory test';
+  // A topic with out = 1 is not in the exam. It stays readable, but it is not counted and not tested.
+  const part = (s, lab) => s.topics.filter(t => !t.out && !!t.lab === !!lab), at = (s, lab) => s.id + (lab ? '-lab' : ''), testId = (s, lab) => s.id + (lab ? '-labtest' : '-test'), testName = lab => lab ? 'Lab test' : 'Theory test';
   const count = (s, lab) => part(s, lab).filter(t => done[s.id + '-' + t.id]).length;
   const SECTION = ['<path d="M12 6c-2-1.6-5-2-9-2v14c4 0 7 .4 9 2 2-1.6 5-2 9-2V4c-4 0-7 .4-9 2zM12 6v14"/>', '<path d="M9 3h6M10 3v6l-5 10a1.4 1.4 0 0 0 1.3 2h11.4a1.4 1.4 0 0 0 1.3-2L14 9V3M7.5 15h9"/>'].map(d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`);
   const tabs = (base, lab) => `<nav class="tabs" aria-label="${T('Theory or lab')}">${['Theory', 'Lab'].map((w, k) => `<a href="#${base}${k ? '-lab' : ''}" ${!!lab === !!k ? 'aria-current="page"' : ''}>${SECTION[k]}<span>${w}</span></a>`).join('')}</nav>`;
@@ -105,10 +106,10 @@
   }
 
   function subject(s, lab) {
-    const v = visible(s, lab), two = part(s, 1).length;
+    const v = visible(s, lab), two = part(s, 1).length, out = lab ? [] : s.topics.filter(t => t.out);
     document.title = s.name + (lab ? ' lab' : ''); subjectBar(s, '', lab);
     main.innerHTML = `<header class="hero"><h1>${s.name}</h1><p>${T(lab ? 'Lab exam practice' : s.intro)}</p>${two ? tabs(s.id, lab) : ''}${filterHTML([s], lab)}</header><div class="wrap"><div class="srcs">${SRC.subject(s.id, lab)}</div>${s.source && !lab ? `<details class="info"><summary aria-label="${T('About these notes')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 11v6M12 7v.5"/></svg></summary><p>${T(s.source)}</p></details>` : ''}
-      ${v.length ? `<ol class="topics">${v.map(t => { const id = s.id + '-' + t.id; return `<li class="${done[id] ? 'done' : ''}"><a href="#${id}"><b>${T(t.title)}</b><span>${T(t.say)}</span></a>${tick(id, t)}</li>`; }).join('')}</ol>` : none()}<ol class="topics"><li><a href="#${testId(s, lab)}"><b>${T(testName(lab))}</b><span>${T(lab ? 'Fifteen random questions, only from the lab.' : 'Fifteen random questions, only from theory.')}</span></a></li></ol></div>`;
+      ${T(!lab && s.board || '')}${v.length ? `<ol class="topics">${v.map(t => { const id = s.id + '-' + t.id; return `<li class="${done[id] ? 'done' : ''}"><a href="#${id}"><b>${T(t.title)}</b><span>${T(t.say)}</span></a>${tick(id, t)}</li>`; }).join('')}</ol>` : none()}<ol class="topics"><li><a href="#${testId(s, lab)}"><b>${T(testName(lab))}</b><span>${T(lab ? 'Fifteen random questions, only from the lab.' : 'Fifteen random questions, only from theory.')}</span></a></li></ol>${out.length ? `<details class="outs"><summary>${T('Not in this final')} (${out.length})</summary><div><ol class="topics">${out.map(t => `<li><a href="#${s.id}-${t.id}"><b>${T(t.title)}</b></a></li>`).join('')}</ol></div></details>` : ''}</div>`;
   }
 
   // The paper is in English, so the English answer always comes first. Roman Urdu explains it below.
@@ -118,7 +119,7 @@
   const turn = (cls, href, word, title) => `<a class="turn ${cls}" href="${href}"><b>${T(word)}</b><span>${title}</span></a>`;
 
   function topic(s, t) {
-    const id = s.id + '-' + t.id, lab = !!t.lab, list = part(s, lab), i = list.indexOf(t), next = list[i + 1], prev = list[i - 1];
+    const id = s.id + '-' + t.id, lab = !!t.lab, list = t.out ? s.topics.filter(x => x.out) : part(s, lab), i = list.indexOf(t), next = list[i + 1], prev = list[i - 1];
     const label = () => T(done[id] ? 'Done. Click to undo' : 'I understand this topic');
     document.title = T(t.title); subjectBar(s, t.id, lab);
     main.innerHTML = `<header class="hero">${crumb(s, lab)}<h1>${T(t.title)}</h1><p>${T(t.say)}</p>${SRC.topic(s.id, t.id)}</header>
