@@ -5,10 +5,18 @@
   // key: [icon, short name, file name, link]
   const FILES = {
     is: {
-      w5: ['slides', 'Week 5', 'Week 5 Additiona.pptx', 'slides/is/Week-5.pdf'],
+      w1: ['slides', 'Week 1', 'IS_Week1_Introduction.pptx', 'slides/is/Week-1.pdf'],
+      w2: ['slides', 'Week 2', 'IS-Week2.pptx', 'slides/is/Week-2.pdf'],
+      w3: ['slides', 'Week 3', 'IS-Week3.pptx', 'slides/is/Week-3.pdf'],
+      w4: ['slides', 'Week 4', 'IS-Week4.pptx', 'slides/is/Week-4.pdf'],
+      w5m: ['slides', 'Week 5', 'IS-Week5.pptx', 'slides/is/Week-5-main.pdf'],
+      w5: ['slides', 'Week 5–6 extra', 'Week 5 Additiona.pptx', 'slides/is/Week-5.pdf'],
       w7: ['slides', 'Week 7', 'IS-Week7.pptx', 'slides/is/Week-7.pdf'],
       w9: ['slides', 'Week 9', 'IS-Week9.pptx', 'slides/is/Week-9.pdf'],
       w10: ['slides', 'Week 10–12', 'Week 10 11 12.pptx', 'slides/is/Week-10-12.pdf'],
+      l1: ['lab', 'Lab 1', 'Lab 1 Manual and task.pdf', 'slides/is/Lab-1.pdf'],
+      l2: ['lab', 'Lab 2', 'Lab 2 Manual and Task.pdf', 'slides/is/Lab-2.pdf'],
+      l3: ['lab', 'Lab 3', 'Lab_3_NSTISSC_Security_Model (1).pdf', 'slides/is/Lab-3.pdf'],
       l6: ['lab', 'Lab 6', 'Lab_6_IDS_IPS.docx', 'slides/is/Lab-6.pdf'],
       l7: ['lab', 'Lab 7', 'Lab_7_Cryptography_Fundamentals.docx', 'slides/is/Lab-7.pdf'],
       l8: ['lab', 'Lab 8', 'Lab_8_RSA_Algorithm.docx', 'slides/is/Lab-8.pdf'],
@@ -33,6 +41,16 @@
       hw: ['slides', 'Hardware', 'Arduino & Hardware Interfaces for AI Systems.pptx', 'slides/ai/Hardware.pdf'],
       sys: ['slides', 'AI + Arduino', 'AI + Arduino System Architecture.pptx', 'slides/ai/AI-and-Arduino.pdf'],
       act: ['doc', 'Class activity', 'AI316_Arduino_Integration_Class_Activity.docx', 'slides/ai/Class-activity.pdf'],
+      sc: ['slides', 'Scenarios', 'AI Project Design & Development Scenarios.pptx', 'slides/ai/Scenarios.pdf'],
+      sg: ['slides', 'Streamlit vs Gradio', 'Streamlit vs Gradio_ Architectures & Use Cases.pptx', 'slides/ai/Streamlit-vs-Gradio.pdf'],
+      gr: ['doc', 'Gradio', 'Gradio_Tutorial.docx', 'slides/ai/Gradio.pdf'],
+      hc: ['slides', 'HCI', 'Implicit vs Explicit HCI in Ubiquitous Computing - Examples.pptx', 'slides/ai/HCI.pdf'],
+      vm: ['slides', 'Vision models', 'Computer Vision Models for Project Design & Prototyping.pdf', 'slides/ai/Vision-models.pdf'],
+      am: ['slides', 'Audio models', 'Week 04 - Audio Models for Project Design & Prototyping.pdf', 'slides/ai/Audio-models.pdf'],
+      tm: ['slides', 'Text models', 'Text ProcessingModel Selection & Architecture in AI Systems.pptx', 'slides/ai/Text-models.pdf'],
+      dl: ['slides', 'Data logging', 'Week 08- Data Logging and Architectures.pptx', 'slides/ai/Data-logging.pdf'],
+      dc: ['slides', 'Data cases', 'Data Logging and Architectures (Case-Studies).pptx', 'slides/ai/Data-logging-cases.pdf'],
+      fl: ['slides', 'AI failures', 'AI Project Life Cycle_ Failure Scenarios & Troubleshooting.pptx', 'slides/ai/Failures.pdf'],
       l7: ['lab', 'Lab 7', 'Lab_07_Streamlit_Reactive_Dashboards_Step_by_Step_Manual.docx', 'slides/ai/Lab-7.pdf'],
       l8: ['lab', 'Lab 8', 'Week_08_Data_Logging_SQLite_AI_Analytics_Lab_Manual-1.docx', 'slides/ai/Lab-8.pdf'],
       l10: ['lab', 'Lab 10', 'Lab_10_Microcontroller_Arduino_Ecosystem_AI_Projects.docx', 'slides/ai/Lab-10.pdf'],
@@ -42,6 +60,9 @@
       l14: ['lab', 'Lab 14', 'Lab_14_AI_APIs_Deployment_Application_Packaging.docx', 'slides/ai/Lab-14.pdf']
     },
     pe: {
+      t1: ['doc', 'Lecture 1', 'Lecture 1 Transformers and Attention.docx', 'slides/pe/Lecture-1.pdf'],
+      ta: ['doc', 'Attention', 'Transformer Lecture Attention Explained.docx', 'slides/pe/Attention.pdf'],
+      t2: ['doc', 'Lecture 2', 'Lecture 2 Next-Token Prediction and Decoding.docx', 'slides/pe/Lecture-2.pdf'],
       n: ['doc', 'Notes', 'LLM_Architectures_and_Prompt_Engineering_Student_Notes (1).docx', 'slides/pe/Notes.pdf'],
       p3: ['doc', 'Lecture 3', 'Lecture 3 Prompt Engineering.docx', 'slides/pe/Lecture-3.pdf'],
       l10: ['lab', 'Lab 10', 'Lab Manual 10 Transformer_Encoder_Decoder.pdf', 'slides/pe/Lab-10.pdf'],
@@ -61,10 +82,10 @@
   };
   // topic: "file:pages file:pages"
   const FROM = {
-    is: { recon: 'w9:4–12', cvss: 'w9:14–15 w10:21–22', web: 'w9:16–19 w10:23–24', rsa: 'w10:3–5', dh: 'w10:6', pass: 'w10:7 w5:14–15', cbc: 'w10:8–10', net: 'w10:11–16', fw: 'w10:17–20', ddos: 'w10:25–27', risk: 'w10:28–31', people: 'w10:32–34', sign: 'w7:5–13', labids: 'l6', labcrypto: 'l7', labrsa: 'l8', labecc: 'l9', labfw: 'l10', labauth: 'l11', labpki: 'l12' },
+    is: { what: 'w1:6–12,15–16', terms: 'w2:8 w3:3,5', cube: 'w2:30–36 l3', hist: 'w2:11–25', law: 'w1:24–27 w2:26–29', controls: 'w3:4', threats: 'w3:5–8 w1:17–23', iot: 'w3:9–13', buffer: 'w3:14–18', balance: 'w4:4–12', privacy: 'w4:14–20', tor: 'w4:21–23', crypt: 'w5m:5–10,16–18 w5:10,12', classic: 'w5m:11–15', aes: 'w5m:20–28 w5:3–4', stream: 'w5m:22,29–31', modes: 'w5m:33–38 w5:5–9', hash: 'w5m:7 w7:9', keys: 'w5:12–15', pki: 'w7:15–25', proto: 'w7:27–35', tls: 'w7:36–37', lab1: 'l1:3–6', lab2: 'l2', lab3: 'l3', recon: 'w9:4–12', cvss: 'w9:14–15 w10:21–22', web: 'w9:16–19 w10:23–24', rsa: 'w10:3–5', dh: 'w10:6', pass: 'w10:7 w5:14–15', cbc: 'w10:8–10', net: 'w10:11–16', fw: 'w10:17–20', ddos: 'w10:25–27', risk: 'w10:28–31', people: 'w10:32–34', sign: 'w7:5–13', labids: 'l6', labcrypto: 'l7', labrsa: 'l8', labecc: 'l9', labfw: 'l10', labauth: 'l11', labpki: 'l12' },
     pdc: { coll: 'mpi:3–31', rules: 'mpi:4–5,22,41', part: 'mpi:13–16', reduce: 'mpi:24–30', matvec: 'mpi:33–35', halo: 'mpi:36–40', cuda: 'c1:3–26', index: 'c1:9–14,24,33', timing: 'c1:16,27–32 c2:44–45', memory: 'c2:3–10', access: 'c2:11–19', warp: 'c2:20–27', matmul: 'c2:28–43', tensor: 'c3:2–8,19–28', precision: 'c3:9–18,29–31', labmpi1: 'l9:1–2', labmpi2: 'l9:2–3', labmpi3: 'l9:3–5', labcuda1: 'l10', labcuda2: 'l11 l11b', labcuda3: 'l11b:3 l12:3–4' },
-    ai: { board: 'ab:2–10 hw:2–5', pins: 'hw:6–9 ab:5–14', serial: 'l10 hw:10–11', data: 'l11', act: 'l12 hw:12', loop: 'l12 sys:3', fusion: 'l13', design: 'act sys:2–9', api: 'l14', pack: 'l14', labui: 'l7', labdb: 'l8', labdaq: 'l10 l11', labact: 'l12', labfus: 'l13', labapi: 'l14' },
-    pe: { react: 'n p3 l14', struct: 'n l14', llmapi: 'l12', embed: 'l13', rag: 'l13', advrag: 'o', agents: 'o l11:5', tune: 'o', eval: 'o p3', safe: 'o p3', lab10: 'l10', lab11: 'l11', lab12: 'l12', lab13: 'l13', lab14: 'l14' },
+    ai: { board: 'ab:2–10 hw:2–5', pins: 'hw:6–9 ab:5–14', serial: 'l10 hw:10–11', data: 'l11', act: 'l12 hw:12', loop: 'l12 sys:3', fusion: 'l13', design: 'act sys:2–9', wire: 'hw:9,12 ab:5–6,14', ui: 'gr sg:2–8 sc:2–5,8–10', hci: 'hc:3–11', arch: 'sc:6–7,10', models: 'vm:2–11 am:2–10 tm:2–11', store: 'dl:3–14 dc:2–5', fail: 'fl:2–12', scen: 'act sys:2–9', api: 'l14', pack: 'l14', labui: 'l7', labdb: 'l8', labdaq: 'l10 l11', labact: 'l12', labfus: 'l13', labapi: 'l14' },
+    pe: { trans: 't1:1–5,8–12 ta:1–3,6', attn: 't1:5–8 ta:3–5', arch: 'n:1–5 t2:5–6', decode: 't2:2,4,6–8', prompt: 'p3 n:5–7', cot: 'n:7–9 p3:3–4', pretrain: 't2:5 o', sft: 'o', rlhf: 'o', react: 'n p3 l14', struct: 'n l14', llmapi: 'l12', embed: 'l13', rag: 'l13', advrag: 'o', agents: 'o l11:5', tune: 'o', eval: 'o p3', safe: 'o p3', lab10: 'l10', lab11: 'l11', lab12: 'l12', lab13: 'l13', lab14: 'l14' },
     pak: { write: 'o', eco: 'e:2–8', inst: 'e:9–14', cpec: 'c:2–10', fp: 'f:2–12', neigh: 'o', wot: 'w:2–9', geo: 'o', rights: 'o', edu: 'o', media: 'o', sdg: 'o' }
   };
   const ICON = {
@@ -78,6 +99,6 @@
     FILES, FROM,
     topic: (s, t) => { const f = FROM[s] && FROM[s][t]; return f ? `<div class="srcs">${f.split(' ').map(x => { const [k, at] = x.split(':'); return chip(FILES[s][k], at); }).join('')}</div>` : ''; },
     // Every file that at least one topic uses. Lab manuals show in the lab section, everything else in theory.
-    subject: (s, lab) => { const used = new Set(Object.values(FROM[s] || {}).join(' ').split(' ').map(x => x.split(':')[0])); return Object.entries(FILES[s] || {}).filter(([k, f]) => used.has(k) && (f[0] === 'lab') === !!lab).map(([, f]) => chip(f)).join(''); }
+    subject: (s, lab, ids) => { const used = new Set(Object.entries(FROM[s] || {}).filter(([t]) => !ids || ids.includes(t)).map(x => x[1]).join(' ').split(' ').map(x => x.split(':')[0])); return Object.entries(FILES[s] || {}).filter(([k, f]) => used.has(k) && (f[0] === 'lab') === !!lab).map(([, f]) => chip(f)).join(''); }
   };
 })();

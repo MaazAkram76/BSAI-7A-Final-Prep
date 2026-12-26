@@ -8,7 +8,7 @@
   const steps = a => `<ol class="steps">${a.map(([t, b]) => `<li><b>${t}</b><div>${b}</div></li>`).join('')}</ol>`;
   const key = h => `<p class="key">${h}</p>`;
   const trap = (...a) => `<div class="trap"><b>Mistakes that lose marks</b><ul>${a.map(x => `<li>${x}</li>`).join('')}</ul></div>`;
-  const proof = (t, a) => `<section class="proof"><h3>Proof: ${t}</h3>${steps(a)}</section>`;
+  const proof = (t, a, plain) => `<section class="proof"><h3>${plain ? '' : 'Proof: '}${t}</h3>${steps(a)}</section>`;
   const words = a => `<dl class="words">${a.map(([w, m]) => `<div><dt>${w}</dt><dd>${m}</dd></div>`).join('')}</dl>`;
   const table = (head, rows) => `<div class="tw"><table class="stack"><thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map((c, i) => `<td data-l="${esc(head[i].replace(/<[^>]+>/g, ''))}">${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
   const list = a => `<ul>${a.map(x => `<li>${x}</li>`).join('')}</ul>`;

@@ -3,13 +3,16 @@
   const { subjects, tools } = PREP, { esc } = K, main = document.getElementById('main'), bar = document.getElementById('bar');
   const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
   const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* storage is optional */ } };
-  const done = load('prep-done', {}), inputs = load('prep-in', {}), dates = load('prep-dates', {}), best = load('prep-best', {});
+  const done = load('prep-done', {}), inputs = {}, dates = load('prep-dates', {}), best = load('prep-best', {});
   let lang = load('prep-lang', 'en'), theme = load('prep-theme', ''), show = load('prep-show', 'all'), quizzes = {}, soft = null;
   const T = h => lang === 'ur' ? UR.tr(h) : h, root = document.documentElement;
   const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   // Theory and lab are two separate sections: own list, own top bar, own next/previous, own test
   // A topic with out = 1 is not in the exam. It stays readable, but it is not counted and not tested.
   const part = (s, lab) => s.topics.filter(t => !t.out && !!t.lab === !!lab), at = (s, lab) => s.id + (lab ? '-lab' : ''), testId = (s, lab) => s.id + (lab ? '-labtest' : '-test'), testName = lab => lab ? 'Lab test' : 'Theory test';
+  // Information Security is examined on the whole course, so its topics are split in two: before and after the mids.
+  const half = load('prep-half', {}), split = s => PREP.halves[s.id], isPre = s => half[s.id] !== 'post';
+  const now = (s, lab) => part(s, lab).filter(t => !split(s) || !!t.pre === isPre(s)), did = (s, lab) => now(s, lab).filter(t => done[s.id + '-' + t.id]).length;
   const count = (s, lab) => part(s, lab).filter(t => done[s.id + '-' + t.id]).length;
   const SECTION = ['<path d="M12 6c-2-1.6-5-2-9-2v14c4 0 7 .4 9 2 2-1.6 5-2 9-2V4c-4 0-7 .4-9 2zM12 6v14"/>', '<path d="M9 3h6M10 3v6l-5 10a1.4 1.4 0 0 0 1.3 2h11.4a1.4 1.4 0 0 0 1.3-2L14 9V3M7.5 15h9"/>'].map(d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`);
   const tabs = (base, lab) => `<nav class="tabs" aria-label="${T('Theory or lab')}">${['Theory', 'Lab'].map((w, k) => `<a href="#${base}${k ? '-lab' : ''}" ${!!lab === !!k ? 'aria-current="page"' : ''}>${SECTION[k]}<span>${w}</span></a>`).join('')}</nav>`;
@@ -26,24 +29,37 @@
   const paint = () => { if (theme && root.dataset.theme !== theme) root.dataset.theme = theme; root.lang = lang === 'ur' ? 'ur-Latn' : 'en'; };
   new MutationObserver(paint).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
 
+  // Fonts. The files come from Google Fonts, and only when somebody opens the list or has chosen one.
+  const FONTS = [['clear', 'Normal', 'Atkinson Hyperlegible', 'sans-serif'], ['easy', 'Easy reading', 'Lexend', 'sans-serif'], ['round', 'Round', 'Nunito', 'sans-serif'], ['book', 'Book', 'Merriweather', 'serif'], ['comic', 'Comic', 'Comic Neue', 'cursive'], ['hand', 'Handwriting', 'Kalam', 'cursive'], ['game', 'Game', 'Pixelify Sans', 'sans-serif']];
+  let font = load('prep-font', 'clear'); if (!FONTS.some(f => f[0] === font)) font = 'clear';
+  const face = f => `"${f[2]}",Verdana,${f[3]}`, getFonts = list => list.forEach(f => { const id = 'font-' + f[0]; if (f[0] === 'clear' || document.getElementById(id)) return; const l = document.createElement('link'); l.id = id; l.rel = 'stylesheet'; l.href = `https://fonts.googleapis.com/css2?family=${f[2].replace(/ /g, '+')}:wght@400;700&display=swap`; document.head.append(l); });
+  const setFont = () => { const f = FONTS.find(f => f[0] === font); getFonts([f]); root.style.setProperty('--font', face(f)); };
+  setFont();
+
   function drawBar(nav = '') {
-    bar.innerHTML = `<div class="top"><a href="#home" class="brand">Finals prep</a>${APP.acct()}<div class="opts"><div class="seg" role="group" aria-label="Language"><button type="button" data-lang="en" aria-pressed="${lang === 'en'}">English</button><button type="button" data-lang="ur" aria-pressed="${lang === 'ur'}">Roman Urdu</button></div><button type="button" data-theme-btn>${T(isDark() ? 'Light theme' : 'Dark theme')}</button></div></div>${nav}`;
+    bar.innerHTML = `<div class="top"><a href="#home" class="brand">Finals prep</a>${APP.acct()}<div class="opts"><div class="seg" role="group" aria-label="Language"><button type="button" data-lang="en" aria-pressed="${lang === 'en'}">English</button><button type="button" data-lang="ur" aria-pressed="${lang === 'ur'}">Roman Urdu</button></div><button type="button" data-theme-btn>${T(isDark() ? 'Light theme' : 'Dark theme')}</button><button type="button" data-font-btn aria-expanded="false" aria-label="${T('Change the font')}" title="${T('Change the font')}">Aa</button></div></div><div class="fonts" role="group" aria-label="${T('Change the font')}" hidden>${FONTS.map(f => `<button type="button" data-font="${f[0]}" aria-pressed="${f[0] === font}" style='font-family:${face(f)}'>${T(f[1])}<span>Aa</span></button>`).join('')}</div>${nav}`;
   }
 
   // Lists of topics with a tick box, shown on the home page and on each subject page
-  const visible = (s, lab) => part(s, lab).filter(t => show === 'all' || !!done[s.id + '-' + t.id] === (show === 'done'));
+  const visible = (s, lab) => now(s, lab).filter(t => show === 'all' || !!done[s.id + '-' + t.id] === (show === 'done'));
   function filterHTML(list, lab) {
-    const all = list.reduce((n, s) => n + part(s, lab).length, 0), d = list.reduce((n, s) => n + count(s, lab), 0);
+    const all = list.reduce((n, s) => n + now(s, lab).length, 0), d = list.reduce((n, s) => n + did(s, lab), 0);
     return `<div class="filter" role="group" aria-label="Show topics">${[['all', 'All topics', all], ['todo', 'Not done', all - d], ['done', 'Done', d]].map(([k, l, n]) => `<button type="button" data-show="${k}" aria-pressed="${show === k}"><span>${T(l)}</span> <b>${n}</b></button>`).join('')}</div>`;
   }
   const tick = (id, t) => `<label class="tick"><input type="checkbox" data-tick="${id}" ${done[id] ? 'checked' : ''} aria-label="${esc(T(t.title) + ': ' + T('Done'))}"><span>${T(done[id] ? 'Done' : 'Not done')}</span></label>`;
   const none = () => `<p class="none">${T(show === 'done' ? 'No topic is done yet.' : 'Every topic is done.')}</p>`;
 
+  const sylLink = s => s.syllabus ? `<a class="sylb" href="#${s.id}-syllabus">${icon('<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2.5h6V4M8.5 10l1.2 1.2L12 9M14 10.5h2M8.5 15.5l1.2 1.2L12 14.5M14 16h2"/>')}<span>${T('Final syllabus')}</span></a>` : '';
+  // The syllabus message exactly as it was given. Below it: which lesson teaches which topic.
+  function sylPage(s) {
+    document.title = T('Final syllabus'); subjectBar(s, '', false);
+    main.innerHTML = `<header class="hero">${crumb(s)}<h1>${T('Final syllabus')}</h1></header><div class="wrap"><section class="msg-s" lang="en">${s.syllabus.from ? `<h2>${esc(s.syllabus.from)}</h2>` : ''}${s.syllabus.text.split('\n\n').map(p => `<p>${esc(p).replace(/\n/g, '<br>').replace(/^([^:.]{3,45}:)(?= )/, '<b>$1</b>')}</p>`).join('')}</section>${T(s.board || '')}<p><a class="btn" href="#${s.id}">${T('All topics')}</a></p></div>`;
+  }
   function home(lab) {
     document.title = T('Finals prep'); drawBar();
     const order = subjects.filter(s => part(s, lab).length).sort((a, b) => { const x = dates[at(a, lab)] || '9', y = dates[at(b, lab)] || '9'; return x < y ? -1 : x > y ? 1 : 0; });
-    main.innerHTML = `<header class="hero"><h1>${T('After-mids finals prep')}</h1><p>${T('Pick a topic. Read the steps, try the calculator, then test yourself. Tick a topic when you finish it, and it turns yellow.')}</p>${tabs('home', lab)}${filterHTML(subjects, lab)}</header>
-    <div class="board">${order.map(s => { const v = visible(s, lab), k = at(s, lab); return `<section class="subj"><div class="sh"><h2><a href="#${at(s, lab)}">${s.name}</a></h2><p>${T(`${count(s, lab)} of ${part(s, lab).length} topics done`)}</p>
+    main.innerHTML = `<header class="hero"><h1>${T('Final exam prep')}</h1><p>${T('Pick a topic. Read the steps, try the calculator, then test yourself. Tick a topic when you finish it, and it turns yellow.')}</p>${tabs('home', lab)}${filterHTML(subjects, lab)}</header>
+    <div class="board">${order.map(s => { const v = visible(s, lab), k = at(s, lab); return `<section class="subj"><div class="sh"><h2><a href="#${at(s, lab)}">${s.name}</a></h2><p>${T(`${did(s, lab)} of ${now(s, lab).length} topics done`)}</p>${halfBar(s)}${lab ? '' : sylLink(s)}
       <label for="date-${k}">${T(lab ? 'Lab exam date' : part(s, 1).length ? 'Theory exam date' : 'Exam date')}</label><input type="date" id="date-${k}" data-date="${k}" value="${esc(dates[k] || '')}"><span class="left" id="left-${k}">${T(daysLeft(dates[k]))}</span></div>
       <div class="cells">${v.map(t => { const id = s.id + '-' + t.id; return `<div class="cell ${done[id] ? 'done' : ''}"><a href="#${id}">${T(t.title)}</a>${tick(id, t)}</div>`; }).join('') || none()}<a class="test" href="#${testId(s, lab)}">${T(testName(lab))}</a></div></section>`; }).join('')}</div>`;
   }
@@ -69,47 +85,68 @@
     });
   }
 
+  // A calculator: empty at first. Solve shows the steps, Clear empties it again. With only lists to pick from, the answer is always there.
   function mountTool(el) {
-    const id = el.dataset.tool, t = tools[id], fid = n => `t-${id}-${n}`;
-    const val = f => inputs[fid(f.id)] ?? f.v;
+    const id = el.dataset.tool, t = tools[id], fid = n => `t-${id}-${n}`, first = f => f.o ? f.v : '', nums = t.fields.filter(f => !f.o && !f.text), live = !t.wait && t.fields.every(f => f.o);
+    const val = f => inputs[fid(f.id)] ?? first(f), sets = t.presets || (live ? [] : [['Example', Object.fromEntries(t.fields.map(f => [f.id, f.v]))]]);
     el.innerHTML = `<h3>${T(t.title)}</h3>${t.help ? `<p>${T(t.help)}</p>` : ''}<div class="fields">${t.fields.map(f => `<label for="${fid(f.id)}">${T(f.label)}${f.o
       ? `<select id="${fid(f.id)}">${f.o.map(([v, l]) => `<option value="${esc(v)}" ${String(val(f)) === String(v) ? 'selected' : ''}>${T(l)}</option>`).join('')}</select>`
       : `<input id="${fid(f.id)}" type="${f.text ? 'text' : 'number'}" ${f.text ? 'autocomplete="off" spellcheck="false"' : 'inputmode="decimal" step="any"'} value="${esc(val(f))}">`}</label>`).join('')}</div>
-      ${t.presets ? `<div class="presets">${t.presets.map((p, i) => `<button type="button" data-p="${i}">${T(p[0])}</button>`).join('')}</div>` : ''}<div class="out" aria-live="polite"></div>`;
-    const get = f => document.getElementById(fid(f.id));
-    const run = () => { const v = {}; for (const f of t.fields) { const x = get(f).value; v[f.id] = f.o || f.text ? x : x === '' ? NaN : +x; } let h; try { h = t.run(v); } catch (err) { h = '<p class="bad">Please check the numbers you typed.</p>'; } el.querySelector('.out').innerHTML = T(h); };
-    el.addEventListener('input', () => { t.fields.forEach(f => { inputs[fid(f.id)] = get(f).value; }); save('prep-in', inputs); run(); });
-    el.addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (!b) return; const p = t.presets[+b.dataset.p][1]; t.fields.forEach(f => { if (f.id in p) { get(f).value = p[f.id]; inputs[fid(f.id)] = p[f.id]; } }); save('prep-in', inputs); run(); });
-    run();
+      <div class="presets">${live ? '' : `<button type="button" class="go" data-solve>${T(nums.length ? 'Solve' : 'Show')}</button><button type="button" data-clear>${T('Clear')}</button>`}${sets.map((p, i) => `<button type="button" class="eg" data-p="${i}">${T(p[0])}</button>`).join('')}</div><div class="out" aria-live="polite"></div>`;
+    const get = f => document.getElementById(fid(f.id)), out = el.querySelector('.out'), keep = () => t.fields.forEach(f => { inputs[fid(f.id)] = get(f).value; });
+    const run = () => {
+      const empty = nums.filter(f => get(f).value === ''), v = {};
+      if (empty.length) { out.innerHTML = `<p class="bad">${T('Fill in every box first.')}</p>`; get(empty[0]).focus(); return; }
+      for (const f of t.fields) { const x = get(f).value; v[f.id] = f.o || f.text ? x : +x; }
+      let h; try { h = t.run(v); } catch (err) { h = '<p class="bad">Please check the numbers you typed.</p>'; } out.innerHTML = T(h);
+    };
+    el.addEventListener('input', () => { keep(); if (live) run(); else out.innerHTML = ''; });
+    el.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('input')) run(); });
+    el.addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return;
+      if ('solve' in b.dataset) return run();
+      const p = 'clear' in b.dataset ? Object.fromEntries(t.fields.map(f => [f.id, first(f)])) : b.dataset.p ? sets[+b.dataset.p][1] : null; if (!p) return;
+      t.fields.forEach(f => { if (f.id in p) get(f).value = p[f.id]; else if (get(f).value === '') get(f).value = f.v; }); keep(); if (live) run(); else out.innerHTML = '';
+    });
+    if (live) run();
   }
 
   // Code and sums, one part at a time. The chosen way of studying stays when the language changes.
   const ways = {};
   function mountWalk(el) {
-    const id = el.dataset.walk, w = PREP.walks[id];
-    const draw = () => { const h = K.walkHTML(w, ways[id] || (mode === 'revision' ? 'memory' : 'explain')); el.innerHTML = T(mode === 'direct' || mode === 'revision' ? K.direct(h) : h); el.querySelectorAll('.gap').forEach(x => x.setAttribute('aria-label', T('Missing word'))); };
+    const id = el.dataset.walk; let w = PREP.walks[id];
+    const draw = () => { const h = K.walkHTML(w, ways[id] || (mode === 'revision' || w.gen ? 'memory' : 'explain')); el.innerHTML = T(mode === 'analogy' || mode === 'steps' ? h : K.direct(h)); el.querySelectorAll('.gap').forEach(x => x.setAttribute('aria-label', T('Missing word'))); };
     el.addEventListener('click', e => {
       const b = e.target.closest('button'); if (!b) return;
-      const gaps = [...el.querySelectorAll('.gap')], same = s => s.replace(/\s+/g, '');
+      const gaps = [...el.querySelectorAll('.gap')], same = s => w.kind === 'sum' ? s.replace(/[\s,$%]+/g, '').replace(/−/g, '-').replace(/^0x/i, '').toUpperCase() : s.replace(/\s+/g, ''), near = (x, y) => same(x) === same(y) || (w.kind === 'sum' && y.includes('.') && same(x) !== '' && Math.abs(same(x) - same(y)) <= Math.abs(same(y)) * .01);
       if (b.dataset.mode) { ways[id] = b.dataset.mode; draw(); el.querySelector(`[data-mode="${b.dataset.mode}"]`).focus({ preventScroll: true }); }
+      else if ('fresh' in b.dataset) { PREP.gens[w.gen](); w = PREP.walks[id]; draw(); el.querySelector('[data-fresh]').focus({ preventScroll: true }); }
       else if ('open' in b.dataset) { b.nextElementSibling.hidden = false; b.remove(); }
-      else if ('check' in b.dataset) { let n = 0; gaps.forEach(x => { const ok = same(x.value) === same(x.dataset.a); if (ok) n++; x.classList.toggle('right', ok); x.classList.toggle('wrong', !ok); }); el.querySelector('.score').textContent = T(`${n} of ${gaps.length} correct.`); }
+      else if ('check' in b.dataset) { let n = 0; gaps.forEach(x => { const ok = near(x.value, x.dataset.a); if (ok) n++; x.classList.toggle('right', ok); x.classList.toggle('wrong', !ok); }); el.querySelector('.score').textContent = T(`${n} of ${gaps.length} correct.`); }
       else if ('answers' in b.dataset) gaps.forEach(x => { x.value = x.dataset.a; x.classList.remove('wrong'); });
-      else if ('copy' in b.dataset) navigator.clipboard?.writeText(K.source(w)).then(() => { b.textContent = T('Copied'); }, () => {});
+      else if ('copy' in b.dataset) navigator.clipboard?.writeText(K.whole(w)).then(() => { b.textContent = T('Copied'); }, () => {});
     });
     draw();
   }
 
+  // A function call with parameters that can be tapped
+  const parAt = {};
+  function mountFn(el) {
+    const id = el.dataset.fn, st = parAt[id] ??= { i: 0, all: false }, draw = () => { el.innerHTML = T(K.fnHTML(id, st.i, st.all)); };
+    el.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const all = 'all' in b.dataset; if (all) st.all = !st.all; else st.i = +b.dataset.par; draw(); el.querySelector(all ? '[data-all]' : `[data-par="${st.i}"]`).focus({ preventScroll: true }); });
+    draw();
+  }
+
   function subjectBar(s, cur, lab) {
-    drawBar(`<nav class="scroll" aria-label="${esc(s.name)} ${lab ? 'lab' : 'theory'} topics">${part(s, lab).map(t => `<a href="#${s.id}-${t.id}" class="${t.id === cur ? 'on' : ''} ${done[s.id + '-' + t.id] ? 'done' : ''}" ${t.id === cur ? 'aria-current="page"' : ''}>${T(t.title)}</a>`).join('')}<a href="#${testId(s, lab)}" class="${cur === 'test' ? 'on' : ''}">${T(testName(lab))}</a></nav>`);
+    drawBar(`<nav class="scroll" aria-label="${esc(s.name)} ${lab ? 'lab' : 'theory'} topics">${(cur && cur !== 'test' && onlyExtra() ? now(s, lab).filter(t => t.id === cur || PREP.focus[s.id + '-' + t.id]) : now(s, lab)).map(t => `<a href="#${s.id}-${t.id}" class="${t.id === cur ? 'on' : ''} ${done[s.id + '-' + t.id] ? 'done' : ''}" ${t.id === cur ? 'aria-current="page"' : ''}>${T(t.title)}</a>`).join('')}<a href="#${testId(s, lab)}" class="${cur === 'test' ? 'on' : ''}">${T(testName(lab))}</a></nav>`);
     const nav = bar.querySelector('nav'), on = bar.querySelector('.on'); if (on) nav.scrollLeft = on.offsetLeft - nav.offsetLeft - 40;
   }
 
   function subject(s, lab) {
     const v = visible(s, lab), two = part(s, 1).length, out = lab ? [] : s.topics.filter(t => t.out);
     document.title = s.name + (lab ? ' lab' : ''); subjectBar(s, '', lab);
-    main.innerHTML = `<header class="hero"><h1>${s.name}</h1><p>${T(lab ? 'Lab exam practice' : s.intro)}</p>${two ? tabs(s.id, lab) : ''}${filterHTML([s], lab)}</header><div class="wrap"><div class="srcs">${SRC.subject(s.id, lab)}</div>${s.source && !lab ? `<details class="info"><summary aria-label="${T('About these notes')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 11v6M12 7v.5"/></svg></summary><p>${T(s.source)}</p></details>` : ''}
-      ${T(!lab && s.board || '')}${v.length ? `<ol class="topics">${v.map(t => { const id = s.id + '-' + t.id; return `<li class="${done[id] ? 'done' : ''}"><a href="#${id}"><b>${T(t.title)}</b><span>${T(t.say)}</span></a>${tick(id, t)}</li>`; }).join('')}</ol>` : none()}<ol class="topics"><li><a href="#${testId(s, lab)}"><b>${T(testName(lab))}</b><span>${T(lab ? 'Fifteen random questions, only from the lab.' : 'Fifteen random questions, only from theory.')}</span></a></li></ol>${out.length ? `<details class="outs"><summary>${T('Not in this final')} (${out.length})</summary><div><ol class="topics">${out.map(t => `<li><a href="#${s.id}-${t.id}"><b>${T(t.title)}</b></a></li>`).join('')}</ol></div></details>` : ''}</div>`;
+    main.innerHTML = `<header class="hero"><h1>${s.name}</h1><p>${T(lab ? 'Lab exam practice' : s.intro)}</p>${halfBar(s)}${two ? tabs(s.id, lab) : ''}${filterHTML([s], lab)}</header><div class="wrap"><div class="srcs">${SRC.subject(s.id, lab, now(s, lab).map(t => t.id))}</div>${PREP.special[s.id] ? allLink(s, lab) : ''}${s.source && !lab ? `<details class="info"><summary aria-label="${T('About these notes')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 11v6M12 7v.5"/></svg></summary><p>${T(s.source)}</p></details>` : ''}
+      ${lab ? '' : sylLink(s)}${v.length ? `<ol class="topics">${v.map(t => { const id = s.id + '-' + t.id; return `<li class="${done[id] ? 'done' : ''}"><a href="#${id}"><b>${T(t.title)}</b><span>${T(t.say)}</span></a>${tick(id, t)}</li>`; }).join('')}</ol>` : none()}<ol class="topics"><li><a href="#${testId(s, lab)}"><b>${T(testName(lab))}</b><span>${T(lab ? 'Fifteen random questions, only from the lab.' : 'Fifteen random questions, only from theory.')}</span></a></li></ol>${out.length ? `<details class="outs"><summary>${T('Not in this final')} (${out.length})</summary><div><ol class="topics">${out.map(t => `<li><a href="#${s.id}-${t.id}"><b>${T(t.title)}</b></a></li>`).join('')}</ol></div></details>` : ''}</div>`;
   }
 
   // The paper is in English, so the English answer always comes first. Roman Urdu explains it below.
@@ -119,21 +156,22 @@
   const turn = (cls, href, word, title) => `<a class="turn ${cls}" href="${href}"><b>${T(word)}</b><span>${title}</span></a>`;
 
   function topic(s, t) {
-    const id = s.id + '-' + t.id, lab = !!t.lab, list = t.out ? s.topics.filter(x => x.out) : part(s, lab), i = list.indexOf(t), next = list[i + 1], prev = list[i - 1];
+    const id = s.id + '-' + t.id, lab = !!t.lab, list = t.out ? s.topics.filter(x => x.out) : now(s, lab), i = list.indexOf(t), sp = onlyExtra(), mine = x => !sp || PREP.focus[s.id + '-' + x.id], next = list.slice(i + 1).find(mine), prev = list.slice(0, i).reverse().find(mine), f = sp && PREP.focus[id];
+    const exam = sp ? (f?.ask || []).map(k => t.exam[k]) : t.exam || [], home = sp ? '#' + allId(s, lab) : '';
     const label = () => T(done[id] ? 'Done. Click to undo' : 'I understand this topic');
     document.title = T(t.title); subjectBar(s, t.id, lab);
-    main.innerHTML = `<header class="hero">${crumb(s, lab)}<h1>${T(t.title)}</h1><p>${T(t.say)}</p>${SRC.topic(s.id, t.id)}</header>
-      <article class="wrap way-${mode}">${modeBar()}${T(lesson(s, t))}
-      ${t.exam && mode !== 'pictures' ? `<section><h2>${T('Exam questions with full answers')}</h2><p>${T('Write your own answer on paper first. Then open the model answer.')}</p>${t.exam.map(examHTML).join('')}</section>` : ''}
-      ${t.quiz && mode !== 'pictures' ? `<section><h2>${T('Check yourself')}</h2>${quizHTML(t.quiz, id)}</section>` : ''}
-      ${mode === 'steps' ? `<div class="stepper"><span class="track"><i></i></span><button type="button" data-step="-1" aria-label="${T('Previous step')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><b aria-live="polite"></b><button type="button" data-step="1">${T('Next step')}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>` : ''}<div class="end">${prev ? turn('prev', `#${s.id}-${prev.id}`, 'Previous', T(prev.title)) : turn('prev', '#' + at(s, lab), 'Previous', T('All topics'))}<button type="button" id="mark" aria-pressed="${!!done[id]}">${label()}</button>${next ? turn('next', `#${s.id}-${next.id}`, 'Next', T(next.title)) : turn('next', '#' + testId(s, lab), 'Next', T(testName(lab)))}</div></article>`;
-    main.querySelectorAll('.tool').forEach(mountTool); main.querySelectorAll('.walk').forEach(mountWalk);
+    main.innerHTML = `<header class="hero">${crumb(s, lab)}<h1>${T(t.title)}</h1><p>${T(t.say)}</p>${SRC.topic(s.id, t.id)}${halfBar(s)}</header>
+      <article class="wrap way-${mode}">${modeBar(s)}${sp ? allLink(s, lab) : ''}${T(lesson(s, t))}
+      ${exam.length && mode !== 'pictures' ? `<section><h2>${T('Exam questions with full answers')}</h2><p>${T('Write your own answer on paper first. Then open the model answer.')}</p>${exam.map(examHTML).join('')}</section>` : ''}
+      ${t.quiz && !sp && mode !== 'pictures' ? `<section><h2>${T('Check yourself')}</h2>${quizHTML(t.quiz, id)}</section>` : ''}
+      ${mode === 'steps' ? `<div class="stepper"><span class="track"><i></i></span><button type="button" data-step="-1" aria-label="${T('Previous step')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><b aria-live="polite"></b><button type="button" data-step="1">${T('Next step')}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>` : ''}<div class="end">${prev ? turn('prev', `#${s.id}-${prev.id}`, 'Previous', T(prev.title)) : turn('prev', home || '#' + at(s, lab), 'Previous', T(sp ? sp.all : 'All topics'))}<button type="button" id="mark" aria-pressed="${!!done[id]}">${label()}</button>${next ? turn('next', `#${s.id}-${next.id}`, 'Next', T(next.title)) : turn('next', home || '#' + testId(s, lab), 'Next', T(sp ? sp.all : testName(lab)))}</div></article>`;
+    main.querySelectorAll('.tool').forEach(mountTool); main.querySelectorAll('[data-fn]').forEach(mountFn); main.querySelectorAll('.walk').forEach(mountWalk);
     const q = main.querySelector('.quiz'); if (q) wireQuiz(q, t.quiz, id);
     if (mode === 'steps') stepper(id);
     const m = document.getElementById('mark'); m.addEventListener('click', () => { setDone(id, !done[id]); soft(); });
     soft = () => { m.textContent = label(); m.setAttribute('aria-pressed', !!done[id]); subjectBar(s, t.id, lab); };
   }
-  // Five ways to read the same lesson. The chosen one stays for every page.
+  // Five ways to read every lesson. The chosen one stays for every page. IS and PDC have one more, only for themselves.
   const MODES = [
     ['analogy', 'Analogy', '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/>'],
     ['direct', 'No analogy', '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/>'],
@@ -141,18 +179,28 @@
     ['steps', 'Step by step', '<path d="M3 20h5v-5h5v-5h5V5h3"/>'],
     ['pictures', 'Only diagrams', '<rect x="3" y="4" width="7" height="6" rx="1"/><rect x="14" y="14" width="7" height="6" rx="1"/><path d="M10 7h7.5v7M15 11.5l2.5 2.5 2.5-2.5"/>']
   ], icon = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
-  let mode = load('prep-mode', 'direct'); if (!MODES.some(m => m[0] === mode)) mode = 'direct';
+  let base = load('prep-mode', 'direct'); if (!MODES.some(m => m[0] === base)) base = 'direct';
+  let mode = base; const extraOn = load('prep-extra', {});
+  const modesOf = s => PREP.special[s.id] ? [...MODES, [PREP.special[s.id].mode, PREP.special[s.id].name, PREP.special[s.id].icon]] : MODES;
+  const onlyExtra = () => Object.values(PREP.special).find(x => x.mode === mode);
+  const pickMode = s => { mode = PREP.special[s.id] && extraOn[s.id] ? PREP.special[s.id].mode : base; };
+  const allId = (s, lab) => `${s.id}-${lab ? 'laball' : 'all'}`, extraTopics = (s, lab) => now(s, lab).filter(t => PREP.focus[s.id + '-' + t.id]);
+  const allLink = (s, lab) => { const x = PREP.special[s.id], n = extraTopics(s, lab).reduce((n, t) => n + PREP.focus[s.id + '-' + t.id].items.length, 0); return n ? `<p class="alls"><a class="btn" href="#${allId(s, lab)}">${icon(x.icon)}<span>${T(x.all)}</span> <b>${n}</b></a></p>` : ''; };
   const stepAt = {};
-  const modeBar = () => `<div class="ways" role="group" aria-label="${T('How should it be explained?')}">${MODES.map(([k, name, d]) => `<button type="button" data-way="${k}" aria-pressed="${k === mode}">${icon(d)}<span>${T(name)}</span></button>`).join('')}</div>`;
+  // The switch above all other modes: before the mids or after the mids. Both halves have the same modes below it.
+  const HALVES = [['pre', 'Before mids', '<path d="M12 4v16M4 7h8M4 12h8M4 17h8"/><path d="M16 9l4 3-4 3" opacity=".35"/>'], ['post', 'After mids', '<path d="M12 4v16M12 7h8M12 12h8M12 17h8"/><path d="M8 9l-4 3 4 3" opacity=".35"/>']];
+  const halfBar = s => split(s) ? `<div class="halves" role="group" aria-label="${T('Before or after the mids?')}">${HALVES.map(([k, n, d]) => `<button type="button" data-half="${k}" data-of="${s.id}" aria-pressed="${(k === 'pre') === isPre(s)}">${icon(d)}<span>${T(n)}</span></button>`).join('')}</div>` : '';
+  const modeBar = s => `<div class="ways ${PREP.special[s.id] ? 'six' : ''}" role="group" aria-label="${T('How should it be explained?')}">${modesOf(s).map(([k, name, d]) => `<button type="button" data-way="${k}" aria-pressed="${k === mode}">${icon(d)}<span>${T(name)}</span></button>`).join('')}</div>`;
   // The lesson text for the chosen mode, still in English
   function lesson(s, t) {
     const x = PREP.extra[s.id + '-' + t.id], START = /<section class="start">[\s\S]*?<\/section>/, key = x.key ? `<p class="key">${x.key}</p>` : (t.html.match(START)?.[0].match(/<p class="key">[\s\S]*?<\/p>/) || [''])[0];
     if (mode === 'analogy' || mode === 'steps') return t.html;
     const box = document.createElement('template'); box.innerHTML = t.html;
-    const all = q => [...box.content.querySelectorAll(q)].map(e => e.outerHTML).join('');
+    const all = q => [...box.content.querySelectorAll(q)].map(e => e.outerHTML).join(''), sp = onlyExtra();
+    if (sp) return PREP.focus[s.id + '-' + t.id] ? K.direct(K.focusHTML(s.id + '-' + t.id, sp, all)) : `<p class="none big-n">${sp.none}</p>`;
     const facts = `<section class="start"><h2>The facts</h2>${x.plain.map(p => `<p>${p}</p>`).join('')}${key ? `<p class="lab">In one line</p>${key}` : ''}</section>`;
     if (mode === 'direct') { const pics = (t.html.match(START)?.[0].match(/<figure[\s\S]*<\/figure>/) || [''])[0]; return facts + pics + K.direct(t.html.replace(START, '')); }
-    if (mode === 'pictures') return all('figure') + x.pics.join('');
+    if (mode === 'pictures') return all('figure') + x.pics.filter(p => !t.html.includes(p)).join('');
     // Revision: facts, words, tables, step names, code from memory, mistakes
     const names = [...box.content.querySelectorAll('ol.steps')].filter(o => !o.closest('.proof')).map(o => `<ol class="steps short">${[...o.querySelectorAll(':scope > li > b')].map(e => `<li>${e.outerHTML}</li>`).join('')}</ol>`).join('');
     const keys = [...box.content.querySelectorAll('.key')].filter(e => !e.closest('.start')).map(e => e.outerHTML).join('');
@@ -184,10 +232,10 @@
   const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   // The game screen between two modes: panels close, the new mode lands, panels open
   let playing = null;
-  function newMode(k, swap) {
-    playing?.(); const n = MODES.findIndex(m => m[0] === k), [, name, d] = MODES[n], el = document.createElement('div');
+  function newMode(k, list, swap) {
+    playing?.(); const n = list.findIndex(m => m[0] === k), [, name, d] = list[n], el = document.createElement('div');
     el.className = 'nm'; el.setAttribute('role', 'status');
-    el.innerHTML = `<i class="p1"></i><i class="p2"></i><i class="p3"></i><div class="nm-in"><p class="nm-top">${T('New mode')}</p><div class="nm-badge">${Array.from({ length: 12 }, (_, i) => `<s style="--a:${i * 30}deg;--d:${i % 3 * 40}ms"></s>`).join('')}<div>${icon(d)}</div></div><p class="nm-name">${[...T(name)].map((c, i) => `<span style="--i:${i}">${c === ' ' ? '&nbsp;' : esc(c)}</span>`).join('')}</p><div class="nm-lv">${MODES.map((_, i) => `<u class="${i === n ? 'on' : ''}"></u>`).join('')}</div></div>`;
+    el.innerHTML = `<i class="p1"></i><i class="p2"></i><i class="p3"></i><div class="nm-in"><p class="nm-top">${T('New mode')}</p><div class="nm-badge">${Array.from({ length: 12 }, (_, i) => `<s style="--a:${i * 30}deg;--d:${i % 3 * 40}ms"></s>`).join('')}<div>${icon(d)}</div></div><p class="nm-name">${[...T(name)].map((c, i) => `<span style="--i:${i}">${c === ' ' ? '&nbsp;' : esc(c)}</span>`).join('')}</p><div class="nm-lv">${list.map((_, i) => `<u class="${i === n ? 'on' : ''}"></u>`).join('')}</div></div>`;
     document.body.append(el); let swapped = false; const go = () => { if (!swapped) { swapped = true; swap(); } };
     const a = setTimeout(go, calm() ? 0 : 420), z = setTimeout(() => playing?.(), calm() ? 900 : 1900);
     playing = () => { clearTimeout(a); clearTimeout(z); playing = null; go(); el.remove(); };
@@ -195,29 +243,53 @@
   }
   main.addEventListener('click', e => {
     const b = e.target.closest('[data-way]'); if (!b || b.dataset.way === mode) return; const k = b.dataset.way;
-    newMode(k, () => { mode = k; save('prep-mode', mode); if (mode === 'steps') for (const x in stepAt) delete stepAt[x]; route(); const w = main.querySelector('.ways'); if (!w) return; scrollTo(0, w.getBoundingClientRect().top + scrollY - bar.offsetHeight - 8); w.querySelector(`[data-way="${mode}"]`).focus({ preventScroll: true }); });
+    const s = subjects.find(x => location.hash.slice(1).startsWith(x.id + '-')), own = PREP.special[s.id]?.mode === k;
+    newMode(k, modesOf(s), () => { if (own) extraOn[s.id] = 1; else { delete extraOn[s.id]; base = k; save('prep-mode', base); } save('prep-extra', extraOn); mode = k; if (mode === 'steps') for (const x in stepAt) delete stepAt[x]; route(); const w = main.querySelector('.ways'); if (!w) return; scrollTo(0, w.getBoundingClientRect().top + scrollY - bar.offsetHeight - 8); w.querySelector(`[data-way="${mode}"]`).focus({ preventScroll: true }); });
+  });
+  main.addEventListener('click', e => {
+    const b = e.target.closest('[data-half]'); if (!b || b.getAttribute('aria-pressed') === 'true') return;
+    const k = b.dataset.half, id = b.dataset.of, s = subjects.find(x => x.id === id), h = location.hash.slice(1), t = s.topics.find(t => h.split('/')[0] === id + '-' + t.id);
+    newMode(k, HALVES, () => { half[id] = k; save('prep-half', half); quizzes = {}; if (t) location.hash = at(s, t.lab); else { const y = scrollY; route(); scrollTo(0, y); main.querySelector(`[data-half="${k}"]`).focus({ preventScroll: true }); } });
   });
   addEventListener('keydown', e => { if (e.key === 'Escape') playing?.(); });
   const setDone = (id, on) => { if (on) done[id] = 1; else delete done[id]; save('prep-done', done); APP.note('done', id, !!on); };
 
   function test(s, lab) {
-    const mine = part(s, lab), all = mine.flatMap(t => (t.quiz || []).map(q => ({ ...q, more: [`#${s.id}-${t.id}`, t.title] }))), id = testId(s, lab), list = quizzes[id]?.list || shuffle(all).slice(0, 15), last = mine[mine.length - 1];
+    const mine = now(s, lab), all = mine.flatMap(t => (t.quiz || []).map(q => ({ ...q, more: [`#${s.id}-${t.id}`, t.title] }))), id = testId(s, lab) + (split(s) && isPre(s) ? '-pre' : ''), list = quizzes[id]?.list || shuffle(all).slice(0, 15), last = mine[mine.length - 1];
     document.title = s.name + (lab ? ' lab test' : ' test'); subjectBar(s, 'test', lab); soft = () => subjectBar(s, 'test', lab);
-    main.innerHTML = `<header class="hero">${crumb(s, lab)}<h1>${T(testName(lab))}</h1><p>${T(`${list.length} questions picked at random from ${all.length}.`)}${best[id] ? ' ' + T(`Your best is ${best[id]}%.`) : ''}</p></header><div class="wrap">${quizHTML(list, id)}<div class="end">${turn('prev', `#${s.id}-${last.id}`, 'Previous', T(last.title))}<button type="button" id="again">${T('New questions')}</button>${turn('next', '#' + at(s, lab), 'Next', T('All topics'))}</div></div>`;
+    main.innerHTML = `<header class="hero">${crumb(s, lab)}<h1>${T(testName(lab))}</h1><p>${T(`${list.length} questions picked at random from ${all.length}.`)}${best[id] ? ' ' + T(`Your best is ${best[id]}%.`) : ''}</p>${halfBar(s)}</header><div class="wrap">${quizHTML(list, id)}<div class="end">${turn('prev', `#${s.id}-${last.id}`, 'Previous', T(last.title))}<button type="button" id="again">${T('New questions')}</button>${turn('next', '#' + at(s, lab), 'Next', T('All topics'))}</div></div>`;
     wireQuiz(main.querySelector('.quiz'), list, id);
     document.getElementById('again').addEventListener('click', () => { quizzes = {}; test(s, lab); scrollTo(0, 0); });
   }
 
+  // Every sum or every program of one subject on one page, theory and lab apart
+  function allPage(s, lab) {
+    const x = PREP.special[s.id], list = extraTopics(s, lab), code = x.mode === 'code'; document.title = x.all; subjectBar(s, '', lab);
+    const names = [...new Set(list.flatMap(t => PREP.focus[s.id + '-' + t.id].fns || []))];
+    const sheet = code ? K.table(['Function', 'Job'], names.map(n => [`<code>${esc(n)}</code>`, PREP.fns[n].job])) : K.table(['Topic', 'Formula'], list.filter(t => PREP.focus[s.id + '-' + t.id].formula).map(t => [t.title, PREP.focus[s.id + '-' + t.id].formula]));
+    main.innerHTML = `<header class="hero">${crumb(s, lab)}<h1>${T(x.all)}</h1><p>${T(`Every ${code ? 'program' : 'sum'} of the ${lab ? 'lab' : 'theory'} part. Open one to ${code ? 'read it line by line' : 'see the steps'}.`)}</p>${halfBar(s)}${tabs2(s, lab)}</header><div class="wrap">
+      ${list.map(t => `<section><h2>${T(t.title)}</h2><ol class="alist">${PREP.focus[s.id + '-' + t.id].items.map(w => `<li><a href="#${s.id}-${t.id}/${w}">${T(K.titleOf(w))}</a></li>`).join('')}</ol></section>`).join('')}
+      <details class="item"><summary>${T(x.sheet)}</summary><div>${T(sheet)}</div></details></div>`;
+  }
+  const tabs2 = (s, lab) => `<nav class="tabs" aria-label="${T('Theory or lab')}">${['Theory', 'Lab'].map((w, k) => `<a href="#${allId(s, k)}" ${!!lab === !!k ? 'aria-current="page"' : ''}>${SECTION[k]}<span>${w}</span></a>`).join('')}</nav>`;
+
   function route() {
-    const h = location.hash.slice(1), k = h.indexOf('-'), sid = k < 0 ? h : h.slice(0, k), tid = k < 0 ? '' : h.slice(k + 1);
+    const [h, item] = location.hash.slice(1).split('/'), k = h.indexOf('-'), sid = k < 0 ? h : h.slice(0, k), tid = k < 0 ? '' : h.slice(k + 1);
     soft = null; if (APP.pages[sid]) return APP.pages[sid](tid);
     const s = subjects.find(x => x.id === sid);
     if (!s) return home(tid === 'lab');
-    const two = part(s, 1).length;
+    if (item && PREP.special[s.id] && !extraOn[s.id]) { extraOn[s.id] = 1; save('prep-extra', extraOn); }
+    pickMode(s); const two = part(s, 1).length;
+    if (tid === 'syllabus' && s.syllabus) return sylPage(s);
+    if (PREP.special[s.id] && (tid === 'all' || tid === 'laball')) return allPage(s, tid === 'laball');
     if (!tid || tid === 'lab') return subject(s, tid === 'lab' && two);
     if (tid === 'test' || (tid === 'labtest' && two)) return test(s, tid === 'labtest');
-    const t = s.topics.find(x => x.id === tid); t ? topic(s, t) : subject(s);
+    const t = s.topics.find(x => x.id === tid); if (t && split(s) && !!t.pre !== isPre(s)) { half[s.id] = t.pre ? 'pre' : 'post'; save('prep-half', half); }
+    t ? topic(s, t) : subject(s);
+    const open = item && document.getElementById('item-' + item); if (open) main.querySelectorAll('.item[id]').forEach(e => { e.open = e === open; });
   }
+  // A link to one sum or program lands exactly there
+  const land = () => { const x = document.getElementById('item-' + location.hash.split('/')[1]); x ? x.scrollIntoView() : scrollTo(0, 0); };
   main.addEventListener('change', e => { const k = e.target.dataset?.date; if (!k) return; dates[k] = e.target.value; save('prep-dates', dates); APP.note('date', k, dates[k]); document.getElementById('left-' + k).textContent = T(daysLeft(dates[k])); });
   main.addEventListener('change', e => {
     const id = e.target.dataset?.tick; if (!id) return; setDone(id, e.target.checked); const y = scrollY; route(); scrollTo(0, y);
@@ -227,7 +299,13 @@
     const b = e.target.closest('[data-show]'); if (!b) return; show = b.dataset.show; save('prep-show', show); const y = scrollY; route(); scrollTo(0, y);
     main.querySelector(`[data-show="${show}"]`).focus({ preventScroll: true });
   });
+  const fontList = on => { const l = bar.querySelector('.fonts'), b = bar.querySelector('[data-font-btn]'); if (!l) return; if (on) getFonts(FONTS); l.hidden = !on; b.setAttribute('aria-expanded', on); };
+  addEventListener('click', e => { if (!e.target.closest('.fonts, [data-font-btn]')) fontList(false); });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && bar.querySelector('.fonts:not([hidden])')) { fontList(false); bar.querySelector('[data-font-btn]').focus(); } });
   bar.addEventListener('click', e => {
+    const fb = e.target.closest('[data-font-btn]'), fx = e.target.closest('[data-font]');
+    if (fb) fontList(bar.querySelector('.fonts').hidden);
+    if (fx) { font = fx.dataset.font; save('prep-font', font); setFont(); bar.querySelectorAll('[data-font]').forEach(b => b.setAttribute('aria-pressed', b === fx)); }
     const l = e.target.closest('[data-lang]'), t = e.target.closest('[data-theme-btn]');
     if (t) { theme = isDark() ? 'light' : 'dark'; save('prep-theme', theme); paint(); t.textContent = T(isDark() ? 'Light theme' : 'Dark theme'); }
     if (l && l.dataset.lang !== lang) {
@@ -239,6 +317,6 @@
       bar.querySelector(`[data-lang="${lang}"]`).focus({ preventScroll: true });
     }
   });
-  addEventListener('hashchange', () => { quizzes = {}; route(); scrollTo(0, 0); });
-  paint(); route();
+  addEventListener('hashchange', () => { quizzes = {}; route(); land(); });
+  paint(); route(); if (location.hash.includes('/')) land();
 }

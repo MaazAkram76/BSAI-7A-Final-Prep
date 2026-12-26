@@ -66,7 +66,7 @@ UR.add({"Ten topics from outline weeks 10 to 15, from ReAct to responsible AI.":
 "The form is always valid if the answer is complete":"Jawab poora ho to shakal hamesha sahi hoti hai",
 "One fact, three forms":"Ek baat, teen shaklein",
 "A schema":"Schema",
-"A schema is a contract. Here grade may only be A, B, C or F.":"Schema ek muahida (contract) hai. Yahan grade sirf A, B, C ya F ho sakta hai.",
+"A schema is a list of rules for the JSON. Here <code>grade</code> may only be A, B, C or F.":"Schema JSON ke rules ki list hai. Yahan <code>grade</code> sirf A, B, C ya F ho sakta hai.",
 "<b>You describe the tools</b>":"<b>Aap tools ki tafseel dete ho</b>",
 "Name, purpose and arguments, for example get_weather(city).":"Naam, maqsad aur arguments, jaise get_weather(city).",
 "<b>The user asks</b>":"<b>User poochta hai</b>",
@@ -234,7 +234,7 @@ UR.add({"Ten topics from outline weeks 10 to 15, from ReAct to responsible AI.":
 "Read the PDF":"PDF parhna",
 "Train the LLM":"LLM ko train karna",
 "It is a vector search library.":"Yeh vector search ki library hai.",
-"RAG is an open-book exam. The model first finds the right page and then answers.":"RAG open-book exam hai. Model pehle sahi page dhoondta hai aur phir jawab deta hai.",
+"RAG first finds the right text in your documents. Then the model answers from this text.":"RAG pehle tumhare documents mein sahi text dhoondta hai. Phir model usi text se jawab deta hai.",
 "Why it is needed":"Yeh kyun zaroori hai",
 "Problem of a normal LLM":"Aam LLM ka masla",
 "How RAG helps":"RAG kaise madad karta hai",
@@ -269,11 +269,11 @@ UR.add({"Ten topics from outline weeks 10 to 15, from ReAct to responsible AI.":
 "Loses the context":"Aas paas ki baat (context) gum",
 "Keeps the context":"Context bacha rehta hai",
 "Many topics in one vector, more tokens":"Ek vector mein kai topics, zyada tokens",
-"Wrong answer? Find the guilty part":"Jawab ghalat hai? Dekho ghalti kis hisse ki hai",
+"Wrong answer? Find the part that failed":"Ghalat jawab? Dhoondo kaun sa hissa fail hua",
 "<b>Print the retrieved chunks</b>":"<b>Mile hue chunks print karo</b>",
 "Is the answer in them?":"Kya jawab in mein hai?",
-"<b>Retrieval</b> is guilty. Change the chunk size, k, or write the document more clearly.":"<b>Retrieval</b> ki ghalti hai. Chunk size ya k badlo, ya document ko zyada saaf likho.",
-"<b>Generation</b> is guilty. Improve the prompt or use a better model.":"<b>Generation</b> ki ghalti hai. Prompt behtar karo ya behtar model use karo.",
+"The search (<b>retrieval</b>) failed. Change the chunk size, k, or write the document more clearly.":"<b>Retrieval</b> ki ghalti hai. Chunk size ya k badlo, ya document ko zyada saaf likho.",
+"The writing (<b>generation</b>) failed. Improve the prompt or use a better model.":"<b>Generation</b> ki ghalti hai. Prompt behtar karo ya behtar model use karo.",
 "RAG or fine-tuning?":"RAG ya fine-tuning?",
 "Use RAG when":"RAG tab use karo jab",
 "Use fine-tuning when":"Fine-tuning tab use karo jab",
@@ -298,8 +298,8 @@ UR.add({"Ten topics from outline weeks 10 to 15, from ReAct to responsible AI.":
 "(1000 − 50) ÷ (200 − 50) = 950 ÷ 150 = 6.33, so <b>7 chunks</b>.":"(1000 − 50) ÷ (200 − 50) = 950 ÷ 150 = 6.33, is liye <b>7 chunks</b>.",
 "Which RAG step adds chunks to the prompt?":"RAG ka kaunsa step chunks ko prompt mein daalta hai?",
 "Augment means to add.":"Augment ka matlab izafa karna hai.",
-"The right chunk was found but the answer is wrong. Which part is guilty?":"Sahi chunk mil gaya lekin jawab ghalat hai. Ghalti kis hisse ki hai?",
-"Retrieval did its job.":"Retrieval ne apna kaam kar diya.",
+"The right chunk was found, but the answer is wrong. Which part failed?":"Sahi chunk mila, lekin jawab ghalat hai. Kaun sa hissa fail hua?",
+"The search found the right chunk, so the mistake happened when the answer was written.":"Search ne sahi chunk dhoonda, is liye ghalti jawab likhte waqt hui.",
 "Why do chunks overlap?":"Chunks overlap kyun karte hain?",
 "So a sentence on the border is not lost":"Taake border wala jumla gum na ho",
 "To save memory":"Memory bachane ke liye",
@@ -406,11 +406,11 @@ UR.add({"Ten topics from outline weeks 10 to 15, from ReAct to responsible AI.":
 "<b>What to do</b>":"<b>Kya karein</b>",
 "Fewer steps, checks after steps, and asking a human before important actions.":"Kam steps, har step ke baad check, aur ahem kaam se pehle insaan se poochna.",
 "Limits of agents":"Agents ki hadein",
-"They can turn in circles, so set a maximum number of steps.":"Yeh chakkar mein phans sakte hain, is liye steps ki had lagao.",
+"They can repeat the same steps again and again, so set a maximum number of steps.":"Yeh wohi steps baar baar dohra sakte hain, is liye steps ki had rakho.",
 "They can choose the wrong tool or wrong arguments.":"Yeh ghalat tool ya ghalat arguments chun sakte hain.",
 "Many calls make them slow and expensive.":"Zyada calls se yeh slow aur mehnge ho jate hain.",
 "Text from a website can give them false orders (prompt injection).":"Website ka text inhein jhoote hukm de sakta hai (prompt injection).",
-"They can do real damage, so give few rights and ask before sending, paying or deleting.":"Yeh asli nuqsan kar sakte hain, is liye kam ikhtiyar do aur bhejne, paise dene ya delete karne se pehle poocho.",
+"They can do real damage. Allow only what the task needs, and ask a person before sending, paying or deleting.":"Yeh asli nuqsan kar sakte hain. Sirf woh ijazat do jo kaam ko chahiye, aur bhejne, paise dene ya delete karne se pehle insaan se poocho.",
 "Calling each chatbot an agent. Without tools and a loop it is only a chatbot.":"Har chatbot ko agent kehna. Tools aur loop ke baghair woh sirf chatbot hai.",
 "Forgetting the stop condition.":"Rukne ki shart bhool jana.",
 "Giving an agent more rights than it needs.":"Agent ko zaroorat se zyada ikhtiyar dena.",
@@ -420,7 +420,7 @@ UR.add({"Ten topics from outline weeks 10 to 15, from ReAct to responsible AI.":
 "Endless loop: set a step limit.":"Na khatam hone wala loop: steps ki had lagao.",
 "Wrong tool: write clear tool descriptions and check arguments.":"Ghalat tool: tools ki saaf tafseel likho aur arguments check karo.",
 "High cost: use a smaller model for easy steps.":"Zyada kharcha: aasan steps ke liye chhota model use karo.",
-"Dangerous action: least rights and human approval.":"Khatarnak kaam: kam se kam ikhtiyar aur insaan ki manzoori.",
+"Dangerous action: allow only what the task needs, and ask a person first.":"Khatarnak action: sirf zaroori ijazat do, aur pehle insaan se poocho.",
 "What turns an LLM into an agent?":"LLM ko agent kya cheez banati hai?",
 "Tools, memory and a loop":"Tools, memory aur loop",
 "More parameters":"Zyada parameters",
@@ -437,11 +437,11 @@ UR.add({"Ten topics from outline weeks 10 to 15, from ReAct to responsible AI.":
 "Fine-tuning, LoRA and quantization":"Fine-tuning, LoRA aur quantization",
 "Fine-tuning trains a ready model a little more, so that it learns your task or style.":"Fine-tuning tayyar model ko thora aur train karti hai, taake woh aap ka kaam ya style seekh le.",
 "How a chat model is made":"Chat model kaise banta hai",
-"From a text machine to a helpful assistant.":"Text machine se madadgar assistant tak.",
+"From a base model to an assistant.":"Base model se assistant tak.",
 "Learns language from huge text by predicting the next token.":"Bohat zyada text se agla token andaza lagate lagate zubaan seekhta hai.",
 "Training on pairs of instruction and good answer, so the model follows orders.":"Instruction aur ache jawab ke joron par training, taake model hukm maane.",
 "Supervised fine-tuning. Learns from examples with the right answer. Instruction tuning is one kind of SFT.":"Supervised fine-tuning. Sahi jawab wali misaalon se seekhta hai. Instruction tuning SFT ki ek qism hai.",
-"Reinforcement learning from human feedback. People compare answers, a reward model learns their taste, and the LLM is trained to get a high reward.":"Reinforcement learning from human feedback. Log jawabon ka muqabla karte hain, reward model un ki pasand seekhta hai, aur LLM ko zyada reward lene ke liye train kiya jata hai.",
+"Reinforcement learning from human feedback. People compare answers, a reward model learns which answers they choose, and the LLM is trained to get a high reward.":"Reinforcement learning from human feedback. Log jawabon ka muqabla karte hain, reward model seekhta hai ke woh kaun se jawab chunte hain, aur LLM ko zyada reward lene ke liye train kiya jata hai.",
 "Direct preference optimization. Learns directly from pairs “this answer is better than that one”. No separate reward model.":"Direct preference optimization. Seedha joron se seekhta hai: “yeh jawab us se behtar hai”. Alag reward model nahi hota.",
 "Parameter-efficient fine-tuning. Train only a small part.":"Parameter-efficient fine-tuning. Sirf chhota hissa train karo.",
 "Human preferences":"Insaanon ki pasand",
@@ -566,10 +566,10 @@ UR.add({"Ten topics from outline weeks 10 to 15, from ReAct to responsible AI.":
 "The provider and the public":"Provider aur public ka",
 "Indirect prompt injection: the user did nothing wrong.":"Indirect prompt injection: user ne kuch ghalat nahi kiya.",
 "Why is it hard to stop?":"Isay rokna mushkil kyun hai?",
-"For an LLM, orders and data are both text in the same window. There is no sure wall between them. So use many layers:":"LLM ke liye hukm aur data dono ek hi window ka text hain. In ke beech koi pakki deewar nahi. Is liye kai layers use karo:",
+"For an LLM, orders and data are both text in the same window. The model cannot separate them for certain. So use several protections:":"LLM ke liye hukm aur data dono ek hi window ka text hain. Model inhein yaqeen se alag nahi kar sakta. Is liye kai hifazatein use karo:",
 "<b>Separate</b>":"<b>Alag karo</b>",
 "Put data inside delimiters and say: treat this as data only.":"Data ko delimiters ke andar rakho aur kaho: isay sirf data samjho.",
-"<b>Give few rights</b>":"<b>Kam ikhtiyar do</b>",
+"<b>Allow only what is needed</b>":"<b>Sirf zaroori ijazat do</b>",
 "A summary bot does not need a send-mail tool.":"Khulasa banane wale bot ko mail bhejne ka tool nahi chahiye.",
 "<b>Check input and output</b>":"<b>Input aur output check karo</b>",
 "Filters and rules.":"Filters aur rules.",
@@ -598,7 +598,7 @@ UR.add({"Ten topics from outline weeks 10 to 15, from ReAct to responsible AI.":
 "Saying that removing the word “gender” removes bias. Other data can still show it.":"Yeh kehna ke lafz “gender” hatane se bias khatam ho jata hai. Doosre data se phir bhi pata chal sakta hai.",
 "Differentiate prompt injection and jailbreaking. Give two defences.":"Prompt injection aur jailbreaking mein farq batao. Bachao ke do tareeqe likho.",
 "Prompt injection puts new orders into the text that the app reads, often in outside data, so that the app works for the attacker. Jailbreaking tries to make the model ignore its safety rules, usually through the user’s own prompt.":"Prompt injection us text mein naye hukm daal deta hai jo app parhti hai, aksar bahar ke data mein, taake app attacker ke liye kaam kare. Jailbreaking model se us ke safety rules turwane ki koshish hai, aam taur par user ke apne prompt se.",
-"Defences: least rights with human approval for important actions; separation of data with delimiters, together with input and output checks.":"Bachao: kam se kam ikhtiyar, aur ahem kaam par insaan ki manzoori; delimiters se data alag rakhna, saath mein input aur output checks.",
+"Defences: allow the app only what it needs and ask a person before important actions; separation of data with delimiters, together with input and output checks.":"Bachao: app ko sirf zaroori ijazat do aur ahem kaam se pehle insaan se poocho; delimiters se data alag rakhna, saath mein input aur output checks.",
 "An LLM will be used to select job applicants. Name four risks and how to control them.":"LLM se naukri ke ummeedwar chune jayenge. Chaar risks aur un ka control likho.",
 "Bias: compare selection rates of groups and repair the cause.":"Bias: groups ke select hone ki rates ka muqabla karo aur wajah theek karo.",
 "Privacy: use only needed data and protect it.":"Privacy: sirf zaroori data use karo aur us ki hifazat karo.",
@@ -719,3 +719,15 @@ UR.add({"Ten topics from outline weeks 10 to 15, from ReAct to responsible AI.":
 "Chosen must be between # and the total.":"Chune gaye # aur total ke beech hone chahiyen.",
 "Above #, or no one was chosen. This one test does not prove that the model is fair.":"# se upar, ya koi nahi chuna gaya. Yeh ek test sabit nahi karta ke model munsif hai.",
 "A vector of only zeros has no direction.":"Jis vector mein sirf zero hon us ki koi direction nahi hoti."});
+UR.add({"Why long chats cost much more":"Lambi chats itni mehngi kyun hoti hain","<b>Count the user messages</b>":"<b>User ke messages gino</b>","Turn 1 sends 1 message. Turn 2 sends 2, because the old message is sent again. Turn 3 sends 3.":"Turn 1 mein 1 message jata hai. Turn 2 mein 2, kyunke purana message dobara jata hai. Turn 3 mein 3.","<b>10 turns</b>":"<b>10 turns mein</b>","1 + 2 + 3 + … + 10 = 55 messages.":"1 + 2 + 3 + … + 10 = 55 messages jate hain.","<b>20 turns</b>":"<b>20 turns mein</b>","1 + 2 + 3 + … + 20 = 210 messages. Two times the turns, almost four times the messages.":"1 + 2 + 3 + … + 20 = 210 messages. Turns do guna, messages taqreeban chaar guna."});
+UR.add({"Why a low temperature makes the top token stronger":"Kam temperature top token ko mazboot kyun karta hai","<b>Before</b>":"<b>Pehle</b>","cat has 0.5 and dog has 0.3. 0.5 ÷ 0.3 = 1.67, so cat is 1.67 times as likely as dog.":"cat 0.5 hai aur dog 0.3. 0.5 ÷ 0.3 = 1.67, yani cat ka chance dog se 1.67 guna hai.","<b>T = 0.5</b>":"<b>T = 0.5 par</b>","Both chances are squared: 0.25 and 0.09. Now 0.25 ÷ 0.09 = 2.78.":"Dono chances square hote hain: 0.25 aur 0.09. Ab 0.25 ÷ 0.09 = 2.78.","<b>Meaning</b>":"<b>Matlab</b>","The difference has grown, so cat is picked more often. With T above 1 the difference becomes smaller.":"Farq barh gaya, is liye cat zyada baar chuna jata hai. T 1 se zyada ho to farq kam hota hai."});
+UR.add({"Check: the length of a vector does not matter":"Check: vector ki length se farq nahi parta","<b>Start</b>":"<b>Shuru</b>","A = (3, 4) and B = (4, 3). The similarity is 24 ÷ 25 = 0.96.":"A = (3, 4) aur B = (4, 3). Similarity 24 ÷ 25 = 0.96 hai.","<b>Make A three times longer</b>":"<b>A ko teen guna lamba karo</b>","A = (9, 12). The dot product is 9 × 4 + 12 × 3 = 72. The lengths are 15 and 5, and 15 × 5 = 75.":"A = (9, 12). Dot product 9 × 4 + 12 × 3 = 72 hai. Lengths 15 aur 5 hain, aur 15 × 5 = 75.","<b>Divide</b>":"<b>Divide karo</b>","72 ÷ 75 = 0.96. It is the same number, because only the direction counts.":"72 ÷ 75 = 0.96. Number wohi hai, kyunke sirf direction ginti hai."});
+UR.add({"What the result means":"Jawab ka matlab","<b>1</b>":"<b>1 ka matlab</b>","Both arrows point in the same direction. The angle is 0°.":"Dono arrows ek hi direction mein hain. Angle 0° hai.","<b>0</b>":"<b>0 ka matlab</b>","The arrows make a right angle, 90°. The texts have nothing in common.":"Arrows ke beech 90° ka angle hai. Texts mein kuch mushtarka nahi.","<b>−1</b>":"<b>−1 ka matlab</b>","The arrows point in opposite directions, 180°. All other results lie between −1 and 1.":"Arrows ulti directions mein hain, 180°. Baqi saare jawab −1 aur 1 ke darmiyan hote hain."});
+UR.add({"Where does the formula come from?":"Formula kahan se aata hai?","<b>Example</b>":"<b>Misaal</b>","The text has 500 characters. A chunk has 200 characters, and 50 of them are repeated.":"Text mein 500 characters hain. Ek chunk mein 200 characters hain, jin mein se 50 dohraye jate hain.","<b>Chunk 1</b>":"<b>Chunk 1 mein</b>","It covers the characters 1 to 200.":"Yeh characters 1 se 200 tak hai.","<b>Chunk 2</b>":"<b>Chunk 2 mein</b>","It starts 50 characters earlier, so it brings 200 − 50 = 150 new ones. Now 350 are covered.":"Yeh 50 characters pehle shuru hota hai, is liye 200 − 50 = 150 naye laata hai. Ab 350 ho gaye.","<b>Chunk 3</b>":"<b>Chunk 3 mein</b>","150 new ones again: 500. The text is finished after 3 chunks.":"Phir 150 naye: 500. Text 3 chunks mein khatam.","<b>Formula</b>":"<b>Formula se</b>","(500 − 50) ÷ (200 − 50) = 450 ÷ 150 = 3. If the result is not whole, round up.":"(500 − 50) ÷ (200 − 50) = 450 ÷ 150 = 3. Jawab poora number na ho to upar round karo."});
+UR.add({"Why RRF uses ranks and not scores":"RRF scores ki jagah ranks kyun use karta hai","<b>Two different scales</b>":"<b>Do alag scales</b>","A keyword score can be 12.7, and a cosine score is never above 1. If we add them, the keyword score always decides.":"Keyword score 12.7 ho sakta hai, aur cosine score 1 se upar nahi jata. Dono jama karein to hamesha keyword score faisla karega.","<b>A rank is the place in the list</b>":"<b>Rank list mein jagah hai</b>","It is 1, 2, 3 … in both lists, so ranks can be compared.":"Dono lists mein yeh 1, 2, 3 … hai, is liye ranks compare ho sakte hain.","<b>A document in both lists</b>":"<b>Dono lists mein document</b>","It gets two parts in the sum, so its score is higher.":"Us ko sum mein do hisse milte hain, is liye us ka score zyada hota hai."});
+UR.add({"Why long tasks fail more often":"Lambe kaam zyada kyun fail hote hain","<b>One step</b>":"<b>Ek step</b>","It is right 95 times out of 100, so its chance is 0.95.":"100 mein se 95 baar sahi hai, is liye chance 0.95 hai.","<b>Ten steps</b>":"<b>Das steps</b>","All ten must be right. Multiply 0.95 ten times: 0.599. The task works only about 60 times out of 100.":"Dason sahi hone chahiyen. 0.95 ko das baar multiply karo: 0.599. Kaam 100 mein se sirf taqreeban 60 baar hota hai.","<b>What to do</b>":"<b>Kya karein</b>","Use fewer steps, check after each step, and ask a person before important actions.":"Steps kam rakho, har step ke baad check karo, aur ahem kaam se pehle insaan se poocho."});
+UR.add({"LoRA with small numbers":"LoRA chhote numbers ke saath","<b>The big table W</b>":"<b>Bara table W</b>","4 rows and 6 columns: 4 × 6 = 24 numbers. They stay as they are.":"4 rows aur 6 columns: 4 × 6 = 24 numbers. Yeh waise hi rehte hain.","<b>Choose the rank r = 2</b>":"<b>Rank r = 2 chuno</b>","B has 4 rows and 2 columns: 8 numbers. A has 2 rows and 6 columns: 12 numbers.":"B mein 4 rows aur 2 columns: 8 numbers. A mein 2 rows aur 6 columns: 12 numbers.","<b>Numbers to train</b>":"<b>Train hone wale numbers</b>","8 + 12 = 20. The formula gives the same: 2 × (4 + 6) = 20.":"8 + 12 = 20. Formula bhi yahi deta hai: 2 × (4 + 6) = 20.","<b>Why it can be added to W</b>":"<b>W mein kyun jama ho sakta hai</b>","B × A has 4 rows and 6 columns, exactly like W.":"B × A mein 4 rows aur 6 columns hain, bilkul W ki tarah.","<b>Real size</b>":"<b>Asli size</b>","The saving is small here. With 4,096 rows and columns and r = 8 we train 65,536 numbers in place of 16,777,216.":"Yahan bachat kam hai. 4,096 rows aur columns aur r = 8 ho to 16,777,216 ki jagah 65,536 numbers train hote hain."});
+UR.add({"What does the number mean?":"Is number ka matlab kya hai?","<b>A model that knows nothing</b>":"<b>Model jo kuch nahi jaanta</b>","It chooses between 4 words. Each word gets 1 ÷ 4 = 0.25.":"Yeh 4 alfaaz mein se chunta hai. Har lafz ko 1 ÷ 4 = 0.25 milta hai.","<b>Perplexity</b>":"<b>Perplexity nikalo</b>","1 ÷ 0.25 = 4.":"1 ÷ 0.25 = 4 hai.","<b>Meaning</b>":"<b>Matlab</b>","Perplexity 4 means: the model is as unsure as a choice between 4 equal words. Lower is better.":"Perplexity 4 ka matlab: model itna unsure hai jitna 4 barabar alfaaz mein se chunna. Kam behtar hai."});
+UR.add({"A and B are the two vectors. A · B is the dot product: multiply place by place, then add. |A| is the length of A: square each number, add, take the square root.":"A aur B do vectors hain. A · B dot product hai: jagah ba jagah multiply, phir jama. |A| A ki length hai: har number ka square, jama, phir square root."});
+UR.add({"RRF = reciprocal rank fusion. rank = the place of the document in one list: 1, 2, 3. k = a fixed number, usually 60. Add one part for each list.":"RRF = reciprocal rank fusion. rank = ek list mein document ki jagah: 1, 2, 3. k = ek fixed number, aam tor par 60. Har list ka ek hissa jama karo."});
+UR.add({"W = the big weight table with d rows and k columns. W′ = the table that the model uses after LoRA. B and A = the two small tables. r = the rank: a small number that you choose, for example 8.":"W = bara weight table, d rows aur k columns. W′ = woh table jo model LoRA ke baad use karta hai. B aur A = do chhote tables. r = rank: chhota number jo tum chunte ho, misaal 8."});

@@ -91,9 +91,9 @@
 
   // One-line answers that used a picture word. Here they are direct.
   Object.entries({
-    'is-recon': 'Passive = you send nothing. Active = you send packets.¦Passive = kuch nahi bhejte. Active = packets bhejte ho.',
-    'is-rsa': 'Public key encrypts. Private key decrypts. Safe because nobody can factor a huge n quickly.¦Public key encrypt karti hai. Private key decrypt karti hai. Safe hai kyunke bohat bare n ke factors jaldi nahi nikalte.',
-    'is-cbc': 'Encrypt: XOR with the ciphertext block before, then AES. Decrypt: AES, then the same XOR.¦Encrypt: pichle ciphertext block se XOR, phir AES. Decrypt: AES, phir wohi XOR.',
+    'is-recon': 'Passive: you send nothing to the target. Active: you send packets and read the answers.¦Passive: target ko kuch nahi bhejte. Active: packets bhejte ho aur jawab parhte ho.',
+    'is-rsa': 'The public key locks a message. The private key opens it.¦Public key message lock karti hai. Private key usay kholti hai.',
+    'is-cbc': 'Each block is mixed with the locked block before it.¦Har block apne se pehle wale locked block ke saath mix hota hai.',
     'is-labids': 'tcpdump detects. iptables blocks.¦tcpdump pata lagata hai. iptables rokta hai.',
     'is-labcrypto': 'Same key for both directions = symmetric. Two different keys = asymmetric.¦Dono taraf ek hi key = symmetric. Do alag keys = asymmetric.',
     'is-labfw': 'Order matters: first ACCEPT the allowed address, then DROP the rest.¦Tarteeb ahem hai: pehle allowed address ko ACCEPT, phir baqi ko DROP.',
@@ -103,6 +103,9 @@
 
   // Analogies inside the lessons. In the "no analogy" mode the left text is replaced by the right text.
   PREP.swaps = [
+    ['A cipher must stay safe even if the enemy knows everything about it, <b>except the key</b>. A padlock is a good example: everybody can buy one and look inside, but without the key it stays closed.', 'A cipher must stay safe even if the enemy knows everything about it, <b>except the key</b>. AES is an example: everybody can read how it works, but nobody can open a message without the key.¦Cipher tab bhi mehfooz rahe jab dushman ko sab pata ho, <b>siwaye key ke</b>. AES misaal hai: har koi parh sakta hai ke yeh kaise kaam karta hai, lekin key ke baghair koi message nahi khol sakta.'],
+    ['You buy eggs in a box of 8. If you need 8 eggs, one box is enough. If you take only one egg from each box, you must carry 8 boxes.', 'One read brings 128 bytes, which is 32 floats. If 32 threads need 32 neighbours, one read is enough. If their items are far apart, up to 32 reads are needed.¦Ek read 128 bytes laati hai, yani 32 floats. 32 threads ko 32 parosi items chahiyen to ek read kaafi hai. Items door door hon to 32 tak reads lagti hain.'],
+    ['32 soldiers march together. If half must turn left and half must turn right, they do one turn first and the other turn second. Time is lost.', 'All 32 threads of a warp run the same instruction together. If an if sends some of them to path A and the others to path B, the GPU runs path A first and path B after it. The two times are added.¦Warp ke saare 32 threads ek hi instruction ek saath chalate hain. Agar if kuch ko path A par aur baqi ko path B par bheje, to GPU pehle path A chalata hai, phir path B. Dono waqt jama hote hain.'],
     ['You smell smoke. Maybe someone is cooking. You smell smoke <b>and</b> feel heat. Now you think of a fire. Two signals are better than one.', b('One sensor can be wrong. If a smoke sensor <b>and</b> a heat sensor both give high values at the same time, a fire is much more likely.¦Ek sensor ghalat ho sakta hai. Agar smoke sensor <b>aur</b> heat sensor dono ek hi waqt high value dein, to aag ka imkaan bohat zyada hai.')],
     ['<p>Think of a guard checking a building. First the guard looks from the road. Then the guard tries the doors. Looking is passive. Trying doors is active.</p>', ''],
     ['A TCP connection starts with three messages, like a phone call: “Hello?”, “Yes, hello”, “Good, let us talk”. Nmap says the first “Hello?” to every port and looks at the answer.', 'A TCP connection starts with three messages: SYN, SYN-ACK, ACK. Nmap sends a SYN to every port and looks at the answer.¦TCP connection teen messages se shuru hoti hai: SYN, SYN-ACK, ACK. Nmap har port ko SYN bhejta hai aur jawab dekhta hai.'],

@@ -122,7 +122,7 @@
   out.forEach(t => { t.out = 1; }); s.topics = [...order.map(T), ...out];
   const link = (id, en, ur = en) => [`<a href="#pak-${id}">${en}</a>`, `<a href="#pak-${id}">${ur}</a>`], both = (...l) => l.map(x => x[0]).join(', ') + '¦' + l.map(x => x[1]).join(', ');
   s.intro = b('Final paper: 4 questions, 25 marks each. Five topics, only from after mids.¦Final paper: 4 sawal, har aik 25 marks. Paanch topics, sirf mids ke baad ke.');
-  s.board = `<section class="syl"><h2>${b('Syllabus of the final¦Final ka syllabus')}</h2>` + strip(['4<br>questions¦4<br>sawal', '25<br>marks each¦25<br>marks har aik', '*100<br>marks total¦100<br>marks kul']) + tb(['Topic in the class message¦Class message ka topic', 'Lessons to learn¦Yeh lessons parho'], [
+  s.board = `<section class="syl"><h2>${b('Which lesson teaches which topic?¦Kaun sa lesson kaun sa topic sikhata hai?')}</h2>` + tb(['Topic in the class message¦Class message ka topic', 'Lessons to learn¦Yeh lessons parho'], [
     ['Foreign Policy', both(link('fp', 'Foreign policy'), link('neigh', 'Relations with neighbours', 'Parosiyon se taalluqat'))],
     ['War on Terror', both(link('wot', 'War on Terror'))], ['CPEC', both(link('cpec', 'CPEC'))],
     ['Economy of Pakistan and institutions¦Pakistan ki economy aur institutions', both(link('eco', 'Economy of Pakistan', 'Pakistan ki economy'), link('inst', 'State institutions'))],

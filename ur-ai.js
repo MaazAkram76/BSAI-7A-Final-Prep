@@ -33,7 +33,7 @@ UR.add({"Ten topics from outline weeks 10 to 14: Arduino, sensors, control, sens
 "Each float uses 4 bytes: 5,100 × 4 = 20,400 bytes. If they are held in SRAM, only 2,048 bytes are available.":"Har float 4 bytes leta hai: 5,100 × 4 = 20,400 bytes. Agar inhein SRAM mein rakho, to wahan sirf 2,048 bytes hain.",
 "It is about 10 times too big. So the model runs on the laptop, or it is made very small for a stronger board.":"Yeh taqreeban 10 guna zyada bara hai. Is liye model laptop par chalta hai, ya phir bohat chhota bana kar zyada taqatwar board par chalaya jata hai.",
 "Which board?":"Kaunsa board?",
-"Role":"Kirdar",
+"Role":"Role",
 "AI work":"AI ka kaam",
 "Sensor reading":"Sensor parhna",
 "Small smart board":"Chhota smart board",
@@ -475,7 +475,7 @@ UR.add({"Ten topics from outline weeks 10 to 14: Arduino, sensors, control, sens
 "The server restarts":"Server restart hota hai",
 "A human must be able to take control.":"Insaan ko control lene ka ikhtiyar hona chahiye.",
 "REST APIs with FastAPI":"FastAPI ke saath REST APIs",
-"An API is a waiter. You give an order, the waiter takes it to the kitchen and brings the food back.":"API waiter ki tarah hai. Aap order dete ho, waiter usay kitchen tak le jata hai aur khana wapas lata hai.",
+"A program sends a request to your model and gets an answer back. The API is the fixed way to do this.":"Program tumhare model ko request bhejta hai aur jawab leta hai. API is ka tay shuda tareeqa hai.",
 "The client never touches the model directly.":"Client model ko kabhi seedha nahi chhoota.",
 "The client asks. The server answers.":"Client poochta hai. Server jawab deta hai.",
 "An address for one job, for example /predict.":"Ek kaam ka address, jaise /predict.",
@@ -699,3 +699,4 @@ UR.add({"Ten topics from outline weeks 10 to 14: Arduino, sensors, control, sens
 "All values are the same, so the standard deviation is #. z cannot be calculated, and nothing is flagged.":"Saari values ek jaisi hain, is liye standard deviation # hai. z nahi nikal sakta, aur kuch bhi flag nahi hota.",
 "measurement_b: must be # or less":"measurement_b: # ya us se kam hona zaroori hai",
 "(#) ÷ # = #. It is below #, so NORMAL. This is a rule and not a trained model.":"(#) ÷ # = #. Yeh # se kam hai, is liye NORMAL. Yeh ek rule hai, trained model nahi."});
+UR.add({"Reads sensors, switches motors":"Sensors parhta hai, motors chalata hai","Runs the AI model":"AI model chalata hai"});
