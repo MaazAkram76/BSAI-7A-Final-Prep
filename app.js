@@ -12,7 +12,7 @@
   const part = (s, lab) => s.topics.filter(t => !t.out && !!t.lab === !!lab), at = (s, lab) => s.id + (lab ? '-lab' : ''), testId = (s, lab) => s.id + (lab ? '-labtest' : '-test'), testName = lab => lab ? 'Lab test' : 'Theory test';
   // Information Security is examined on the whole course, so its topics are split in two: before and after the mids.
   const half = load('prep-half', {}), split = s => PREP.halves[s.id], isPre = s => half[s.id] !== 'post';
-  const now = (s, lab) => part(s, lab).filter(t => !split(s) || !!t.pre === isPre(s)), did = (s, lab) => now(s, lab).filter(t => done[s.id + '-' + t.id]).length;
+  const now = (s, lab) => part(s, lab).filter(t => lab || !split(s) || !!t.pre === isPre(s)), did = (s, lab) => now(s, lab).filter(t => done[s.id + '-' + t.id]).length;
   const count = (s, lab) => part(s, lab).filter(t => done[s.id + '-' + t.id]).length;
   const SECTION = ['<path d="M12 6c-2-1.6-5-2-9-2v14c4 0 7 .4 9 2 2-1.6 5-2 9-2V4c-4 0-7 .4-9 2zM12 6v14"/>', '<path d="M9 3h6M10 3v6l-5 10a1.4 1.4 0 0 0 1.3 2h11.4a1.4 1.4 0 0 0 1.3-2L14 9V3M7.5 15h9"/>'].map(d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`);
   const tabs = (base, lab) => `<nav class="tabs" aria-label="${T('Theory or lab')}">${['Theory', 'Lab'].map((w, k) => `<a href="#${base}${k ? '-lab' : ''}" ${!!lab === !!k ? 'aria-current="page"' : ''}>${SECTION[k]}<span>${w}</span></a>`).join('')}</nav>`;
@@ -59,7 +59,7 @@
     document.title = T('Finals prep'); drawBar();
     const order = subjects.filter(s => part(s, lab).length).sort((a, b) => { const x = dates[at(a, lab)] || '9', y = dates[at(b, lab)] || '9'; return x < y ? -1 : x > y ? 1 : 0; });
     main.innerHTML = `<header class="hero"><h1>${T('Final exam prep')}</h1><p>${T('Pick a topic. Read the steps, try the calculator, then test yourself. Tick a topic when you finish it, and it turns yellow.')}</p>${tabs('home', lab)}${filterHTML(subjects, lab)}</header>
-    <div class="board">${order.map(s => { const v = visible(s, lab), k = at(s, lab); return `<section class="subj"><div class="sh"><h2><a href="#${at(s, lab)}">${s.name}</a></h2><p>${T(`${did(s, lab)} of ${now(s, lab).length} topics done`)}</p>${halfBar(s)}${lab ? '' : sylLink(s)}
+    <div class="board">${order.map(s => { const v = visible(s, lab), k = at(s, lab); return `<section class="subj"><div class="sh"><h2><a href="#${at(s, lab)}">${s.name}</a></h2><p>${T(`${did(s, lab)} of ${now(s, lab).length} topics done`)}</p>${halfBar(s, lab)}${lab ? '' : sylLink(s)}
       <label for="date-${k}">${T(lab ? 'Lab exam date' : part(s, 1).length ? 'Theory exam date' : 'Exam date')}</label><input type="date" id="date-${k}" data-date="${k}" value="${esc(dates[k] || '')}"><span class="left" id="left-${k}">${T(daysLeft(dates[k]))}</span></div>
       <div class="cells">${v.map(t => { const id = s.id + '-' + t.id; return `<div class="cell ${done[id] ? 'done' : ''}"><a href="#${id}">${T(t.title)}</a>${tick(id, t)}</div>`; }).join('') || none()}<a class="test" href="#${testId(s, lab)}">${T(testName(lab))}</a></div></section>`; }).join('')}</div>`;
   }
@@ -112,16 +112,29 @@
   }
 
   // Code and sums, one part at a time. The chosen way of studying stays when the language changes.
-  const ways = {};
+  const ways = {}, drafts = {};
   function mountWalk(el) {
     const id = el.dataset.walk; let w = PREP.walks[id];
-    const draw = () => { const h = K.walkHTML(w, ways[id] || (mode === 'revision' || w.gen ? 'memory' : 'explain')); el.innerHTML = T(mode === 'analogy' || mode === 'steps' ? h : K.direct(h)); el.querySelectorAll('.gap').forEach(x => x.setAttribute('aria-label', T('Missing word'))); };
+    // Typing: what stands in each box stays when the page changes. In stage 2 a right part turns yellow by itself.
+    const stage = () => el.querySelector('[data-mode][aria-pressed=true]')?.dataset.mode, part = x => K.source({ rows: [w.rows[+x.dataset.row]] });
+    const verdict = (x, full) => { const li = x.closest('li'), say = li.querySelector('.verd'), c = K.compare(x.value, part(x), K.langOf(w)), ok = c.good === c.out.length && c.out.length > 0; x.classList.toggle('right', ok); x.classList.toggle('wrong', !ok && !!full); say.innerHTML = ok ? T('<b>This is right.</b>') : full ? T(K.gradeHTML(c, true)) : ''; };
+    const live = x => { if (x.dataset.row !== 'all') verdict(x, false); };
+    el.addEventListener('input', e => { const x = e.target; if (!x.matches('.type')) return; drafts[id + x.dataset.row + stage()] = x.value; live(x); });
+    // Enter keeps the spaces of the line above, Tab writes four spaces. Escape and then Tab leaves the box.
+    let leave = false;
+    el.addEventListener('keydown', e => { const x = e.target; if (!x.matches('.type')) return; const line = x.value.slice(0, x.selectionStart).split('\n').pop();
+      if (e.key === 'Escape') leave = true; else if (e.key === 'Tab' && !e.shiftKey && !leave) { e.preventDefault(); x.setRangeText('    ', x.selectionStart, x.selectionEnd, 'end'); x.dispatchEvent(new Event('input', { bubbles: true })); }
+      else if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); x.setRangeText('\n' + line.match(/^ */)[0] + (/[:{]\s*$/.test(line) ? (K.langOf(w) === 'py' ? '    ' : '  ') : ''), x.selectionStart, x.selectionEnd, 'end'); x.dispatchEvent(new Event('input', { bubbles: true })); } else if (e.key !== 'Shift') leave = false; });
+    const draw = () => { const h = K.walkHTML(w, ways[id] || (w.gen ? 'memory' : mode === 'revision' ? (w.kind === 'code' ? 'exam' : 'memory') : 'explain')); el.innerHTML = T(mode === 'analogy' || mode === 'steps' ? h : K.direct(h)); el.querySelectorAll('.gap').forEach(x => x.setAttribute('aria-label', T('Missing word'))); el.querySelectorAll('.type').forEach(x => { x.setAttribute('aria-label', T('Type the code here')); x.value = drafts[id + x.dataset.row + stage()] || ''; if (x.value) live(x); }); el.dispatchEvent(new Event('redrawn', { bubbles: true })); };
     el.addEventListener('click', e => {
       const b = e.target.closest('button'); if (!b) return;
       const gaps = [...el.querySelectorAll('.gap')], same = s => w.kind === 'sum' ? s.replace(/[\s,$%]+/g, '').replace(/−/g, '-').replace(/^0x/i, '').toUpperCase() : s.replace(/\s+/g, ''), near = (x, y) => same(x) === same(y) || (w.kind === 'sum' && y.includes('.') && same(x) !== '' && Math.abs(same(x) - same(y)) <= Math.abs(same(y)) * .01);
       if (b.dataset.mode) { ways[id] = b.dataset.mode; draw(); el.querySelector(`[data-mode="${b.dataset.mode}"]`).focus({ preventScroll: true }); }
       else if ('fresh' in b.dataset) { PREP.gens[w.gen](); w = PREP.walks[id]; draw(); el.querySelector('[data-fresh]').focus({ preventScroll: true }); }
       else if ('open' in b.dataset) { b.nextElementSibling.hidden = false; b.remove(); }
+      else if (b.dataset.try) verdict(el.querySelector(`.type[data-row="${b.dataset.try}"]`), true);
+      else if (b.dataset.hint) { const x = el.querySelector(`.type[data-row="${b.dataset.hint}"]`); x.closest('li').querySelector('.verd').innerHTML = `<pre>${esc(K.hint(part(x)))}</pre>`; x.focus(); }
+      else if ('grade' in b.dataset) { const x = el.querySelector('.type'), g = el.querySelector('.grade'), c = K.compare(x.value, K.source(w), K.langOf(w)); g.innerHTML = T(!x.value.trim() ? '<p>The page is empty. Type the program first.</p>' : `<p class="key">${c.good} of ${c.all} lines are right.</p>${c.good === c.all && c.out.length === c.all ? '<p>Everything is right. Type it once more tomorrow, without looking.</p>' : `<p>The check compares with the program of this lesson. Other names for your variables can also be right.</p>${K.gradeHTML(c)}`}`); }
       else if ('check' in b.dataset) { let n = 0; gaps.forEach(x => { const ok = near(x.value, x.dataset.a); if (ok) n++; x.classList.toggle('right', ok); x.classList.toggle('wrong', !ok); }); el.querySelector('.score').textContent = T(`${n} of ${gaps.length} correct.`); }
       else if ('answers' in b.dataset) gaps.forEach(x => { x.value = x.dataset.a; x.classList.remove('wrong'); });
       else if ('copy' in b.dataset) navigator.clipboard?.writeText(K.whole(w)).then(() => { b.textContent = T('Copied'); }, () => {});
@@ -137,22 +150,27 @@
     draw();
   }
 
+  // The bar keeps its place when a topic is opened. It moves only if the open topic would be out of sight, and then only as far as needed.
+  const barAt = {};
   function subjectBar(s, cur, lab) {
-    drawBar(`<nav class="scroll" aria-label="${esc(s.name)} ${lab ? 'lab' : 'theory'} topics">${(cur && cur !== 'test' && onlyExtra() ? now(s, lab).filter(t => t.id === cur || PREP.focus[s.id + '-' + t.id]) : now(s, lab)).map(t => `<a href="#${s.id}-${t.id}" class="${t.id === cur ? 'on' : ''} ${done[s.id + '-' + t.id] ? 'done' : ''}" ${t.id === cur ? 'aria-current="page"' : ''}>${T(t.title)}</a>`).join('')}<a href="#${testId(s, lab)}" class="${cur === 'test' ? 'on' : ''}">${T(testName(lab))}</a></nav>`);
-    const nav = bar.querySelector('nav'), on = bar.querySelector('.on'); if (on) nav.scrollLeft = on.offsetLeft - nav.offsetLeft - 40;
+    const old = bar.querySelector('nav[data-of]'), key = at(s, lab); if (old) barAt[old.dataset.of] = old.scrollLeft;
+    drawBar(`<nav class="scroll" data-of="${key}" aria-label="${esc(s.name)} ${lab ? 'lab' : 'theory'} topics">${(cur && cur !== 'test' && onlyExtra() ? now(s, lab).filter(t => t.id === cur || PREP.focus[s.id + '-' + t.id]) : now(s, lab)).map(t => `<a href="#${s.id}-${t.id}" class="${t.id === cur ? 'on' : ''} ${done[s.id + '-' + t.id] ? 'done' : ''}" ${t.id === cur ? 'aria-current="page"' : ''}>${T(t.title)}</a>`).join('')}<a href="#${testId(s, lab)}" class="${cur === 'test' ? 'on' : ''}">${T(testName(lab))}</a></nav>`);
+    const nav = bar.querySelector('nav'), on = bar.querySelector('.on'); nav.scrollLeft = barAt[key] || 0; if (!on) return;
+    const a = on.getBoundingClientRect(), n = nav.getBoundingClientRect(), gap = Math.min(60, n.width / 6);
+    if (a.left < n.left) nav.scrollLeft += a.left - n.left - gap; else if (a.right > n.right) nav.scrollLeft += a.right - n.right + gap;
   }
 
   function subject(s, lab) {
     const v = visible(s, lab), two = part(s, 1).length, out = lab ? [] : s.topics.filter(t => t.out);
     document.title = s.name + (lab ? ' lab' : ''); subjectBar(s, '', lab);
-    main.innerHTML = `<header class="hero"><h1>${s.name}</h1><p>${T(lab ? 'Lab exam practice' : s.intro)}</p>${halfBar(s)}${two ? tabs(s.id, lab) : ''}${filterHTML([s], lab)}</header><div class="wrap"><div class="srcs">${SRC.subject(s.id, lab, now(s, lab).map(t => t.id))}</div>${PREP.special[s.id] ? allLink(s, lab) : ''}${s.source && !lab ? `<details class="info"><summary aria-label="${T('About these notes')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 11v6M12 7v.5"/></svg></summary><p>${T(s.source)}</p></details>` : ''}
+    main.innerHTML = `<header class="hero"><h1>${s.name}</h1><p>${T(lab ? 'Lab exam practice' : s.intro)}</p>${halfBar(s, lab)}${two ? tabs(s.id, lab) : ''}${filterHTML([s], lab)}</header><div class="wrap"><div class="srcs">${SRC.subject(s.id, lab, now(s, lab).map(t => t.id))}</div>${PREP.special[s.id] ? allLink(s, lab) : ''}${s.source && !lab ? `<details class="info"><summary aria-label="${T('About these notes')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 11v6M12 7v.5"/></svg></summary><p>${T(s.source)}</p></details>` : ''}
       ${lab ? '' : sylLink(s)}${v.length ? `<ol class="topics">${v.map(t => { const id = s.id + '-' + t.id; return `<li class="${done[id] ? 'done' : ''}"><a href="#${id}"><b>${T(t.title)}</b><span>${T(t.say)}</span></a>${tick(id, t)}</li>`; }).join('')}</ol>` : none()}<ol class="topics"><li><a href="#${testId(s, lab)}"><b>${T(testName(lab))}</b><span>${T(lab ? 'Fifteen random questions, only from the lab.' : 'Fifteen random questions, only from theory.')}</span></a></li></ol>${out.length ? `<details class="outs"><summary>${T('Not in this final')} (${out.length})</summary><div><ol class="topics">${out.map(t => `<li><a href="#${s.id}-${t.id}"><b>${T(t.title)}</b></a></li>`).join('')}</ol></div></details>` : ''}</div>`;
   }
 
   // The paper is in English, so the English answer always comes first. Roman Urdu explains it below.
   const examHTML = x => lang !== 'ur'
     ? `<details><summary>${x.q}${x.m ? ` <em>${x.m} marks</em>` : ''}</summary><div>${x.a}</div></details>`
-    : `<details><summary><span lang="en">${x.q}</span>${x.m ? ` <em>${x.m} marks</em>` : ''}<span class="mean">${T(x.q)}</span></summary><div><p class="lab">${T('Write this in the paper')}</p><div lang="en">${x.a}</div><p class="lab">${T('What it means')}</p>${T(x.a)}</div></details>`;
+    : `<details><summary><span lang="en">${x.q}</span>${x.m ? ` <em>${x.m} marks</em>` : ''}<span class="mean">${T(x.q)}</span></summary><div><p class="lab">${T('Write this in the paper')}</p><div lang="en">${x.a}</div><p class="lab">${T('What it means')}</p>${T(x.a.replace(/<pre[\s\S]*?<\/pre>/g, ''))}</div></details>`;
   const turn = (cls, href, word, title) => `<a class="turn ${cls}" href="${href}"><b>${T(word)}</b><span>${title}</span></a>`;
 
   function topic(s, t) {
@@ -160,7 +178,7 @@
     const exam = sp ? (f?.ask || []).map(k => t.exam[k]) : t.exam || [], home = sp ? '#' + allId(s, lab) : '';
     const label = () => T(done[id] ? 'Done. Click to undo' : 'I understand this topic');
     document.title = T(t.title); subjectBar(s, t.id, lab);
-    main.innerHTML = `<header class="hero">${crumb(s, lab)}<h1>${T(t.title)}</h1><p>${T(t.say)}</p>${SRC.topic(s.id, t.id)}${halfBar(s)}</header>
+    main.innerHTML = `<header class="hero">${crumb(s, lab)}<h1>${T(t.title)}</h1><p>${T(t.say)}</p>${SRC.topic(s.id, t.id)}${halfBar(s, lab)}</header>
       <article class="wrap way-${mode}">${modeBar(s)}${sp ? allLink(s, lab) : ''}${T(lesson(s, t))}
       ${exam.length && mode !== 'pictures' ? `<section><h2>${T('Exam questions with full answers')}</h2><p>${T('Write your own answer on paper first. Then open the model answer.')}</p>${exam.map(examHTML).join('')}</section>` : ''}
       ${t.quiz && !sp && mode !== 'pictures' ? `<section><h2>${T('Check yourself')}</h2>${quizHTML(t.quiz, id)}</section>` : ''}
@@ -189,7 +207,7 @@
   const stepAt = {};
   // The switch above all other modes: before the mids or after the mids. Both halves have the same modes below it.
   const HALVES = [['pre', 'Before mids', '<path d="M12 4v16M4 7h8M4 12h8M4 17h8"/><path d="M16 9l4 3-4 3" opacity=".35"/>'], ['post', 'After mids', '<path d="M12 4v16M12 7h8M12 12h8M12 17h8"/><path d="M8 9l-4 3 4 3" opacity=".35"/>']];
-  const halfBar = s => split(s) ? `<div class="halves" role="group" aria-label="${T('Before or after the mids?')}">${HALVES.map(([k, n, d]) => `<button type="button" data-half="${k}" data-of="${s.id}" aria-pressed="${(k === 'pre') === isPre(s)}">${icon(d)}<span>${T(n)}</span></button>`).join('')}</div>` : '';
+  const halfBar = (s, lab) => split(s) && !lab ? `<div class="halves" role="group" aria-label="${T('Before or after the mids?')}">${HALVES.map(([k, n, d]) => `<button type="button" data-half="${k}" data-of="${s.id}" aria-pressed="${(k === 'pre') === isPre(s)}">${icon(d)}<span>${T(n)}</span></button>`).join('')}</div>` : '';
   const modeBar = s => `<div class="ways ${PREP.special[s.id] ? 'six' : ''}" role="group" aria-label="${T('How should it be explained?')}">${modesOf(s).map(([k, name, d]) => `<button type="button" data-way="${k}" aria-pressed="${k === mode}">${icon(d)}<span>${T(name)}</span></button>`).join('')}</div>`;
   // The lesson text for the chosen mode, still in English
   function lesson(s, t) {
@@ -208,26 +226,35 @@
   }
   // Step by step: one small piece at a time, with a button for the next piece
   function stepper(id) {
-    const art = main.querySelector('article'), bits = [];
-    const add = e => { const kids = e.matches('ol.steps, ol.lines, .walk, section, ul, .words, .quiz') ? [...e.children] : []; if (e.matches('.ways, .end, .stepper')) return; if (!kids.length) return bits.push([e]); e.matches('section, .walk, .quiz') ? kids.forEach(add) : kids.forEach(k => bits.push([k])); };
-    [...art.children].forEach(add);
-    // A heading or a small label always comes together with what follows it
-    const list = []; let hold = []; for (const [e] of bits) { hold.push(e); if (!e.matches('h2, h3, h4, .lab, .modes, .score, legend') && e.textContent.trim() + e.innerHTML) { list.push(hold); hold = []; } } if (hold.length) (list[list.length - 1] || []).push(...hold);
-    const nav = art.querySelector('.stepper'), end = art.querySelector('.end'), n = list.length; let at = Math.min(stepAt[id] || 1, n);
-    const shells = [...art.querySelectorAll('section, .walk, .quiz, ol, ul, dl')].filter(e => !e.closest('.end'));
+    const art = main.querySelector('article'), nav = art.querySelector('.stepper'), end = art.querySelector('.end');
+    let list, shells, n, at = stepAt[id] || 1;
+    const collect = () => {
+      const bits = [], add = e => { const kids = e.matches('ol.steps, ol.lines, .walk, section, ul, .words, .quiz') ? [...e.children] : []; if (e.matches('.ways, .end, .stepper')) return; if (!kids.length) return bits.push(e); e.matches('section, .walk, .quiz') ? kids.forEach(add) : kids.forEach(k => bits.push(k)); };
+      [...art.children].forEach(add);
+      // A heading or a small label always comes together with what follows it
+      list = []; let hold = []; for (const e of bits) { hold.push(e); if (!e.matches('h2, h3, h4, .lab, .modes, .score, .tip, legend') && (e.textContent.trim() || e.children.length)) { list.push(hold); hold = []; } } if (hold.length) (list[list.length - 1] || []).push(...hold);
+      n = list.length; shells = [...art.querySelectorAll('section, .walk, .quiz, ol, ul, dl')].filter(e => !e.closest('.end'));
+    };
     const paintStep = () => {
-      list.forEach((l, i) => l.forEach(e => e.classList.toggle('later', i >= at)));
-      shells.forEach(e => e.classList.toggle('later', !!e.children.length && [...e.children].every(c => c.classList.contains('later'))));
-      shells.slice().reverse().forEach(e => e.classList.toggle('later', !!e.children.length && [...e.children].every(c => c.classList.contains('later'))));
+      at = Math.max(1, Math.min(n, at)); stepAt[id] = at;
+      list.forEach((l, i) => l.forEach(e => { e.classList.toggle('later', i >= at); e.classList.remove('nowstep'); }));
+      for (const g of [shells, shells.slice().reverse()]) g.forEach(e => e.classList.toggle('later', !!e.children.length && [...e.children].every(c => c.classList.contains('later'))));
+      if (at > 1) list[at - 1].forEach(e => { if (e.offsetHeight) e.classList.add('nowstep'); });
       nav.querySelector('i').style.width = 100 * at / n + '%'; nav.querySelector('b').textContent = `${at} / ${n}`;
       nav.querySelector('[data-step="-1"]').disabled = at < 2; nav.querySelector('[data-step="1"]').disabled = at >= n; end.classList.toggle('later', at < n);
     };
+    // The new part starts a little below the top bar, so its first line is always on the screen
+    const show = () => {
+      const on = list[at - 1].filter(e => e.offsetHeight), top = Math.min(...on.map(e => e.getBoundingClientRect().top)), foot = Math.max(...on.map(e => e.getBoundingClientRect().bottom)), up = bar.offsetHeight + 24, room = nav.getBoundingClientRect().top - up;
+      scrollTo({ top: scrollY + top - up - Math.max(0, (room - (foot - top)) / 2), behavior: calm() ? 'auto' : 'smooth' });
+    };
     nav.addEventListener('click', e => {
-      const b = e.target.closest('[data-step]'); if (!b) return; at = Math.max(1, Math.min(n, at + +b.dataset.step)); stepAt[id] = at; paintStep();
-      const now = list[at - 1][0]; now.scrollIntoView({ block: 'center', behavior: calm() ? 'auto' : 'smooth' });
-      if (+b.dataset.step > 0) { list[at - 1].forEach(x => { x.classList.remove('fresh'); void x.offsetWidth; x.classList.add('fresh'); }); }
+      const b = e.target.closest('[data-step]'); if (!b) return; at += +b.dataset.step; paintStep(); show();
+      if (+b.dataset.step > 0) list[at - 1].forEach(x => { x.classList.remove('fresh'); void x.offsetWidth; x.classList.add('fresh'); });
     });
-    paintStep();
+    // A program that was drawn again (fill the blanks, from memory, …) has new parts: count again and show that whole program
+    art.addEventListener('redrawn', e => { collect(); const last = list.reduce((m, l, i) => l.some(x => e.target.contains(x)) ? i + 1 : m, 0); if (last) at = last; paintStep(); });
+    collect(); paintStep();
   }
   const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   // The game screen between two modes: panels close, the new mode lands, panels open
@@ -237,7 +264,7 @@
     el.className = 'nm'; el.setAttribute('role', 'status');
     el.innerHTML = `<i class="p1"></i><i class="p2"></i><i class="p3"></i><div class="nm-in"><p class="nm-top">${T('New mode')}</p><div class="nm-badge">${Array.from({ length: 12 }, (_, i) => `<s style="--a:${i * 30}deg;--d:${i % 3 * 40}ms"></s>`).join('')}<div>${icon(d)}</div></div><p class="nm-name">${[...T(name)].map((c, i) => `<span style="--i:${i}">${c === ' ' ? '&nbsp;' : esc(c)}</span>`).join('')}</p><div class="nm-lv">${list.map((_, i) => `<u class="${i === n ? 'on' : ''}"></u>`).join('')}</div></div>`;
     document.body.append(el); let swapped = false; const go = () => { if (!swapped) { swapped = true; swap(); } };
-    const a = setTimeout(go, calm() ? 0 : 420), z = setTimeout(() => playing?.(), calm() ? 900 : 1900);
+    const a = setTimeout(go, calm() ? 0 : 315), z = setTimeout(() => playing?.(), calm() ? 900 : 1425);
     playing = () => { clearTimeout(a); clearTimeout(z); playing = null; go(); el.remove(); };
     el.addEventListener('click', () => playing?.());
   }
@@ -255,9 +282,9 @@
   const setDone = (id, on) => { if (on) done[id] = 1; else delete done[id]; save('prep-done', done); APP.note('done', id, !!on); };
 
   function test(s, lab) {
-    const mine = now(s, lab), all = mine.flatMap(t => (t.quiz || []).map(q => ({ ...q, more: [`#${s.id}-${t.id}`, t.title] }))), id = testId(s, lab) + (split(s) && isPre(s) ? '-pre' : ''), list = quizzes[id]?.list || shuffle(all).slice(0, 15), last = mine[mine.length - 1];
+    const mine = now(s, lab), all = mine.flatMap(t => (t.quiz || []).map(q => ({ ...q, more: [`#${s.id}-${t.id}`, t.title] }))), id = testId(s, lab) + (split(s) && !lab && isPre(s) ? '-pre' : ''), list = quizzes[id]?.list || shuffle(all).slice(0, 15), last = mine[mine.length - 1];
     document.title = s.name + (lab ? ' lab test' : ' test'); subjectBar(s, 'test', lab); soft = () => subjectBar(s, 'test', lab);
-    main.innerHTML = `<header class="hero">${crumb(s, lab)}<h1>${T(testName(lab))}</h1><p>${T(`${list.length} questions picked at random from ${all.length}.`)}${best[id] ? ' ' + T(`Your best is ${best[id]}%.`) : ''}</p>${halfBar(s)}</header><div class="wrap">${quizHTML(list, id)}<div class="end">${turn('prev', `#${s.id}-${last.id}`, 'Previous', T(last.title))}<button type="button" id="again">${T('New questions')}</button>${turn('next', '#' + at(s, lab), 'Next', T('All topics'))}</div></div>`;
+    main.innerHTML = `<header class="hero">${crumb(s, lab)}<h1>${T(testName(lab))}</h1><p>${T(`${list.length} questions picked at random from ${all.length}.`)}${best[id] ? ' ' + T(`Your best is ${best[id]}%.`) : ''}</p>${halfBar(s, lab)}</header><div class="wrap">${quizHTML(list, id)}<div class="end">${turn('prev', `#${s.id}-${last.id}`, 'Previous', T(last.title))}<button type="button" id="again">${T('New questions')}</button>${turn('next', '#' + at(s, lab), 'Next', T('All topics'))}</div></div>`;
     wireQuiz(main.querySelector('.quiz'), list, id);
     document.getElementById('again').addEventListener('click', () => { quizzes = {}; test(s, lab); scrollTo(0, 0); });
   }
@@ -267,7 +294,7 @@
     const x = PREP.special[s.id], list = extraTopics(s, lab), code = x.mode === 'code'; document.title = x.all; subjectBar(s, '', lab);
     const names = [...new Set(list.flatMap(t => PREP.focus[s.id + '-' + t.id].fns || []))];
     const sheet = code ? K.table(['Function', 'Job'], names.map(n => [`<code>${esc(n)}</code>`, PREP.fns[n].job])) : K.table(['Topic', 'Formula'], list.filter(t => PREP.focus[s.id + '-' + t.id].formula).map(t => [t.title, PREP.focus[s.id + '-' + t.id].formula]));
-    main.innerHTML = `<header class="hero">${crumb(s, lab)}<h1>${T(x.all)}</h1><p>${T(`Every ${code ? 'program' : 'sum'} of the ${lab ? 'lab' : 'theory'} part. Open one to ${code ? 'read it line by line' : 'see the steps'}.`)}</p>${halfBar(s)}${tabs2(s, lab)}</header><div class="wrap">
+    main.innerHTML = `<header class="hero">${crumb(s, lab)}<h1>${T(x.all)}</h1><p>${T(`Every ${code ? 'program' : 'sum'} of the ${lab ? 'lab' : 'theory'} part. Open one to ${code ? 'read it line by line' : 'see the steps'}.`)}</p>${halfBar(s, lab)}${tabs2(s, lab)}</header><div class="wrap">
       ${list.map(t => `<section><h2>${T(t.title)}</h2><ol class="alist">${PREP.focus[s.id + '-' + t.id].items.map(w => `<li><a href="#${s.id}-${t.id}/${w}">${T(K.titleOf(w))}</a></li>`).join('')}</ol></section>`).join('')}
       <details class="item"><summary>${T(x.sheet)}</summary><div>${T(sheet)}</div></details></div>`;
   }
@@ -284,7 +311,7 @@
     if (PREP.special[s.id] && (tid === 'all' || tid === 'laball')) return allPage(s, tid === 'laball');
     if (!tid || tid === 'lab') return subject(s, tid === 'lab' && two);
     if (tid === 'test' || (tid === 'labtest' && two)) return test(s, tid === 'labtest');
-    const t = s.topics.find(x => x.id === tid); if (t && split(s) && !!t.pre !== isPre(s)) { half[s.id] = t.pre ? 'pre' : 'post'; save('prep-half', half); }
+    const t = s.topics.find(x => x.id === tid); if (t && !t.lab && split(s) && !!t.pre !== isPre(s)) { half[s.id] = t.pre ? 'pre' : 'post'; save('prep-half', half); }
     t ? topic(s, t) : subject(s);
     const open = item && document.getElementById('item-' + item); if (open) main.querySelectorAll('.item[id]').forEach(e => { e.open = e === open; });
   }
