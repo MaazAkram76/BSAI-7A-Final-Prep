@@ -1,5 +1,5 @@
 // Highlighter and pen. Marks are saved in this browser, one list for each page. account.js also saves them online.
-// A highlight remembers its words, and a drawing remembers the paragraph it sits on, so both stay in place when the page changes.
+// A highlight remembers its words, and a drawing remembers the words it was drawn on, so both stay in place on every screen size.
 (function () {
   const main = document.getElementById('main'), T = s => APP.T(s), NS = 'http://www.w3.org/2000/svg';
   UR.add({
@@ -124,7 +124,7 @@
   main.addEventListener('dragstart', e => { if (tool === 'hand' || tool === 'high') e.preventDefault(); });
 
   // ---------- Pen ----------
-  const BLOCK = 'h1,h2,h3,p,li,tr,pre,figure,summary', sign = e => e.tagName + '|' + e.textContent.replace(/\s+/g, ' ').trim().slice(0, 70);
+  const BLOCK = 'h1,h2,h3,p,li,tr,td,th,pre,figure,figure svg,summary', sign = e => e.tagName + '|' + e.textContent.replace(/\s+/g, ' ').trim().slice(0, 70);
   const blocks = () => [...main.querySelectorAll(BLOCK)], seen = e => e.getClientRects().length > 0;
   function anchor(x, y) { // the smallest block that is nearest to the middle of the drawing
     let best = null, far = 1e9, size = 1e12;
@@ -136,11 +136,53 @@
   function paintPen(list) {
     svg.replaceChildren(); drawn = []; const top = main.offsetTop, o = { x: scrollX, y: scrollY }; svg.style.height = (off() ? 0 : top + main.offsetHeight) + 'px'; if (!list.length) return;
     const all = new Map(); for (const e of blocks()) { const s = sign(e); (all.get(s) || all.set(s, []).get(s)).push(e); }
+    const cache = new Map(), wordsIn = e => cache.get(e) || cache.set(e, wordsOf(e)).get(e); let better = false;
     list.forEach((m, k) => {
       const same = all.get(m.a) || [], e = same[m.n] || same[0]; if (!e || !seen(e)) return;
-      const r = e.getBoundingClientRect(), z = e.tagName === 'FIGURE' && m.w0 ? r.width / m.w0 : 1, p = m.p.map((v, i) => Math.round((v * z + (i % 2 ? r.top + o.y : r.left + o.x)) * 10) / 10);
-      const el = line(m.c, m.w); el.setAttribute('d', path(p)); drawn.push({ k, p, el });
+      const r = e.getBoundingClientRect();
+      if (!m.t && m.w0 && Math.abs(r.width - m.w0) < 1 && document.fonts?.status === 'loaded') { m.h0 = Math.round(r.height); m.t = under(m.p, wordsIn(e)); better = true; } // an older drawing
+      for (const q of fit(m, e, r, wordsIn(e))) {
+        const p = q.map((v, i) => Math.round((v + (i % 2 ? r.top + o.y : r.left + o.x)) * 10) / 10), el = line(m.c, m.w); el.setAttribute('d', path(p)); drawn.push({ k, p, el });
+      }
     });
+    if (better) { const x = read(); if (x.d.length === list.length) { x.d = list; write(x); } }
+  }
+
+  // Every word of a block with its place inside the block
+  function wordsOf(e) {
+    const b = e.getBoundingClientRect(), w = document.createTreeWalker(e, 4), out = [], g = document.createRange();
+    while (w.nextNode() && out.length < 1500) for (const m of w.currentNode.data.matchAll(/\S+/g)) { g.setStart(w.currentNode, m.index); g.setEnd(w.currentNode, m.index + m[0].length); const q = g.getClientRects()[0]; out.push(q ? { l: q.left - b.left, r: q.right - b.left, t: q.top - b.top, b: q.bottom - b.top } : null); }
+    return out;
+  }
+  const edges = p => { const x = p.filter((_, i) => i % 2 === 0), y = p.filter((_, i) => i % 2); return { l: Math.min(...x), r: Math.max(...x), t: Math.min(...y), b: Math.max(...y) }; };
+  const flatLine = q => q.b - q.t <= 14 && q.r - q.l > 30;
+  // Which words does the drawing touch? i = the word nearest to its middle, s to e = all words of that line below the pen
+  function under(p, ws) {
+    const q = edges(p), x = (q.l + q.r) / 2, y = (q.t + q.b) / 2, low = flatLine(q) ? 8 : 0; let i = -1, far = 1e9;
+    ws.forEach((w, k) => { if (!w) return; const d = Math.hypot(Math.max(w.l - x, 0, x - w.r), 2 * Math.max(w.t - y + low, 0, y - low - w.b)); if (d < far) { far = d; i = k; } });
+    if (i < 0) return { i };
+    const c = ws[i], on = ws.map((w, k) => w && Math.abs(w.t - c.t) < 6 && (w.l + w.r) / 2 > q.l - 3 && (w.l + w.r) / 2 < q.r + 3 ? k : -1).filter(k => k >= 0), s = on.length ? on[0] : i, e = on.length ? on[on.length - 1] : i, n = Math.round;
+    return { i, x: n((c.l + c.r) / 2), y: n((c.t + c.b) / 2), s, e, sl: n(ws[s].l), sr: n(ws[e].r), sb: n(c.b) };
+  }
+  // The drawing for the screen of today. Gives one or more lines, measured from the corner of the block.
+  function fit(m, e, r, ws) {
+    const p = m.p, t = m.t, q = edges(p), map = (fx, fy) => [p.map((v, i) => i % 2 ? fy(v) : fx(v))];
+    if (!t || !m.h0) return [p];
+    const kx = r.width / m.w0, ky = r.height / m.h0;
+    if (e.tagName === 'svg') return map(v => v * kx, v => v * ky);
+    // Around a whole box: follow the box. The space outside of it stays the same.
+    if (q.r - q.l > .75 * m.w0 && q.b - q.t > .6 * m.h0) { const f = (v, a, b) => v < 0 ? v : v > a ? b + v - a : v * b / a; return map(v => f(v, m.w0, r.width), v => f(v, m.h0, r.height)); }
+    const c = ws[t.i], a = ws[t.s], z = ws[t.e]; if (!c || !a || !z) return [p];
+    const oneLine = Math.abs(a.t - z.t) < 6, inside = v => { const b = edges(v), lo = 4 - r.left, hi = document.documentElement.clientWidth - 4 - r.left, k = Math.min(1, (hi - lo) / (b.r - b.l || 1)), w = (b.r - b.l) * k, l = Math.max(lo, Math.min(hi - w, b.l + (b.r - b.l - w) / 2)); return v.map((n, i) => i % 2 ? n : l + (n - b.l) * k); };
+    if (oneLine) { const k = (z.r - a.l) / (t.sr - t.sl || 1), dy = (c.t + c.b) / 2 - t.y; return map(v => a.l + (v - t.sl) * k, v => v + dy).map(inside); }
+    // The words now need two or more lines: an underline gets one piece below each line, and a circle gets one circle for each line
+    const n = p.length, closed = Math.hypot(p[0] - p[n - 2], p[1] - p[n - 1]) < .35 * (q.r - q.l) && q.b - q.t > 14;
+    if (flatLine(q) || closed) {
+      const rows = []; for (let k = t.s; k <= t.e; k++) { const w = ws[k]; if (!w) continue; const o = rows[rows.length - 1]; if (o && Math.abs(o.t - w.t) < 6) o.r = w.r; else rows.push({ ...w }); }
+      if (closed) return rows.map(o => { const f = v => v < t.sl ? o.l + v - t.sl : v > t.sr ? o.r + v - t.sr : o.l + (v - t.sl) * (o.r - o.l) / (t.sr - t.sl || 1), dy = (o.t + o.b) / 2 - t.y; return inside(p.map((v, i) => i % 2 ? v + dy : f(v))); });
+      return rows.map(o => { const y = o.b + (q.t + q.b) / 2 - t.sb; return [o.l, y, (o.l + o.r) / 2, y, o.r, y]; });
+    }
+    const dx = (c.l + c.r) / 2 - t.x, dy = (c.t + c.b) / 2 - t.y; return map(v => v + dx, v => v + dy).map(inside);
   }
   const keepUndo = x => { undo.push(JSON.stringify(x)); if (undo.length > 40) undo.shift(); };
   let cur = null, touch = new Map(), gone = null;
@@ -165,7 +207,8 @@
     if (gone) { const g = gone, w = goneH; gone = goneH = null; if (g.size || w.size) { const x = read(); keepUndo(x); x.d = x.d.filter((_, k) => !g.has(k)); x.h = x.h.filter((_, k) => !w.has(k)); write(x); } return; }
     if (!cur) return; const { p } = cur; cur = null; const xs = p.filter((_, i) => i % 2 === 0), ys = p.filter((_, i) => i % 2), mid = a => (Math.min(...a) + Math.max(...a)) / 2, el = anchor(mid(xs) - scrollX, mid(ys) - scrollY); if (!el) return show();
     const r = el.getBoundingClientRect(), a = sign(el), x = read(); keepUndo(x);
-    x.d.push({ a, n: blocks().filter(q => sign(q) === a).indexOf(el), w0: Math.round(r.width), c: color, w: thick ? 7 : 3, p: p.map((v, i) => Math.round(v - (i % 2 ? r.top + scrollY : r.left + scrollX))) }); write(x);
+    const rel = p.map((v, i) => Math.round(v - (i % 2 ? r.top + scrollY : r.left + scrollX)));
+    x.d.push({ a, n: blocks().filter(q => sign(q) === a).indexOf(el), w0: Math.round(r.width), h0: Math.round(r.height), t: under(rel, wordsOf(el)), c: color, w: thick ? 7 : 3, p: rel }); write(x);
   });
   svg.addEventListener('pointercancel', e => { touch.delete(e.pointerId); stop(); });
 
