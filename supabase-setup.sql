@@ -78,6 +78,6 @@ revoke all on function public.delete_old_accounts() from public, anon, authentic
 create extension if not exists pg_cron;
 select cron.schedule('delete-old-accounts', '0 * * * *', 'select public.delete_old_accounts()');
 
--- AFTER you create your own account in the app, run this one line with your own email.
--- It protects you and switches the deleting on. Do not save your email in this file.
--- insert into public.never_delete select id from auth.users where email = 'YOUR EMAIL' on conflict do nothing;
+-- AFTER you create your own account in the app, run this one line with your own username.
+-- It protects you and switches the deleting on. 
+-- insert into public.never_delete select id from auth.users where email = lower('YOUR_USERNAME') || '@maaz-akram.vercel.app' on conflict do nothing;

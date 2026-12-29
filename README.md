@@ -24,8 +24,7 @@ Accounts use Supabase. They stay hidden until `cloud-config.js` has a project UR
 
 1. Run `supabase-setup.sql` once in the Supabase SQL Editor.
 2. Put the project URL and the publishable key in `cloud-config.js`. Never put a secret key there.
-3. In Supabase, open Authentication, then URL Configuration, and add the address of the site.
-4. To send emails to students, connect an email service such as Resend. Resend needs a domain that you own.
+3. In Supabase, open Authentication, then Sign In / Providers, then Email, and turn off "Confirm email". Students use a username and a password. No email is sent.
 
 ## Lecture files
 
