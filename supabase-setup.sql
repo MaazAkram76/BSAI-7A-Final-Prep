@@ -35,3 +35,49 @@ create policy "Add own progress" on public.progress
 drop policy if exists "Change own progress" on public.progress;
 create policy "Change own progress" on public.progress
   for update to authenticated using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
+
+-- ---------- Delete accounts that nobody opened for 3 days ----------
+-- The app writes the time here each time a signed-in student opens it.
+create table if not exists public.last_seen (
+  user_id uuid primary key references auth.users (id) on delete cascade,
+  seen_at timestamptz not null default now()
+);
+-- Accounts that must never be deleted, like the owner's.
+create table if not exists public.never_delete (
+  user_id uuid primary key references auth.users (id) on delete cascade
+);
+-- Nobody can read or change these two tables from the website.
+alter table public.last_seen enable row level security;
+alter table public.never_delete enable row level security;
+revoke all on table public.last_seen, public.never_delete from anon, authenticated;
+
+create or replace function public.i_am_here() returns void
+  language sql security definer set search_path = ''
+as $$
+  insert into public.last_seen (user_id, seen_at)
+  select auth.uid(), now() where auth.uid() is not null
+  on conflict (user_id) do update set seen_at = now();
+$$;
+revoke all on function public.i_am_here() from public, anon;
+grant execute on function public.i_am_here() to authenticated;
+
+-- Deleting an account also deletes its progress. This cannot be undone.
+-- Safety: while never_delete is empty, nobody is deleted.
+create or replace function public.delete_old_accounts() returns void
+  language sql security definer set search_path = ''
+as $$
+  delete from auth.users u
+  where exists (select 1 from public.never_delete)
+    and not exists (select 1 from public.never_delete n where n.user_id = u.id)
+    and greatest(u.created_at, u.last_sign_in_at,
+      (select l.seen_at from public.last_seen l where l.user_id = u.id)) < now() - interval '3 days';
+$$;
+revoke all on function public.delete_old_accounts() from public, anon, authenticated;
+
+-- Check once every hour.
+create extension if not exists pg_cron;
+select cron.schedule('delete-old-accounts', '0 * * * *', 'select public.delete_old_accounts()');
+
+-- AFTER you create your own account in the app, run this one line with your own email.
+-- It protects you and switches the deleting on. Do not save your email in this file.
+-- insert into public.never_delete select id from auth.users where email = 'YOUR EMAIL' on conflict do nothing;

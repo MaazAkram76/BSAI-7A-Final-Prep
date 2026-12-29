@@ -26,11 +26,16 @@
     const { error } = await db.from('progress').upsert(keys.map(k => { const [kind, item] = k.split('|'); return { user_id: who, kind, item, value: sent[k] }; }), { onConflict: 'user_id,kind,item' });
     busy = false; if (owner !== who) return;
     if (error) { mark('no'); return later(20000); }
+    here3();
     for (const k of keys) if (queue[k] === sent[k]) delete queue[k];
     save('prep-queue', queue); if (Object.keys(queue).length) return push(); mark('yes');
   }
+  // Tells the database that this student is still here. Accounts not opened for 3 days are deleted.
+  let told = 0;
+  const here3 = () => { if (!user || Date.now() - told < 36e5) return; told = Date.now(); db.rpc('i_am_here').then(({ error }) => { if (error) told = 0; }); };
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) here3(); });
   async function pull() {
-    const who = user.id;
+    const who = user.id; here3();
     if (owner && owner !== who) wipe(); // Another student used this browser. Their ticks must not mix.
     if (owner) await push();
     const { data, error } = await db.from('progress').select('kind,item,value');
@@ -74,16 +79,19 @@
   const MAIL = () => `<label>${t('Email¦Email')}<input type="email" name="email" autocomplete="email" required maxlength="200" value="${esc(email)}"></label>`;
   const PASS = (label, fresh) => `<label>${t(label)}<input type="password" name="password" autocomplete="${fresh ? 'new' : 'current'}-password" required ${fresh ? 'minlength="8"' : ''} maxlength="72"></label>${fresh ? `<p class="hint">${t('At least 8 characters.¦Kam az kam 8 characters.')}</p>` : ''}<label class="tick"><input type="checkbox" data-see><span>${t('Show the password¦Password dikhao')}</span></label>`;
   const SEND = s => `<button type="submit" class="go">${t(s)}</button><p class="msg" role="alert"></p>`;
+  // The Google button shows only after Google is switched on in Supabase
+  let google = false;
+  const GOOGLE = () => google ? `<button type="button" class="google" data-google>${t('Continue with Google¦Google se jari rakho')}</button><p class="hint">${t('Or use your email:¦Ya apna email use karo:')}</p>` : '';
   const links = (...a) => `<p class="more">${a.map(([h, s]) => `<a href="#${h}">${t(s)}</a>`).join('')}</p>`;
   const page = (title, intro, body) => { document.title = t(title); main.innerHTML = `<header class="hero"><h1>${t(title)}</h1>${intro ? `<p>${t(intro)}</p>` : ''}</header><div class="wrap acct">${body}</div>`; };
 
   const FORMS = {
     in: {
-      html: () => page('Sign in¦Sign in', 'Your ticks, scores and exam dates open on any phone or computer.¦Aap ke ticks, scores aur exam ki tareekhen kisi bhi phone ya computer par khulengi.', `<form data-form="in">${MAIL()}${PASS('Password¦Password')}${SEND('Sign in¦Sign in')}</form>${links(['account-new', 'Create a new account¦Naya account banao'], ['account-forgot', 'Forgot password¦Password bhool gaye'])}`),
+      html: () => page('Sign in¦Sign in', 'Your ticks, scores and exam dates open on any phone or computer.¦Aap ke ticks, scores aur exam ki tareekhen kisi bhi phone ya computer par khulengi.', `${GOOGLE()}<form data-form="in">${MAIL()}${PASS('Password¦Password')}${SEND('Sign in¦Sign in')}</form>${links(['account-new', 'Create a new account¦Naya account banao'], ['account-forgot', 'Forgot password¦Password bhool gaye'])}`),
       run: f => db.auth.signInWithPassword({ email, password: f.password.value })
     },
     new: {
-      html: () => page('Create an account¦Account banao', 'It is free. You can also study without an account.¦Yeh free hai. Aap account ke baghair bhi parh sakte ho.', `<form data-form="new">${MAIL()}${PASS('Choose a password¦Password chuno', 1)}${SEND('Create my account¦Mera account banao')}</form><p class="hint">${t('We save your email, the topics you finish, your quiz scores and your exam dates. Your password is stored scrambled, so nobody can read it.¦Hum aap ka email, khatam kiye hue topics, quiz scores aur exam ki tareekhen save karte hain. Password scrambled save hota hai, is liye koi usay parh nahi sakta.')}</p>${links(['account', 'I already have an account¦Mera account pehle se hai'])}`),
+      html: () => page('Create an account¦Account banao', 'It is free. You can also study without an account.¦Yeh free hai. Aap account ke baghair bhi parh sakte ho.', `${GOOGLE()}<form data-form="new">${MAIL()}${PASS('Choose a password¦Password chuno', 1)}${SEND('Create my account¦Mera account banao')}</form><p class="hint">${t('We save your email, the topics you finish, your quiz scores and your exam dates. Your password is stored scrambled, so nobody can read it. If you do not open the app for 3 days, your account and progress are deleted.¦Hum aap ka email, khatam kiye hue topics, quiz scores aur exam ki tareekhen save karte hain. Password scrambled save hota hai, is liye koi usay parh nahi sakta. Agar aap 3 din tak app nahi kholte to account aur progress delete ho jate hain.')}</p>${links(['account', 'I already have an account¦Mera account pehle se hai'])}`),
       run: f => db.auth.signUp({ email, password: f.password.value, options: { emailRedirectTo: here } }),
       ok: r => { if (!r.data.session) go('account-sent'); }
     },
@@ -139,6 +147,11 @@
     const s = F.ok && F.ok(r); m.innerHTML = typeof s === 'string' ? t(s) : '';
   });
   main.addEventListener('click', async e => {
+    const b = e.target.closest('[data-google]'); if (!b || !db) return; b.disabled = true;
+    const { error } = await db.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: here } });
+    if (error) { b.disabled = false; const m = main.querySelector('.msg'); m.className = 'msg bad'; m.innerHTML = t(why(error)); }
+  });
+  main.addEventListener('click', async e => {
     const b = e.target.closest('[data-out]'); if (!b) return;
     const m = main.querySelector('.msg'); b.disabled = true; await push();
     if (Object.keys(queue).length && !b.dataset.sure) { b.disabled = false; b.dataset.sure = 1; m.className = 'msg bad'; m.innerHTML = t('Some progress is not saved online yet. If you sign out now, you lose it. Press Sign out again to do it anyway.¦Kuch progress abhi online save nahi hui. Abhi sign out kiya to woh khatam ho jayegi. Phir bhi karna hai to Sign out dobara dabao.'); return; }
@@ -153,11 +166,13 @@
   // Links in emails come back with the result after the # sign
   const back = new URLSearchParams(location.hash.slice(1)), type = back.get('type'), fromMail = back.has('access_token');
   if (!fromMail && !back.has('error') && !/^#?(account|$)/.test(location.hash)) from = location.hash.slice(1);
-  if (back.has('error')) { say('forgot', WORDS.old_link, 1); history.replaceState(null, '', location.pathname); go('account-forgot'); }
+  if (back.has('error') && back.get('error_code') !== 'otp_expired') { console.warn('Account:', back.get('error_code'), back.get('error_description')); say('', 'Sign in did not finish. Try again.¦Sign in poora nahi hua. Dobara try karo.', 1); history.replaceState(null, '', location.pathname); go('account'); }
+  else if (back.has('error')) { say('forgot', WORDS.old_link, 1); history.replaceState(null, '', location.pathname); go('account-forgot'); }
   APP.refresh();
   const js = document.createElement('script'); js.src = 'supabase.js'; js.dataset.cloud = 1;
   js.onerror = () => { state = 'broken'; APP.refresh(); };
   js.onload = () => {
+    fetch(C.url + '/auth/v1/settings', { headers: { apikey: C.key } }).then(r => r.json()).then(x => { google = !!(x.external && x.external.google); if (google && !user && /^#account(-new)?$/.test(location.hash)) APP.refresh(); }).catch(() => {});
     db = supabase.createClient(C.url, C.key, { auth: { flowType: 'implicit' } });
     db.auth.onAuthStateChange((event, session) => setTimeout(() => {
       const next = session && session.user, first = state === 'loading'; state = 'ready';
@@ -167,6 +182,7 @@
       if (first && fromMail) {
         if (!next) { say('forgot', WORDS.old_link, 1); go('account-forgot'); }
         else if (type === 'recovery') go('account-password');
+        else if (back.has('provider_token')) go('home');
         else { say('', 'Your email is confirmed. You are signed in.¦Aap ka email confirm ho gaya. Aap sign in ho.'); go('account'); }
       } else if (changed && !first && location.hash.startsWith('#account')) go(from || 'home');
       if (changed) pull();
