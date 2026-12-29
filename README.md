@@ -29,7 +29,7 @@ Accounts use Supabase. They stay hidden until `cloud-config.js` has a project UR
 
 ## Lecture files
 
-The PDFs in `slides` were made by the course teachers and are shared here with their permission. They belong to the teachers.
+The files in `slides` were made by the course teachers and are shared here with their permission. They belong to the teachers.
 
 ## Please note
 
