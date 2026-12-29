@@ -44,7 +44,7 @@
     const s = subjects.find(x => x.id === sid); let to = 'home', name = T('Final exam prep');
     if (!s && !APP.pages[sid]) return '';
     if (s && tid && tid !== 'lab') { to = at(s, tid.startsWith('lab') && !s.topics.some(t => t.id === tid) || !!s.topics.find(t => t.id === tid)?.lab); name = s.name; }
-    else if (s?.paper) { to = 'ai'; name = subjects.find(x => x.id === 'ai').name; }
+    else if (s?.paper) { to = 'ai-lab'; name = subjects.find(x => x.id === 'ai').name; }
     else if (tid === 'lab') to = 'home-lab';
     return `<a href="#${to}" class="back" aria-label="${T('Back')}: ${esc(name)}">${icon('<path d="M20 12H5M11 5l-7 7 7 7"/>')}<span>${T('Back')}</span></a>`;
   }
@@ -70,10 +70,10 @@
   function home(inLab) {
     const lab = inLab;
     document.title = T('Finals prep'); drawBar();
-    const order = subjects.filter(s => s.paper || part(s, lab).length).sort((a, b) => { const x = dates[at(a, lab && !a.paper)] || '9', y = dates[at(b, lab && !b.paper)] || '9'; return x < y ? -1 : x > y ? 1 : 0; });
-    main.innerHTML = `<header class="hero"><h1>${T('Final exam prep')}</h1><p>${T('Pick a topic. Read the steps, try the calculator, then test yourself. Tick a topic when you finish it, and it turns yellow.')}</p>${tabs('home', lab)}${filterHTML(subjects, lab)}</header>
+    const order = subjects.filter(s => s.paper ? inLab : part(s, lab).length).sort((a, b) => { const x = dates[at(a, lab && !a.paper)] || '9', y = dates[at(b, lab && !b.paper)] || '9'; return x < y ? -1 : x > y ? 1 : 0; });
+    main.innerHTML = `<header class="hero"><h1>${T('Final exam prep')}</h1><p>${T('Pick a topic. Read the steps, try the calculator, then test yourself. Tick a topic when you finish it, and it turns yellow.')}</p>${tabs('home', lab)}${filterHTML(order, lab)}</header>
     <div class="board">${order.map(s => { const lab = inLab && !s.paper, v = visible(s, lab), k = at(s, lab); return `<section class="subj"><div class="sh"><h2><a href="#${at(s, lab)}">${s.name}</a></h2><p>${T(`${did(s, lab)} of ${now(s, lab).length} topics done`)}</p>${halfBar(s, lab)}${lab ? '' : sylLink(s)}
-      <label for="date-${k}">${T(lab ? 'Lab exam date' : part(s, 1).length ? 'Theory exam date' : 'Exam date')}</label><input type="date" id="date-${k}" data-date="${k}" value="${esc(dates[k] || '')}"><span class="left" id="left-${k}">${T(daysLeft(dates[k]))}</span></div>
+      <label for="date-${k}">${T(lab || s.paper ? 'Lab exam date' : part(s, 1).length ? 'Theory exam date' : 'Exam date')}</label><input type="date" id="date-${k}" data-date="${k}" value="${esc(dates[k] || '')}"><span class="left" id="left-${k}">${T(daysLeft(dates[k]))}</span></div>
       <div class="cells">${v.map(t => { const id = s.id + '-' + t.id; return `<div class="cell ${done[id] ? 'done' : ''}"><a href="#${id}">${T(t.title)}</a>${tick(id, t)}</div>`; }).join('') || none()}<a class="test" href="#${testId(s, lab)}">${T(testName(lab, s))}</a></div></section>`; }).join('')}</div>`;
   }
 

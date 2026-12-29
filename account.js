@@ -105,7 +105,7 @@
     const all = subjects.reduce((n, s) => n + APP.part(s).length + APP.part(s, 1).length, 0), d = subjects.reduce((n, s) => n + count(s) + count(s, 1), 0);
     page('My account¦Mera account', '', `<p>${t('Signed in as¦Sign in hai:')} <b>${esc(nameOf(user))}</b></p><p id="saved" aria-live="polite">${savedText()}</p>
       <h2>${t('My progress¦Meri progress')}</h2><p class="big-n">${T(`${d} of ${all} topics done`)}</p>
-      <div class="bars">${subjects.map(s => { return [0, 1].filter(k => APP.part(s, k).length).map(k => { const n = count(s, k), len = APP.part(s, k).length, b = best[s.id + (k ? '-labtest' : '-test')]; return `<div class="bl"><a href="#${s.id}${k ? '-lab' : ''}">${s.name} · ${k ? 'Lab' : 'Theory'}</a>${b ? `<br><span>${T(`Best test: ${b}%`)}</span>` : ''}</div><div class="bt"><span style="width:${100 * n / len}%"></span></div><div class="bv">${n}/${len}</div>`; }).join(''); }).join('')}</div>
+      <div class="bars">${subjects.map(s => { return [0, 1].filter(k => APP.part(s, k).length).map(k => { const n = count(s, k), len = APP.part(s, k).length, b = best[s.id + (k ? '-labtest' : '-test')]; return `<div class="bl"><a href="#${s.id}${k ? '-lab' : ''}">${s.paper ? s.name : `${s.name} · ${k ? 'Lab' : 'Theory'}`}</a>${b ? `<br><span>${T(`Best test: ${b}%`)}</span>` : ''}</div><div class="bt"><span style="width:${100 * n / len}%"></span></div><div class="bv">${n}/${len}</div>`; }).join(''); }).join('')}</div>
       <div class="modes"><a class="btn" href="#account-password">${t('Change password¦Password badlo')}</a><button type="button" data-out>${t('Sign out¦Sign out')}</button></div><p class="msg" role="alert"></p>`);
   }
   UR.add({}, { 'Best test: #%': 'Sab se acha test: #%' });
