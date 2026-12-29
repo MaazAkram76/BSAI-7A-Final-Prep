@@ -73,7 +73,7 @@ fieldset button{display:block;width:100%;text-align:left;margin:6px 0;color:var(
 .lines{list-style:none;margin:0;padding:0}.lines li{max-width:none;padding:0 0 14px}.lines pre{margin:0;background:var(--soft);padding:9px 12px;border-left:4px solid var(--pen);border-radius:0 4px 4px 0}.lines pre i{display:inline-block;width:2.6ch;margin-right:1.2ch;text-align:right;font-style:normal;opacity:.65;user-select:none}.ex{max-width:68ch;padding:7px 0 0}.lines .ex{padding-left:16px}.lines [data-open]{margin:8px 0 8px 16px}
 .gap{font:15px Consolas,Menlo,monospace;min-height:30px;padding:0 6px;border:2px solid var(--link);border-radius:3px;background:var(--bg);color:var(--ink)}.gap.right{background:var(--mark);color:#12183a}.gap.wrong{border-color:var(--red);background:var(--redbg)}
 .calc{font-size:18px;font-weight:700;line-height:1.7;overflow-wrap:anywhere;background:var(--soft);border-radius:4px;padding:8px 14px;margin:4px 0}.sums .lab{margin-top:8px}.sums .ex{padding-top:0}.run{white-space:pre-wrap}
-.tabs{display:flex;gap:8px;margin-top:22px}.tabs a{display:inline-flex;align-items:center;justify-content:center;gap:10px;flex:0 1 180px;min-height:56px;padding:8px 18px;border:2px solid #fff;border-radius:4px;color:#fff;font-size:20px;font-weight:700;text-decoration:none}.tabs a:hover{background:#12183a}.tabs a[aria-current]{background:#fff;color:#12183a}.tabs svg,.sec svg{width:28px;height:28px;flex:none;color:inherit;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.sec svg{width:20px;height:20px}.hero .crumb{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px}.hero .sec{display:inline-flex;align-items:center;gap:6px;font-weight:700;text-decoration:none;border:2px solid #fff;border-radius:4px;padding:2px 10px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}.tabs a{display:inline-flex;align-items:center;justify-content:center;gap:10px;flex:0 1 180px;min-height:56px;padding:8px 18px;border:2px solid #fff;border-radius:4px;color:#fff;font-size:20px;font-weight:700;text-decoration:none}.tabs a:hover{background:#12183a}.tabs a[aria-current]{background:#fff;color:#12183a}.tabs svg,.sec svg{width:28px;height:28px;flex:none;color:inherit;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.sec svg{width:20px;height:20px}.hero .crumb{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px}.hero .sec{display:inline-flex;align-items:center;gap:6px;font-weight:700;text-decoration:none;border:2px solid #fff;border-radius:4px;padding:2px 10px}
 @media(max-width:600px){.tl li{grid-template-columns:78px minmax(0,1fr);gap:28px}.tl li::before{left:85px}.tl li:not(:last-child)::after{left:91px}.walk{padding-inline:12px}.steps.sums>li{padding-left:44px}.bars{grid-template-columns:minmax(0,1fr) max-content}.bars .bl{grid-column:1/-1;margin-bottom:-6px}}
 #bar .who{margin-left:auto;margin-right:8px;font-weight:700;text-decoration:underline;text-underline-offset:4px}
 .acct form{max-width:440px;margin:20px 0}.acct form label{display:block;font-weight:700;margin-top:16px}.acct input:not([type=checkbox]){display:block;width:100%;font:17px var(--font);min-height:48px;padding:0 12px;margin-top:4px;border:2px solid var(--link);border-radius:4px;background:var(--bg);color:var(--ink)}.acct input[hidden]{display:none}.acct form .tick{display:flex;font-weight:400;padding:0;margin-top:6px}.hint{font-size:16px;margin:6px 0 0}.acct .go{background:var(--pen);border-color:var(--pen);color:#fff;margin-top:16px;padding:12px 22px}.acct .go:disabled{opacity:.6;cursor:wait}.msg{min-height:1.6em;margin:12px 0 0}.more{display:flex;flex-wrap:wrap;gap:4px 26px}.more a{min-height:44px;display:flex;align-items:center}.btn{display:inline-flex;align-items:center;font-weight:700;font-size:16px;min-height:44px;padding:8px 14px;border:2px solid var(--link);border-radius:4px;text-decoration:none}.btn:hover{background:var(--soft)}.acct .modes{margin-top:32px}.bl span{font-size:15px}
@@ -107,6 +107,9 @@ fieldset button{display:block;width:100%;text-align:left;margin:6px 0;color:var(
 .grade pre{margin:4px 0;padding:6px 12px}.g-ok{background:none!important;border-left:4px solid var(--mark)!important;border-radius:0}.g-no{border:2px solid var(--red);border-radius:4px;padding:6px 12px;margin:10px 0}.g-no p{margin:4px 0 0;font-weight:700;font-size:16px}.plan{margin:10px 0}.page .type{min-height:240px}.modes .go{background:var(--pen);border-color:var(--pen);color:#fff}
 @media(max-width:600px){.nw{margin-left:0}.nw>div{grid-template-columns:minmax(0,1fr)}.type{font-size:16px}.stages button{padding:6px 10px;font-size:15px}}
 @media print{#bar,.tool,.end,.ways,.stepper{display:none}}
+.tabs a{white-space:nowrap}.tabs a:nth-child(3){flex-basis:auto}
+@media (max-width:360px){.tabs:has(a:nth-child(3)) svg{display:none}}
+@media (max-width:520px){.tabs:has(a:nth-child(3)){flex-wrap:nowrap;gap:6px}.tabs:has(a:nth-child(3)) a{flex:1 1 auto;min-width:0;padding-left:6px;padding-right:6px;font-size:15px;gap:5px}}
 </style>
 </head>
 <body>
@@ -173,6 +176,9 @@ fieldset button{display:block;width:100%;text-align:left;margin:6px 0;color:var(
 <script src="theory-pe.js"></script>
 <script src="theory-pak.js"></script>
 <script src="theory-lines.js"></script>
+<script src="paper-text.js"></script>
+<script src="paper-ai.js"></script>
+<script src="paper-ai-2.js"></script>
 <script src="syllabus.js"></script>
 <script src="sources.js"></script>
 <script src="app.js"></script>
