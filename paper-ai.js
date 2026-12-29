@@ -38,6 +38,8 @@
     `Data-flow diagram of ${v.sys}. Every arrow goes from the sender to the receiver.`);
   V.forEach(v => UR.add({ [`Data-flow diagram of ${v.sys}. Every arrow goes from the sender to the receiver.`]: `${v.sys} ka data-flow diagram. Har arrow bhejne wale se lene wale tak jata hai.` }));
 
+  PREP.aip.dfd = k => dfd(V.find(v => v.k === k));
+
   /* ---------- 1a ---------- */
   L('arch', 0, '1a: Architecture, data flow and setup¦1a: Architecture, data flow aur setup', 'Cut the system into parts, draw what moves between them, and make a clean Python environment.¦System ko hisson mein baanto, dikhao un ke beech kya chalta hai, aur saaf Python environment banao.', {
     story: ['Think of a hospital. The nurse measures, the X-ray room takes pictures, the doctor decides, the pharmacy acts and the office keeps the file. Each one has one job. They pass papers to each other.¦Ek hospital socho. Nurse naapti hai, X-ray room picture leta hai, doctor faisla karta hai, pharmacy amal karti hai aur office file rakhta hai. Har ek ka ek kaam hai. Woh ek doosre ko kaghaz dete hain.', 'Your system works the same way. The Arduino measures, the camera part looks, the controller decides, the motors act and the database remembers.¦Tumhara system bhi aisa hi hai. Arduino naapta hai, camera wala hissa dekhta hai, controller faisla karta hai, motors amal karti hain aur database yaad rakhta hai.'],
