@@ -9,16 +9,16 @@
   const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   // Theory and lab are two separate sections: own list, own top bar, own next/previous, own test
   // A topic with out = 1 is not in the exam. It stays readable, but it is not counted and not tested.
-  const part = (s, lab) => s.topics.filter(t => !t.out && !!t.lab === !!lab), at = (s, lab) => s.id + (lab ? '-lab' : ''), testId = (s, lab) => s.id + (lab ? '-labtest' : '-test'), testName = (lab, s) => s?.paper ? 'Sample paper test' : lab ? 'Lab test' : 'Theory test';
+  const part = (s, lab) => s.topics.filter(t => !t.out && !!t.lab === !!lab), at = (s, lab) => s.paper ? 'ai-lab' : s.id + (lab ? '-lab' : ''), testId = (s, lab) => s.id + (lab ? '-labtest' : '-test'), testName = (lab, s) => s?.paper ? 'Sample paper test' : lab ? 'Lab test' : 'Theory test';
   // Information Security is examined on the whole course, so its topics are split in two: before and after the mids.
   const half = load('prep-half', {}), split = s => PREP.halves[s.id], isPre = s => half[s.id] !== 'post';
   const now = (s, lab) => part(s, lab).filter(t => lab || !split(s) || !!t.pre === isPre(s)), did = (s, lab) => now(s, lab).filter(t => done[s.id + '-' + t.id]).length;
   const count = (s, lab) => part(s, lab).filter(t => done[s.id + '-' + t.id]).length;
   const SECTION = ['<path d="M12 6c-2-1.6-5-2-9-2v14c4 0 7 .4 9 2 2-1.6 5-2 9-2V4c-4 0-7 .4-9 2zM12 6v14"/>', '<path d="M9 3h6M10 3v6l-5 10a1.4 1.4 0 0 0 1.3 2h11.4a1.4 1.4 0 0 0 1.3-2L14 9V3M7.5 15h9"/>', '<path d="M6 3h9l4 4v14H6zM15 3v4h4M9 12l1.3 1.3L13 10.6M9 17h7"/>'].map(d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`);
-  const tabs = (base, lab) => `<nav class="tabs" aria-label="${T('Theory or lab')}">${['Theory', 'Lab'].map((w, k) => `<a href="#${base}${k ? '-lab' : ''}" ${!!lab === !!k ? 'aria-current="page"' : ''}>${SECTION[k]}<span>${w}</span></a>`).join('')}${base === 'ai' ? `<a href="#aip">${SECTION[2]}<span>${T('Sample paper')}</span></a>` : ''}</nav>`;
-  // The sample paper of the AI Project course is its own section: it has its own lessons, ticks and test
-  const paperTabs = () => `<nav class="tabs" aria-label="${T('Theory or lab')}"><a href="#ai">${SECTION[0]}<span>Theory</span></a><a href="#ai-lab">${SECTION[1]}<span>Lab</span></a><a href="#aip" aria-current="page">${SECTION[2]}<span>${T('Sample paper')}</span></a></nav>`;
-  const crumb = (s, lab) => `<p class="crumb"><a href="#${at(s, lab)}">${s.name}</a>${part(s, 1).length ? `<a class="sec" href="#${at(s, lab)}">${SECTION[lab ? 1 : 0]}<span>${lab ? 'Lab' : 'Theory'}</span></a>` : ''}</p>`;
+  const tabs = (base, lab) => `<nav class="tabs" aria-label="${T('Theory or lab')}">${['Theory', 'Lab'].map((w, k) => `<a href="#${base}${k ? '-lab' : ''}" ${!!lab === !!k ? 'aria-current="page"' : ''}>${SECTION[k]}<span>${w}</span></a>`).join('')}</nav>`;
+  // The sample paper belongs to the AI Project lab. Its lessons have their own ids, but they are shown and counted inside that lab.
+  const paperOf = (s, lab) => lab && s.id === 'ai' ? subjects.find(x => x.paper) : null;
+  const crumb = (s, lab) => `<p class="crumb"><a href="#${at(s, lab)}">${s.name}</a>${part(s, 1).length || s.paper ? `<a class="sec" href="#${at(s, lab)}">${SECTION[lab || s.paper ? 1 : 0]}<span>${lab || s.paper ? 'Lab' : 'Theory'}</span></a>` : ''}${s.paper ? `<span class="sec">${SECTION[2]}<span>${T('Sample paper')}</span></span>` : ''}</p>`;
 
   // account.js uses this to add accounts. Without it, every part here does nothing.
   const APP = window.APP = { T, load, save, done, best, dates, subjects, count, part, pages: {}, note: () => {}, acct: () => '', bar: () => drawBar(), route: () => route() };
@@ -44,7 +44,7 @@
     const s = subjects.find(x => x.id === sid); let to = 'home', name = T('Final exam prep');
     if (!s && !APP.pages[sid]) return '';
     if (s && tid && tid !== 'lab') { to = at(s, tid.startsWith('lab') && !s.topics.some(t => t.id === tid) || !!s.topics.find(t => t.id === tid)?.lab); name = s.name; }
-    else if (s?.paper) { to = 'ai-lab'; name = subjects.find(x => x.id === 'ai').name; }
+    else if (s?.paper) to = 'home-lab';
     else if (tid === 'lab') to = 'home-lab';
     return `<a href="#${to}" class="back" aria-label="${T('Back')}: ${esc(name)}">${icon('<path d="M20 12H5M11 5l-7 7 7 7"/>')}<span>${T('Back')}</span></a>`;
   }
@@ -70,11 +70,11 @@
   function home(inLab) {
     const lab = inLab;
     document.title = T('Finals prep'); drawBar();
-    const order = subjects.filter(s => s.paper ? inLab : part(s, lab).length).sort((a, b) => { const x = dates[at(a, lab && !a.paper)] || '9', y = dates[at(b, lab && !b.paper)] || '9'; return x < y ? -1 : x > y ? 1 : 0; });
-    main.innerHTML = `<header class="hero"><h1>${T('Final exam prep')}</h1><p>${T('Pick a topic. Read the steps, try the calculator, then test yourself. Tick a topic when you finish it, and it turns yellow.')}</p>${tabs('home', lab)}${filterHTML(order, lab)}</header>
-    <div class="board">${order.map(s => { const lab = inLab && !s.paper, v = visible(s, lab), k = at(s, lab); return `<section class="subj"><div class="sh"><h2><a href="#${at(s, lab)}">${s.name}</a></h2><p>${T(`${did(s, lab)} of ${now(s, lab).length} topics done`)}</p>${halfBar(s, lab)}${lab ? '' : sylLink(s)}
-      <label for="date-${k}">${T(lab || s.paper ? 'Lab exam date' : part(s, 1).length ? 'Theory exam date' : 'Exam date')}</label><input type="date" id="date-${k}" data-date="${k}" value="${esc(dates[k] || '')}"><span class="left" id="left-${k}">${T(daysLeft(dates[k]))}</span></div>
-      <div class="cells">${v.map(t => { const id = s.id + '-' + t.id; return `<div class="cell ${done[id] ? 'done' : ''}"><a href="#${id}">${T(t.title)}</a>${tick(id, t)}</div>`; }).join('') || none()}<a class="test" href="#${testId(s, lab)}">${T(testName(lab, s))}</a></div></section>`; }).join('')}</div>`;
+    const order = subjects.filter(s => !s.paper && part(s, lab).length).sort((a, b) => { const x = dates[at(a, lab)] || '9', y = dates[at(b, lab)] || '9'; return x < y ? -1 : x > y ? 1 : 0; });
+    main.innerHTML = `<header class="hero"><h1>${T('Final exam prep')}</h1><p>${T('Pick a topic. Read the steps, try the calculator, then test yourself. Tick a topic when you finish it, and it turns yellow.')}</p>${tabs('home', lab)}${filterHTML(lab ? subjects : order, lab)}</header>
+    <div class="board">${order.map(s => { const v = visible(s, lab), k = at(s, lab), pp = paperOf(s, lab), cells = (s, lab, v) => `<div class="cells">${v.map(t => { const id = s.id + '-' + t.id; return `<div class="cell ${done[id] ? 'done' : ''}"><a href="#${id}">${T(t.title)}</a>${tick(id, t)}</div>`; }).join('') || none()}<a class="test" href="#${testId(s, lab)}">${T(testName(lab, s))}</a></div>`; return `<section class="subj"><div class="sh"><h2><a href="#${at(s, lab)}">${s.name}</a></h2><p>${T(`${did(s, lab) + (pp ? did(pp) : 0)} of ${now(s, lab).length + (pp ? now(pp).length : 0)} topics done`)}</p>${halfBar(s, lab)}${lab ? '' : sylLink(s)}
+      <label for="date-${k}">${T(lab ? 'Lab exam date' : part(s, 1).length ? 'Theory exam date' : 'Exam date')}</label><input type="date" id="date-${k}" data-date="${k}" value="${esc(dates[k] || '')}"><span class="left" id="left-${k}">${T(daysLeft(dates[k]))}</span></div>
+      ${pp ? `<div><h3 class="sub-l">${T('Sample paper for the lab exam')}</h3>${cells(pp, false, visible(pp))}<h3 class="sub-l">${T('Lab lessons')}</h3>${cells(s, lab, v)}</div>` : cells(s, lab, v)}</section>`; }).join('')}</div>`;
   }
 
   function quizHTML(list, id) {
@@ -174,10 +174,11 @@
   }
 
   function subject(s, lab) {
-    const v = visible(s, lab), two = part(s, 1).length, out = lab ? [] : s.topics.filter(t => t.out);
+    const v = visible(s, lab), two = part(s, 1).length, out = lab ? [] : s.topics.filter(t => t.out), pp = paperOf(s, lab);
+    const list = (s, lab, v) => `${v.length ? `<ol class="topics">${v.map(t => { const id = s.id + '-' + t.id; return `<li class="${done[id] ? 'done' : ''}"><a href="#${id}"><b>${T(t.title)}</b><span>${T(t.say)}</span></a>${tick(id, t)}</li>`; }).join('')}</ol>` : none()}<ol class="topics"><li><a href="#${testId(s, lab)}"><b>${T(testName(lab, s))}</b><span>${T(s.paper ? 'Fifteen random questions from the sample paper lessons.' : lab ? 'Fifteen random questions, only from the lab.' : 'Fifteen random questions, only from theory.')}</span></a></li></ol>`;
     document.title = s.name + (lab ? ' lab' : ''); subjectBar(s, '', lab);
-    main.innerHTML = `<header class="hero"><h1>${s.name}</h1><p>${T(lab ? 'Lab exam practice' : s.intro)}</p>${halfBar(s, lab)}${s.paper ? paperTabs() : two ? tabs(s.id, lab) : ''}${filterHTML([s], lab)}</header><div class="wrap"><div class="srcs">${SRC.subject(s.id, lab, now(s, lab).map(t => t.id))}</div>${SRC.more(s.id, lab, T)}${PREP.special[s.id] ? allLink(s, lab) : ''}${s.source && !lab ? `<details class="info"><summary aria-label="${T('About these notes')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 11v6M12 7v.5"/></svg></summary><p>${T(s.source)}</p></details>` : ''}
-      ${lab ? '' : sylLink(s)}${v.length ? `<ol class="topics">${v.map(t => { const id = s.id + '-' + t.id; return `<li class="${done[id] ? 'done' : ''}"><a href="#${id}"><b>${T(t.title)}</b><span>${T(t.say)}</span></a>${tick(id, t)}</li>`; }).join('')}</ol>` : none()}<ol class="topics"><li><a href="#${testId(s, lab)}"><b>${T(testName(lab, s))}</b><span>${T(s.paper ? 'Fifteen random questions from the sample paper lessons.' : lab ? 'Fifteen random questions, only from the lab.' : 'Fifteen random questions, only from theory.')}</span></a></li></ol>${out.length ? `<details class="outs"><summary>${T('Not in this final')} (${out.length})</summary><div><ol class="topics">${out.map(t => `<li><a href="#${s.id}-${t.id}"><b>${T(t.title)}</b></a></li>`).join('')}</ol></div></details>` : ''}</div>`;
+    main.innerHTML = `<header class="hero"><h1>${s.name}</h1><p>${T(lab ? 'Lab exam practice' : s.intro)}</p>${halfBar(s, lab)}${two ? tabs(s.id, lab) : ''}${filterHTML(pp ? [s, pp] : [s], lab)}</header><div class="wrap"><div class="srcs">${SRC.subject(s.id, lab, now(s, lab).map(t => t.id))}</div>${SRC.more(s.id, lab, T)}${PREP.special[s.id] ? allLink(s, lab) : ''}${s.source && !lab ? `<details class="info"><summary aria-label="${T('About these notes')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 11v6M12 7v.5"/></svg></summary><p>${T(s.source)}</p></details>` : ''}
+      ${lab ? '' : sylLink(s)}${pp ? `<h2>${T('Sample paper for the lab exam')}</h2><p>${T(pp.source)}</p>${list(pp, false, visible(pp))}<h2>${T('Lab lessons')}</h2>` : ''}${list(s, lab, v)}${out.length ? `<details class="outs"><summary>${T('Not in this final')} (${out.length})</summary><div><ol class="topics">${out.map(t => `<li><a href="#${s.id}-${t.id}"><b>${T(t.title)}</b></a></li>`).join('')}</ol></div></details>` : ''}</div>`;
   }
 
   // The paper is in English, so the English answer always comes first. Roman Urdu explains it below.
@@ -319,6 +320,7 @@
     const s = subjects.find(x => x.id === sid);
     if (!s) return home(tid === 'lab');
     if (item && PREP.special[s.id] && !extraOn[s.id]) { extraOn[s.id] = 1; save('prep-extra', extraOn); }
+    if (s.paper && !s.topics.some(t => t.id === tid) && tid !== 'test') return subject(subjects.find(x => x.id === 'ai'), true);
     pickMode(s); const two = part(s, 1).length;
     if (tid === 'syllabus' && s.syllabus) return sylPage(s);
     if (PREP.special[s.id] && (tid === 'all' || tid === 'laball')) return allPage(s, tid === 'laball');

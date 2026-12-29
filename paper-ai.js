@@ -2,7 +2,7 @@
 // Both versions of the question ask for the same five skills. Every lesson teaches one skill and ends with one full answer for each version.
 (function () {
   const { b, ps, li, tb, h2, h3, stp, flow, tree, strip, ring, talk, bars, start, sum, code, trap2, box, arr, fig } = K, Q = PREP.paper;
-  const s = { id: 'aip', name: 'AIPDD Lab Sample Paper', paper: 1, intro: 'Your professor’s preparation paper. It has 4 big questions with 5 parts each, but only 10 different skills.', source: 'The questions are your professor’s own words. The model answers were written for this app and were not checked by the professor. Example numbers, such as a limit for oxygen, are marked as examples.', topics: [] };
+  const s = { id: 'aip', name: 'AI Project Design', paper: 1, intro: 'Your professor’s preparation paper. It has 4 big questions with 5 parts each, but only 10 different skills.', source: 'The questions are your professor’s own words. The model answers were written for this app and were not checked by the professor. Example numbers, such as a limit for oxygen, are marked as examples.', topics: [] };
   UR.add({ [s.intro]: 'Tumhare professor ka preparation paper. Is mein 4 bare questions hain, har ek ke 5 parts, lekin skills sirf 10 hain.', [s.source]: 'Questions professor ke apne alfaaz hain. Model answers is app ke liye likhe gaye hain aur professor ne check nahi kiye. Misaal wale numbers, jaise oxygen ki limit, misaal ke taur par likhe hain.' });
   PREP.subjects.splice(PREP.subjects.findIndex(x => x.id === 'ai') + 1, 0, s);
 
