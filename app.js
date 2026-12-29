@@ -38,8 +38,18 @@
   const setFont = () => { const f = FONTS.find(f => f[0] === font); getFonts([f]); root.style.setProperty('--font', face(f)); };
   setFont();
 
+  // The Back button goes one level up: lesson or test -> its list -> home page
+  function backLink() {
+    const h = location.hash.slice(1).split('/')[0], k = h.indexOf('-'), sid = k < 0 ? h : h.slice(0, k), tid = k < 0 ? '' : h.slice(k + 1);
+    const s = subjects.find(x => x.id === sid); let to = 'home', name = T('Final exam prep');
+    if (!s && !APP.pages[sid]) return '';
+    if (s && tid && tid !== 'lab') { to = at(s, tid.startsWith('lab') && !s.topics.some(t => t.id === tid) || !!s.topics.find(t => t.id === tid)?.lab); name = s.name; }
+    else if (s?.paper) { to = 'ai'; name = subjects.find(x => x.id === 'ai').name; }
+    else if (tid === 'lab') to = 'home-lab';
+    return `<a href="#${to}" class="back" aria-label="${T('Back')}: ${esc(name)}">${icon('<path d="M20 12H5M11 5l-7 7 7 7"/>')}<span>${T('Back')}</span></a>`;
+  }
   function drawBar(nav = '') {
-    bar.innerHTML = `<div class="top"><a href="#home" class="brand">Finals prep</a>${APP.acct()}<div class="opts"><div class="seg" role="group" aria-label="Language"><button type="button" data-lang="en" aria-pressed="${lang === 'en'}">English</button><button type="button" data-lang="ur" aria-pressed="${lang === 'ur'}">Roman Urdu</button></div><button type="button" data-theme-btn>${T(isDark() ? 'Light theme' : 'Dark theme')}</button><button type="button" data-font-btn aria-expanded="false" aria-label="${T('Change the font')}" title="${T('Change the font')}">Aa</button></div></div><div class="fonts" role="group" aria-label="${T('Change the font')}" hidden>${FONTS.map(f => `<button type="button" data-font="${f[0]}" aria-pressed="${f[0] === font}" style='font-family:${face(f)}'>${T(f[1])}<span>Aa</span></button>`).join('')}</div>${nav}`;
+    bar.innerHTML = `<div class="top">${backLink()}<a href="#home" class="brand">Finals prep</a>${APP.acct()}<div class="opts"><div class="seg" role="group" aria-label="Language"><button type="button" data-lang="en" aria-pressed="${lang === 'en'}">English</button><button type="button" data-lang="ur" aria-pressed="${lang === 'ur'}">Roman Urdu</button></div><button type="button" data-theme-btn>${T(isDark() ? 'Light theme' : 'Dark theme')}</button><button type="button" data-font-btn aria-expanded="false" aria-label="${T('Change the font')}" title="${T('Change the font')}">Aa</button></div></div><div class="fonts" role="group" aria-label="${T('Change the font')}" hidden>${FONTS.map(f => `<button type="button" data-font="${f[0]}" aria-pressed="${f[0] === font}" style='font-family:${face(f)}'>${T(f[1])}<span>Aa</span></button>`).join('')}</div>${nav}`;
   }
 
   // Lists of topics with a tick box, shown on the home page and on each subject page
