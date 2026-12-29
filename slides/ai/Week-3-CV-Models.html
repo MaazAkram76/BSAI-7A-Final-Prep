@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Computer Vision Models for Project Design & Prototyping</title>
+  <style>
+    :root {
+      --bg-canvas: #090d16;
+      --bg-surface: #0f172a;
+      --bg-card: #1e293b;
+      --border-subtle: #334155;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-green: #34d399;
+      --accent-amber: #fbbf24;
+      --accent-rose: #f43f5e;
+      --font-stack: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-canvas);
+      color: var(--text-main);
+      font-family: var(--font-stack);
+      height: 100vh;
+      width: 100vw;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      user-select: none;
+    }
+
+    .deck-container {
+      flex: 1;
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2.5rem;
+    }
+
+    .slide {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      padding: 3.5rem 5rem 6rem 5rem;
+      display: flex;
+      flex-direction: column;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(14px);
+      transition: opacity 0.3s ease, transform 0.3s ease;
+      overflow-y: auto;
+    }
+
+    .slide.active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+
+    /* Large Classroom Typography */
+    .tag {
+      font-size: 1.05rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--accent);
+      margin-bottom: 0.6rem;
+    }
+
+    h1.title {
+      font-size: 2.7rem;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 1.5rem;
+      line-height: 1.25;
+      border-bottom: 2px solid var(--border-subtle);
+      padding-bottom: 0.75rem;
+    }
+
+    p.lead {
+      font-size: 1.35rem;
+      color: var(--text-muted);
+      line-height: 1.6;
+      margin-bottom: 1.5rem;
+    }
+
+    /* Grids & Cards */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+      margin-top: 0.5rem;
+      flex: 1;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 1.75rem;
+      margin-top: 0.5rem;
+      flex: 1;
+    }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 1.75rem;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card.highlight {
+      border-color: var(--accent);
+      background: linear-gradient(180deg, var(--bg-surface) 0%, rgba(15, 23, 42, 0.9) 100%);
+    }
+
+    .card h3 {
+      font-size: 1.45rem;
+      color: var(--text-main);
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .card h3.cyan { color: var(--accent); }
+    .card h3.green { color: var(--accent-green); }
+    .card h3.amber { color: var(--accent-amber); }
+    .card h3.rose { color: var(--accent-rose); }
+
+    /* Bullet Lists with High-Contrast Large Text */
+    ul.bullet-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 1.15rem;
+      font-size: 1.15rem;
+      line-height: 1.6;
+    }
+
+    ul.bullet-list li {
+      position: relative;
+      padding-left: 1.6rem;
+      color: var(--text-muted);
+    }
+
+    ul.bullet-list li strong {
+      color: var(--text-main);
+    }
+
+    ul.bullet-list li::before {
+      content: "•";
+      position: absolute;
+      left: 0;
+      color: var(--accent);
+      font-size: 1.4rem;
+      line-height: 1;
+    }
+
+    /* Links & Buttons */
+    .link-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      margin-top: auto;
+      padding-top: 1rem;
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .link-badge:hover {
+      text-decoration: underline;
+    }
+
+    /* Large Data Tables */
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 1rem;
+      font-size: 1.15rem;
+    }
+
+    table.data-table th,
+    table.data-table td {
+      padding: 1.1rem 1.3rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    table.data-table th {
+      background: var(--bg-card);
+      color: var(--accent);
+      font-weight: 700;
+      text-transform: uppercase;
+      font-size: 1rem;
+      letter-spacing: 0.05em;
+    }
+
+    table.data-table td {
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    table.data-table td strong {
+      color: var(--text-main);
+    }
+
+    /* Code Blocks */
+    pre.code-block {
+      background: #020617;
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 1.4rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.95rem;
+      line-height: 1.5;
+      color: #38bdf8;
+      overflow-x: auto;
+      margin-top: 0.5rem;
+    }
+
+    .formula-box {
+      background: rgba(56, 189, 248, 0.08);
+      border-left: 4px solid var(--accent);
+      padding: 1rem 1.4rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 1.15rem;
+      color: #e2e8f0;
+      margin: 1rem 0;
+      border-radius: 0 8px 8px 0;
+    }
+
+    /* Controls Bar */
+    .controls {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 4.5rem;
+      background: rgba(15, 23, 42, 0.9);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 3rem;
+      z-index: 1000;
+    }
+
+    .slide-counter {
+      font-size: 1.05rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .dots-container {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--border-subtle);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .dot.active {
+      background: var(--accent);
+      transform: scale(1.35);
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 0.6rem;
+    }
+
+    button.nav-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-main);
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 1rem;
+      font-weight: 600;
+      transition: background 0.15s ease;
+    }
+
+    button.nav-btn:hover {
+      background: var(--border-subtle);
+      color: var(--accent);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="deck-container">
+
+    <!-- SLIDE 1: TITLE -->
+    <section class="slide active">
+      <div class="tag">AI Project Design & Development</div>
+      <h1 class="title">Computer Vision Models Catalog:<br>Selection, Architecture & Integration</h1>
+      <p class="lead">A comprehensive survey of ready-to-deploy vision models for real-time interactive prototypes.</p>
+      <div class="grid-3" style="margin-top: 1rem;">
+        <div class="card highlight">
+          <h3 class="cyan">Object & MOT</h3>
+          <p style="color: var(--text-muted); font-size: 1.15rem; line-height: 1.5;">YOLOv8/11, RT-DETR, ByteTrack & BoT-SORT for 2D tracking and counting.</p>
+        </div>
+        <div class="card highlight">
+          <h3 class="cyan">Kinematics & Pose</h3>
+          <p style="color: var(--text-muted); font-size: 1.15rem; line-height: 1.5;">MediaPipe, OpenPose & MMPose for human skeletons, hands, and postures.</p>
+        </div>
+        <div class="card highlight">
+          <h3 class="cyan">Zero-Shot & OCR</h3>
+          <p style="color: var(--text-muted); font-size: 1.15rem; line-height: 1.5;">SAM 2, Grounding DINO, and PaddleOCR for open-vocabulary spatial intelligence.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 2: THE SELECTION TRADEOFF -->
+    <section class="slide">
+      <div class="tag">Architectural Decision Matrix</div>
+      <h1 class="title">The Core Model Selection Dilemma</h1>
+      <p class="lead">In an engineering project, model choice is dictated by the runtime environment and latency tolerance.</p>
+      <div class="grid-2">
+        <div class="card">
+          <h3 class="green">Edge & CPU-Friendly Models</h3>
+          <ul class="bullet-list">
+            <li><strong>Low Latency (&lt; 30 ms):</strong> Runs locally on standard consumer laptop CPUs without discrete GPUs.</li>
+            <li><strong>Direct Human Interaction:</strong> Ideal for touchless interfaces, webcams, and instant state feedback.</li>
+            <li><strong>Architectures:</strong> YOLOv8 Nano (`yolov8n`), MediaPipe Pose/Hands, PaddleOCR mobile backbones.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3 class="amber">Heavy Foundation & Server Models</h3>
+          <ul class="bullet-list">
+            <li><strong>High Semantic Richness:</strong> Pixel-perfect masks and open-vocabulary natural language recognition.</li>
+            <li><strong>Requires GPU Acceleration:</strong> Impractical for client-side webcams without dedicated cloud hosting.</li>
+            <li><strong>Architectures:</strong> Segment Anything (SAM 2), Grounding DINO, OpenPose multi-person PAFs.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 3: YOLOV8 & YOLO11 -->
+    <section class="slide">
+      <div class="tag">Category 1: Real-Time Object Detection</div>
+      <h1 class="title">YOLOv8 & YOLO11 (Ultralytics)</h1>
+      <div class="grid-2">
+        <div class="card">
+          <h3 class="cyan">Model Profile</h3>
+          <ul class="bullet-list">
+            <li><strong>What It Does:</strong> High-throughput single-stage object detector, segmenter, and pose tracker pre-trained on the COCO dataset (80 common classes).</li>
+            <li><strong>Hardware:</strong> 25–45 FPS on laptop CPUs using Nano (`n`) weights; scales to Extra-Large (`x`) for GPUs.</li>
+            <li><strong>Prototyping Use Cases:</strong> Occupancy monitoring, touchless trigger boundaries, smart retail shelves, luggage/object tracking.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3 class="cyan">Essential Links & Code Snippet</h3>
+          <p style="color: var(--text-muted); font-size: 1.15rem; margin-bottom: 0.5rem;">One-line Python initialization:</p>
+          <pre class="code-block">
+from ultralytics import YOLO
+model = YOLO("yolov8n.pt")
+results = model(frame, conf=0.5)</pre>
+          <a class="link-badge" href="https://docs.ultralytics.com/" target="_blank">&rarr; Official Documentation (docs.ultralytics.com)</a>
+          <a class="link-badge" href="https://github.com/ultralytics/ultralytics" target="_blank">&rarr; GitHub Repository (ultralytics/ultralytics)</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 4: RT-DETR -->
+    <section class="slide">
+      <div class="tag">Category 1: Transformer-Based Detection</div>
+      <h1 class="title">RT-DETR: Real-Time Detection Transformer</h1>
+      <div class="grid-2">
+        <div class="card">
+          <h3 class="cyan">Model Profile</h3>
+          <ul class="bullet-list">
+            <li><strong>What It Does:</strong> The first real-time end-to-end vision transformer for object detection. Completely eliminates Non-Maximum Suppression (NMS).</li>
+            <li><strong>Why It Matters:</strong> Traditional NMS algorithms slow down and cluster under dense occlusions. RT-DETR avoids post-processing bottlenecks entirely.</li>
+            <li><strong>Prototyping Use Cases:</strong> Dense crowd counting, overlapping retail item inspection, high-accuracy aerial drone surveillance.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3 class="cyan">Hardware & Repositories</h3>
+          <ul class="bullet-list">
+            <li><strong>Hardware Profile:</strong> Requires modern GPU acceleration (CUDA / TensorRT) for full real-time speed.</li>
+          </ul>
+          <a class="link-badge" href="https://github.com/lyuwenyu/RT-DETR" target="_blank">&rarr; Official GitHub (lyuwenyu/RT-DETR)</a>
+          <a class="link-badge" href="https://huggingface.co/docs/transformers/model_doc/rt_detr" target="_blank">&rarr; Hugging Face Hub (RT-DETR Documentation)</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 5: BYTETRACK & BOT-SORT -->
+    <section class="slide">
+      <div class="tag">Category 1: Multi-Object Tracking (MOT)</div>
+      <h1 class="title">ByteTrack & BoT-SORT</h1>
+      <div class="grid-2">
+        <div class="card">
+          <h3 class="cyan">Model Profile</h3>
+          <ul class="bullet-list">
+            <li><strong>What It Does:</strong> Associative tracking algorithms that link isolated bounding box detections across successive frames to maintain persistent entity IDs (`ID: 1`, `ID: 2`).</li>
+            <li><strong>ByteTrack Innovation:</strong> Recovers low-confidence candidate boxes rather than discarding them, keeping targets tracked through partial occlusions.</li>
+            <li><strong>Prototyping Use Cases:</strong> Customer dwell-time logging, vehicle traffic velocity mapping, sports team movement analytics.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3 class="cyan">Hardware & Repositories</h3>
+          <ul class="bullet-list">
+            <li><strong>Hardware Profile:</strong> Ultra-lightweight CPU post-processing algorithm (&lt; 5 ms per frame).</li>
+          </ul>
+          <a class="link-badge" href="https://github.com/ifzhang/ByteTrack" target="_blank">&rarr; ByteTrack GitHub (ifzhang/ByteTrack)</a>
+          <a class="link-badge" href="https://github.com/NirAharon/BoT-SORT" target="_blank">&rarr; BoT-SORT GitHub (NirAharon/BoT-SORT)</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 6: GOOGLE MEDIAPIPE -->
+    <section class="slide">
+      <div class="tag">Category 2: Human Kinematics & Pose</div>
+      <h1 class="title">Google MediaPipe: Edge Pose & Hands</h1>
+      <div class="grid-2">
+        <div class="card highlight">
+          <h3 class="green">Model Profile</h3>
+          <ul class="bullet-list">
+            <li><strong>What It Does:</strong> Extracts 33 full-body pose landmarks, 21 hand joints, and 468 facial mesh points directly from standard video feeds.</li>
+            <li><strong>Hardware:</strong> 30+ FPS on ordinary laptop CPUs and web browsers using WebAssembly.</li>
+            <li><strong>Prototyping Use Cases:</strong> Touchless UI kiosks, exercise repetition counters, posture coaches, sign language translation prototypes.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3 class="cyan">Essential Links</h3>
+          <p style="color: var(--text-muted); font-size: 1.15rem; margin-bottom: 0.5rem;">Pre-trained weights and interactive web playgrounds:</p>
+          <a class="link-badge" href="https://ai.google.dev/edge/mediapipe/solutions/guide" target="_blank">&rarr; Google MediaPipe Solutions Guide</a>
+          <a class="link-badge" href="https://github.com/google-ai-edge/mediapipe-samples" target="_blank">&rarr; MediaPipe Code Samples (GitHub)</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 7: OPENPOSE & MMPOSE -->
+    <section class="slide">
+      <div class="tag">Category 2: Heavy & Research Pose Frameworks</div>
+      <h1 class="title">OpenPose & MMPose</h1>
+      <div class="grid-2">
+        <div class="card">
+          <h3 class="cyan">OpenPose (CMU)</h3>
+          <ul class="bullet-list">
+            <li><strong>Bottom-Up PAFs:</strong> Detects all body keypoints simultaneously and groups them into skeletons using Part Affinity Fields.</li>
+            <li><strong>Constant O(1) Speed:</strong> Inference time is identical for 1 person or 20 people in frame.</li>
+            <li><strong>Hardware:</strong> Requires a dedicated desktop NVIDIA GPU. Runs too slowly on CPUs for live interaction.</li>
+          </ul>
+          <a class="link-badge" href="https://github.com/CMU-Perceptual-Computing-Lab/openpose" target="_blank">&rarr; OpenPose Repository (CMU Lab)</a>
+        </div>
+        <div class="card">
+          <h3 class="cyan">MMPose (OpenMMLab)</h3>
+          <ul class="bullet-list">
+            <li><strong>Modular Research Suite:</strong> Comprehensive framework supporting 2D, 3D, whole-body, and animal pose estimation.</li>
+            <li><strong>Configurable Models:</strong> Includes mobile-optimized RTMPose as well as cutting-edge vision transformers.</li>
+          </ul>
+          <a class="link-badge" href="https://mmpose.readthedocs.io/" target="_blank">&rarr; MMPose Official Documentation</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 8: SAM & SAM 2 -->
+    <section class="slide">
+      <div class="tag">Category 3: Foundation Vision Models</div>
+      <h1 class="title">Segment Anything Model (SAM / SAM 2)</h1>
+      <div class="grid-2">
+        <div class="card">
+          <h3 class="cyan">Model Profile</h3>
+          <ul class="bullet-list">
+            <li><strong>What It Does:</strong> Meta AI's foundation model for promptable visual segmentation. Generates pixel-accurate boundary masks from clicks, bounding boxes, or text prompts.</li>
+            <li><strong>SAM 2 Upgrade:</strong> Extends zero-shot segmentation to real-time continuous video object tracking.</li>
+            <li><strong>Prototyping Use Cases:</strong> Automated student dataset labeling, green-screen rotoscoping, medical image segmentation.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3 class="cyan">Hardware & Repositories</h3>
+          <ul class="bullet-list">
+            <li><strong>Hardware:</strong> Heavy transformer architecture. Real-time video tracking requires a dedicated GPU (RTX 3060+ or Colab T4).</li>
+          </ul>
+          <a class="link-badge" href="https://segment-anything.metademolab.com/" target="_blank">&rarr; Meta AI Segment Anything Demo</a>
+          <a class="link-badge" href="https://github.com/facebookresearch/segment-anything-2" target="_blank">&rarr; GitHub (facebookresearch/segment-anything-2)</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 9: GROUNDING DINO -->
+    <section class="slide">
+      <div class="tag">Category 3: Open-Vocabulary Detection</div>
+      <h1 class="title">Grounding DINO: Text-Prompted Detection</h1>
+      <div class="grid-2">
+        <div class="card">
+          <h3 class="cyan">Model Profile</h3>
+          <ul class="bullet-list">
+            <li><strong>What It Does:</strong> Open-vocabulary zero-shot object detector. Detects arbitrary items based purely on natural language text prompts (e.g., <em>"a person wearing a yellow safety vest"</em>).</li>
+            <li><strong>Zero Training Required:</strong> Students can build prototypes for niche domains without collecting or labeling custom training data first.</li>
+            <li><strong>Prototyping Use Cases:</strong> Industrial safety compliance, assistive aids for the visually impaired, custom robotics sorting.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3 class="cyan">Hardware & Repositories</h3>
+          <ul class="bullet-list">
+            <li><strong>Hardware:</strong> Vision-language transformer requiring GPU acceleration (~10–15 FPS).</li>
+          </ul>
+          <a class="link-badge" href="https://github.com/IDEA-Research/GroundingDINO" target="_blank">&rarr; GroundingDINO Repository (IDEA-Research)</a>
+          <a class="link-badge" href="https://huggingface.co/docs/transformers/model_doc/grounding-dino" target="_blank">&rarr; Hugging Face Hub Documentation</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 10: OCR ENGINES -->
+    <section class="slide">
+      <div class="tag">Category 4: Text Ingestion & Scene OCR</div>
+      <h1 class="title">PaddleOCR & EasyOCR</h1>
+      <div class="grid-2">
+        <div class="card highlight">
+          <h3 class="green">PaddleOCR</h3>
+          <ul class="bullet-list">
+            <li><strong>Lightweight & Fast:</strong> Ultra-lean mobile backbones running at 30+ FPS on consumer CPUs.</li>
+            <li><strong>Three-Stage Pipeline:</strong> Text angle detection &rarr; Bounding box rectification &rarr; Multilingual character recognition.</li>
+            <li><strong>Best For:</strong> Real-time automated license plate readers (ALPR) and digital meter gauges.</li>
+          </ul>
+          <a class="link-badge" href="https://paddlepaddle.github.io/PaddleOCR/" target="_blank">&rarr; PaddleOCR Official Documentation</a>
+        </div>
+        <div class="card">
+          <h3 class="cyan">EasyOCR</h3>
+          <ul class="bullet-list">
+            <li><strong>Practical Python Framework:</strong> Straightforward PyTorch API with zero external C++ dependencies.</li>
+            <li><strong>Extensive Language Support:</strong> Supports 80+ international languages out of the box.</li>
+            <li><strong>Best For:</strong> Document transcription and camera snapshots.</li>
+          </ul>
+          <a class="link-badge" href="https://github.com/JaidedAI/EasyOCR" target="_blank">&rarr; EasyOCR Repository (JaidedAI/EasyOCR)</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 11: SELECTION MATRIX TABLE -->
+    <section class="slide">
+      <div class="tag">Decision Framework</div>
+      <h1 class="title">Project Architecture Decision Matrix</h1>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Target Project Domain</th>
+            <th>Recommended Backbone</th>
+            <th>Key Advantage</th>
+            <th>Minimum Hardware</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Touchless UI & Gesture Kiosk</strong></td>
+            <td>MediaPipe Hands / Pose</td>
+            <td>Sub-20 ms latency, 3D joints</td>
+            <td>Standard Laptop CPU</td>
+          </tr>
+          <tr>
+            <td><strong>Real-Time Object Counting</strong></td>
+            <td>YOLOv8 / YOLO11 Nano</td>
+            <td>High FPS, built-in trackers</td>
+            <td>Standard Laptop CPU</td>
+          </tr>
+          <tr>
+            <td><strong>Niche Object Validation</strong></td>
+            <td>Grounding DINO</td>
+            <td>Zero custom dataset labeling</td>
+            <td>NVIDIA GPU / Colab</td>
+          </tr>
+          <tr>
+            <td><strong>Precise Mask Segmentation</strong></td>
+            <td>SAM 2</td>
+            <td>Pixel-perfect video tracking</td>
+            <td>Discrete GPU (RTX 3060+)</td>
+          </tr>
+          <tr>
+            <td><strong>Multi-Person Crowds / Sports</strong></td>
+            <td>OpenPose / MMPose</td>
+            <td>Constant O(1) runtime</td>
+            <td>High-End GPU (CUDA)</td>
+          </tr>
+          <tr>
+            <td><strong>Scene Text & License Plates</strong></td>
+            <td>PaddleOCR</td>
+            <td>Fast CPU inference pipeline</td>
+            <td>Standard Laptop CPU</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- SLIDE 12: UNIFIED MULTI-MODEL PIPELINE -->
+    <section class="slide">
+      <div class="tag">Studio Engineering Code</div>
+      <h1 class="title">Unified Multi-Model OpenCV Pipeline</h1>
+      <p class="lead">Combining YOLOv8 object detection with MediaPipe pose landmark extraction in a single real-time loop:</p>
+      <pre class="code-block">
+import cv2, time
+from ultralytics import YOLO
+import mediapipe as mp
+
+yolo = YOLO("yolov8n.pt")
+mp_pose = mp.solutions.pose
+pose = mp_pose.Pose(min_detection_confidence=0.5, model_complexity=0)
+cap = cv2.VideoCapture(0)
+
+while cap.isOpened():
+    ret, frame = cap.read()
+    frame = cv2.flip(frame, 1)  # Natural mirror view
+    
+    # 1. Object Detection (Cell Phone = Class 67)
+    yolo_res = yolo(frame, classes=[67], conf=0.4, verbose=False)
+    for box in yolo_res[0].boxes:
+        x1, y1, x2, y2 = map(int, box.xyxy[0])
+        cv2.rectangle(frame, (x1, y1), (x2, y2), (0, 165, 255), 2)
+        
+    # 2. Kinematic Pose Landmarks (Right Wrist = Index 16)
+    rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
+    pose_res = pose.process(rgb)
+    if pose_res.pose_landmarks:
+        rw = pose_res.pose_landmarks.landmark[mp_pose.PoseLandmark.RIGHT_WRIST]
+        h, w, _ = frame.shape
+        cv2.circle(frame, (int(rw.x*w), int(rw.y*h)), 10, (0, 255, 0), -1)
+
+    cv2.imshow("Combined Prototype", frame)
+    if cv2.waitKey(1) & 0xFF == 27: break</pre>
+    </section>
+
+    <!-- SLIDE 13: COMMUNITY HUBS & DATASETS -->
+    <section class="slide">
+      <div class="tag">Discovery & Pre-Trained Weights</div>
+      <h1 class="title">Where to Find Models & Datasets</h1>
+      <div class="grid-3">
+        <div class="card highlight">
+          <h3 class="cyan">Hugging Face Hub</h3>
+          <p style="color: var(--text-muted); font-size: 1.15rem; line-height: 1.5; margin-bottom: 0.5rem;">The industry open-source repository for vision transformers and multi-modal backbones.</p>
+          <a class="link-badge" href="https://huggingface.co/models?pipeline_tag=image-classification" target="_blank">&rarr; Hugging Face Models</a>
+        </div>
+        <div class="card highlight">
+          <h3 class="cyan">Roboflow Universe</h3>
+          <p style="color: var(--text-muted); font-size: 1.15rem; line-height: 1.5; margin-bottom: 0.5rem;">500,000+ public labeled datasets and custom pre-trained YOLO model checkpoints.</p>
+          <a class="link-badge" href="https://universe.roboflow.com/" target="_blank">&rarr; Roboflow Universe</a>
+        </div>
+        <div class="card highlight">
+          <h3 class="cyan">Papers with Code</h3>
+          <p style="color: var(--text-muted); font-size: 1.15rem; line-height: 1.5; margin-bottom: 0.5rem;">State-of-the-art academic benchmarks, latency leaderboards, and linked GitHub repositories.</p>
+          <a class="link-badge" href="https://paperswithcode.com/area/computer-vision" target="_blank">&rarr; Papers with Code (CV)</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 14: SUMMARY & LAB CHECKLIST -->
+    <section class="slide">
+      <div class="tag">Wrap-Up</div>
+      <h1 class="title">Prototyping Checklist</h1>
+      <div class="grid-2">
+        <div class="card">
+          <h3 class="green">Engineering Requirements</h3>
+          <ul class="bullet-list">
+            <li><strong>Frame Rate:</strong> Prototype maintains a consistent $\ge 20\text{ FPS}$ on your laptop without dropped video.</li>
+            <li><strong>Model Selection:</strong> Pick the leanest model that answers your project question (e.g., Nano YOLO or MediaPipe).</li>
+            <li><strong>Signal Conditioning:</strong> Apply smoothing (EMA) and debouncing so interface elements don't flicker.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3 class="amber">Interaction Requirements</h3>
+          <ul class="bullet-list">
+            <li><strong>Mirrored Feed:</strong> Live video flipped horizontally for intuitive natural interaction.</li>
+            <li><strong>State Machine:</strong> Clear transition states (IDLE &rarr; HOVER &rarr; TRIGGERED).</li>
+            <li><strong>Environmental Robustness:</strong> System gracefully handles lighting shifts and temporary hand occlusions.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- BOTTOM CONTROLS BAR -->
+  <div class="controls">
+    <div class="slide-counter" id="slideCounter">Slide 1 of 14</div>
+    <div class="dots-container" id="dotsContainer"></div>
+    <div class="btn-group">
+      <button class="nav-btn" id="prevBtn" title="Previous Slide (← / ↑)">Prev</button>
+      <button class="nav-btn" id="nextBtn" title="Next Slide (→ / ↓ / Space)">Next</button>
+      <button class="nav-btn" id="fullscreenBtn" title="Toggle Fullscreen (F)">⛶</button>
+    </div>
+  </div>
+
+  <script>
+    const slides = document.querySelectorAll('.slide');
+    const dotsContainer = document.getElementById('dotsContainer');
+    const slideCounter = document.getElementById('slideCounter');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const fullscreenBtn = document.getElementById('fullscreenBtn');
+
+    let currentSlide = 0;
+    const totalSlides = slides.length;
+
+    // Build navigation dots
+    slides.forEach((_, idx) => {
+      const dot = document.createElement('div');
+      dot.classList.add('dot');
+      if (idx === 0) dot.classList.add('active');
+      dot.addEventListener('click', () => goToSlide(idx));
+      dotsContainer.appendChild(dot);
+    });
+
+    const dots = document.querySelectorAll('.dot');
+
+    function updateSlide() {
+      slides.forEach((slide, idx) => {
+        slide.classList.toggle('active', idx === currentSlide);
+      });
+      dots.forEach((dot, idx) => {
+        dot.classList.toggle('active', idx === currentSlide);
+      });
+      slideCounter.textContent = `Slide ${currentSlide + 1} of ${totalSlides}`;
+    }
+
+    function nextSlide() {
+      if (currentSlide < totalSlides - 1) {
+        currentSlide++;
+        updateSlide();
+      }
+    }
+
+    function prevSlide() {
+      if (currentSlide > 0) {
+        currentSlide--;
+        updateSlide();
+      }
+    }
+
+    function goToSlide(index) {
+      currentSlide = index;
+      updateSlide();
+    }
+
+    // Button Listeners
+    nextBtn.addEventListener('click', nextSlide);
+    prevBtn.addEventListener('click', prevSlide);
+
+    fullscreenBtn.addEventListener('click', () => {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(err => alert(err.message));
+      } else {
+        document.exitFullscreen();
+      }
+    });
+
+    // Keyboard Shortcuts
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ') {
+        e.preventDefault();
+        nextSlide();
+      } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        prevSlide();
+      } else if (e.key === 'f' || e.key === 'F') {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen().catch(() => {});
+        } else {
+          document.exitFullscreen();
+        }
+      }
+    });
+  </script>
+</body>
+</html>

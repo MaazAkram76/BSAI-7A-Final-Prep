@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lecture: System Requirements in AI Systems (25 Slides)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --bg-canvas: #090e1a;
+      --card-bg: #121b2d;
+      --card-border: #22324f;
+      --accent-blue: #38bdf8;
+      --accent-cyan: #22d3ee;
+      --accent-emerald: #34d399;
+      --accent-amber: #fbbf24;
+      --accent-rose: #fb7185;
+      --accent-purple: #c084fc;
+      --text-main: #f8fafc;
+      --text-muted: #cbd5e1;
+      --text-sub: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-canvas);
+      color: var(--text-main);
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow-x: hidden;
+    }
+
+    /* Top Progress Bar */
+    .progress-bar-container {
+      width: 100%;
+      height: 6px;
+      background: #1e293b;
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 100;
+    }
+
+    .progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, #38bdf8, #818cf8, #34d399);
+      width: 4%;
+      transition: width 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* Slide Stage */
+    .deck-container {
+      flex: 1;
+      max-width: 1420px;
+      margin: 0 auto;
+      width: 95%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 30px 10px 100px 10px;
+    }
+
+    .slide {
+      display: none;
+      width: 100%;
+      background: var(--card-bg);
+      border: 2px solid var(--card-border);
+      border-radius: 24px;
+      padding: 44px 54px;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.65);
+      animation: slideIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .slide.active {
+      display: block;
+    }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Typography & Hierarchy */
+    .tag {
+      display: inline-block;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      padding: 6px 16px;
+      border-radius: 999px;
+      margin-bottom: 20px;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .tag-blue { background: rgba(56, 189, 248, 0.15); color: var(--accent-blue); border: 1px solid rgba(56, 189, 248, 0.35); }
+    .tag-green { background: rgba(52, 211, 153, 0.15); color: var(--accent-emerald); border: 1px solid rgba(52, 211, 153, 0.35); }
+    .tag-amber { background: rgba(251, 191, 36, 0.15); color: var(--accent-amber); border: 1px solid rgba(251, 191, 36, 0.35); }
+    .tag-rose { background: rgba(251, 113, 133, 0.15); color: var(--accent-rose); border: 1px solid rgba(251, 113, 133, 0.35); }
+    .tag-purple { background: rgba(192, 132, 252, 0.15); color: var(--accent-purple); border: 1px solid rgba(192, 132, 252, 0.35); }
+
+    h1.title {
+      font-size: 52px;
+      font-weight: 800;
+      line-height: 1.15;
+      margin-bottom: 20px;
+      color: #ffffff;
+    }
+
+    h2.slide-heading {
+      font-size: 38px;
+      font-weight: 800;
+      line-height: 1.25;
+      margin-bottom: 24px;
+      color: #ffffff;
+      border-bottom: 2px solid rgba(255, 255, 255, 0.08);
+      padding-bottom: 16px;
+    }
+
+    p.lead-text {
+      font-size: 24px;
+      line-height: 1.5;
+      color: var(--text-muted);
+      margin-bottom: 28px;
+    }
+
+    /* Grids & Cards */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      margin-top: 16px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 22px;
+      margin-top: 16px;
+    }
+
+    .card {
+      background: rgba(10, 15, 29, 0.7);
+      border: 1.5px solid var(--card-border);
+      border-radius: 18px;
+      padding: 26px 30px;
+      position: relative;
+    }
+
+    .card h3 {
+      font-size: 25px;
+      font-weight: 700;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .card p, .card ul, .card ol {
+      font-size: 21px;
+      line-height: 1.55;
+      color: var(--text-muted);
+    }
+
+    .card ul, .card ol {
+      padding-left: 24px;
+      margin-top: 10px;
+    }
+
+    .card li {
+      margin-bottom: 10px;
+    }
+
+    .highlight-blue { color: var(--accent-blue); font-weight: 700; }
+    .highlight-cyan { color: var(--accent-cyan); font-weight: 700; }
+    .highlight-green { color: var(--accent-emerald); font-weight: 700; }
+    .highlight-amber { color: var(--accent-amber); font-weight: 700; }
+    .highlight-rose { color: var(--accent-rose); font-weight: 700; }
+    .highlight-purple { color: var(--accent-purple); font-weight: 700; }
+
+    /* Comparison Table */
+    .comp-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+      font-size: 21px;
+    }
+
+    .comp-table th, .comp-table td {
+      padding: 18px 22px;
+      text-align: left;
+      border: 1px solid var(--card-border);
+    }
+
+    .comp-table th {
+      background: #19243b;
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 22px;
+    }
+
+    .comp-table tr:nth-child(even) {
+      background: rgba(10, 15, 29, 0.45);
+    }
+
+    /* Fixed Navigation Bar at the Bottom */
+    .nav-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(9, 14, 26, 0.95);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--card-border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 32px;
+      z-index: 99;
+    }
+
+    .slide-counter {
+      font-size: 20px;
+      font-weight: 700;
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--accent-blue);
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 14px;
+    }
+
+    .nav-btn {
+      background: #1e293b;
+      color: #ffffff;
+      border: 1.5px solid #334155;
+      border-radius: 10px;
+      padding: 10px 22px;
+      font-size: 19px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s ease;
+      user-select: none;
+    }
+
+    .nav-btn:hover:not(:disabled) {
+      background: var(--accent-blue);
+      color: #090e1a;
+      border-color: var(--accent-blue);
+      transform: translateY(-2px);
+    }
+
+    .nav-btn:disabled {
+      opacity: 0.3;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .badge-tag {
+      font-size: 15px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 6px;
+      margin-right: 8px;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .badge-fr { background: var(--accent-emerald); color: #090e1a; }
+    .badge-nfr { background: var(--accent-rose); color: #090e1a; }
+  </style>
+</head>
+<body>
+
+  <!-- Top Progress Indicator -->
+  <div class="progress-bar-container">
+    <div class="progress-bar" id="progressBar"></div>
+  </div>
+
+  <!-- Main Slide Deck Container -->
+  <main class="deck-container">
+
+    <!-- ==================== SLIDE 1 ==================== -->
+    <div class="slide active">
+      <span class="tag tag-blue">AI Project Design & Development</span>
+      <h1 class="title">System Requirements in AI Systems</h1>
+      <h2 style="font-size: 32px; color: var(--accent-cyan); font-weight: 600; margin-bottom: 24px;">Functional vs. Non-Functional Requirements</h2>
+      <p class="lead-text" style="max-width: 1050px;">
+        Transitioning from traditional software engineering requirements to probabilistic, data-dependent artificial intelligence architectures.
+      </p>
+    </div>
+
+    <!-- ==================== SLIDE 2 ==================== -->
+    <div class="slide">
+      <span class="tag tag-blue">Foundations</span>
+      <h2 class="slide-heading">What is a System Requirement?</h2>
+      <p class="lead-text">A system requirement is an unambiguous, testable statement of what a system must do or a constraint under which it must operate.</p>
+      
+      <div class="grid-3">
+        <div class="card">
+          <h3 class="highlight-blue">1. The Contract</h3>
+          <p>It aligns business stakeholders, domain experts, machine learning engineers, and platform developers around an agreed deliverable.</p>
+        </div>
+        <div class="card">
+          <h3 class="highlight-green">2. The Test Benchmark</h3>
+          <p>If you cannot write an evaluation metric, pipeline test, or benchmark to verify a requirement, it is invalid.</p>
+        </div>
+        <div class="card">
+          <h3 class="highlight-rose">3. The Architecture Driver</h3>
+          <p>Requirements dictate hardware choices (edge microchips vs. cloud GPU servers), pipeline protocols, and model family choices.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== SLIDE 3 ==================== -->
+    <div class="slide">
+      <span class="tag tag-amber">The Fundamental Shift</span>
+      <h2 class="slide-heading">Traditional Software vs. Machine Learning Systems</h2>
+      
+      <div class="grid-2">
+        <div class="card" style="border-top: 5px solid #64748b;">
+          <h3 style="color: #94a3b8;">Traditional Deterministic Software</h3>
+          <ul>
+            <li><strong>Logic:</strong> Explicit rules written by human developers (<code style="color:#cbd5e1;">if / else</code>, state machines).</li>
+            <li><strong>Behavior:</strong> 100% deterministic given identical inputs and states.</li>
+            <li><strong>Unit Testing:</strong> Direct equality assertions (<code style="color:#cbd5e1;">assert result == expected</code>).</li>
+            <li><strong>Failure Modes:</strong> Code bugs, syntax errors, and unhandled runtime exceptions.</li>
+          </ul>
+        </div>
+
+        <div class="card" style="border-top: 5px solid var(--accent-cyan);">
+          <h3 class="highlight-cyan">Modern Probabilistic AI Systems</h3>
+          <ul>
+            <li><strong>Logic:</strong> Statistical patterns inferred from historical training datasets.</li>
+            <li><strong>Behavior:</strong> Probabilistic outputs with dynamic confidence intervals (<code style="color:#cbd5e1;">P(class) = 0.89</code>).</li>
+            <li><strong>Testing:</strong> Evaluated statistically across data distributions (e.g., F1 ≥ 0.94).</li>
+            <li><strong>Failure Modes:</strong> Silent degradation, data drift, hallucinations, and bias.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== SLIDE 4 ==================== -->
+    <div class="slide">
+      <span class="tag tag-green">Taxonomy</span>
+      <h2 class="slide-heading">The Two Fundamental Requirement Pillars</h2>
+      <p class="lead-text">Every engineering project divides requirements into two primary categories that work hand-in-hand:</p>
+      
+      <div class="grid-2">
+        <div class="card" style="border-left: 6px solid var(--accent-emerald);">
+          <h3 class="highlight-green">Functional Requirements (FR)</h3>
+          <p style="font-size: 22px; margin-bottom: 12px;"><strong>"WHAT the system does"</strong></p>
+          <ul>
+            <li>Defines system behavior, actions, calculations, and data processing.</li>
+            <li>Specifies inputs, transforms, outputs, decision branches, and fallbacks.</li>
+            <li><em>Example:</em> "The system must extract text from images and return an invoice total."</li>
+          </ul>
+        </div>
+
+        <div class="card" style="border-left: 6px solid var(--accent-rose);">
+          <h3 class="highlight-rose">Non-Functional Requirements (NFR)</h3>
+          <p style="font-size: 22px; margin-bottom: 12px;"><strong>"HOW WELL the system does it"</strong></p>
+          <ul>
+            <li>Defines operational quality attributes, constraints, and service level agreements (SLAs).</li>
+            <li>Specifies latency, throughput, statistical reliability, power limits, and fairness.</li>
+            <li><em>Example:</em> "The OCR inference must execute in under 300ms on a 5W edge processor."</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== SLIDE 5 ==================== -->
+    <div class="slide">
+      <span class="tag tag-green">Functional Requirements</span>
+      <h2 class="slide-heading">FR Component 1: Data Ingestion & Transformation</h2>
+      <p class="lead-text">Before a model ever produces a prediction, the functional pipeline must govern data ingestion.</p>
+      
+      <div class="grid-3">
+        <div class="card">
+          <h3 class="highlight-blue">Schema Validation</h3>
+          <p>The system must reject malformed input payloads, enforce data types, and check value bounds before feeding the model tensor.</p>
+        </div>
+        <div class="card">
+          <h3 class="highlight-green">Normalization & Transforms</h3>
+          <p>Must programmatically resize images, apply tokenization, extract Fourier audio spectrograms, or scale numerical vectors.</p>
+        </div>
+        <div class="card">
+          <h3 class="highlight-amber">Missing Value Imputation</h3>
+          <p>The system must functionally handle null or dropped sensor channels without crashing production inference workers.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== SLIDE 6 ==================== -->
+    <div class="slide">
+      <span class="tag tag-green">Functional Requirements</span>
+      <h2 class="slide-heading">FR Component 2: Inference & Business Logic</h2>
+      <p class="lead-text">A raw model prediction is rarely the end product; it must be coupled with deterministic business logic.</p>
+      
+      <div class="grid-2">
+        <div class="card">
+          <h3 class="highlight-green">Model Output Generation</h3>
+          <ul>
+            <li>Must generate target predictions (e.g., multiclass probabilities, bounding boxes, or next-token streams).</li>
+            <li>Must output structured JSON schemas containing both the class label and associated confidence probabilities.</li>
+          </ul>
+        </div>
+
+        <div class="card" style="border-left: 4px solid var(--accent-cyan);">
+          <h3 class="highlight-cyan">Decision Thresholds & Routing</h3>
+          <ul>
+            <li><strong>High Confidence (&gt; 0.90):</strong> Execute automated action immediately (e.g., approve claim).</li>
+            <li><strong>Medium Confidence (0.60 – 0.90):</strong> Flag for secondary asynchronous verification.</li>
+            <li><strong>Low Confidence (&lt; 0.60):</strong> Trigger human-in-the-loop fallback workflow.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== SLIDE 7 ==================== -->
+    <div class="slide">
+      <span class="tag tag-green">Functional Requirements</span>
+      <h2 class="slide-heading">FR Component 3: Fallback & Observability</h2>
+      <p class="lead-text">Production AI must gracefully handle model degradation, unexpected inputs, and system disconnects.</p>
+      
+      <div class="grid-2">
+        <div class="card" style="border-top: 5px solid var(--accent-amber);">
+          <h3 class="highlight-amber">Graceful Fallback Logic</h3>
+          <p>What happens when the AI model fails or crashes?</p>
+          <ul>
+            <li>Failover to a heuristic, rule-based algorithm.</li>
+            <li>Route payload directly to a human operator queue.</li>
+            <li>Return an informative status response rather than crashing the client interface.</li>
+          </ul>
+        </div>
+
+        <div class="card" style="border-top: 5px solid var(--accent-blue);">
+          <h3 class="highlight-blue">Telemetry & Data Logging</h3>
+          <p>What must be permanently captured?</p>
+          <ul>
+            <li>Log raw input payloads, timestamps, model version IDs, and inference outputs to audit databases.</li>
+            <li>Record human corrections to feed continuous retraining data pipelines.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== SLIDE 8 ==================== -->
+    <div class="slide">
+      <span class="tag tag-rose">Non-Functional Requirements</span>
+      <h2 class="slide-heading">NFR Pillar 1: Latency, Throughput & Edge Constraints</h2>
+      <p class="lead-text">Operational performance guarantees dictate how quickly and efficiently the AI must execute.</p>
+      
+      <div class="grid-3">
+        <div class="card">
+          <h3 class="highlight-rose">Latency SLAs</h3>
+          <p>Must be quantified with percentiles, not averages:</p>
+          <p style="font-size: 19px; margin-top: 8px;"><em>"The model inference must complete within 25ms at the 99th percentile (p99)."</em></p>
+        </div>
+        <div class="card">
+          <h3 class="highlight-amber">System Throughput</h3>
+          <p>Required load capacity:</p>
+          <p style="font-size: 19px; margin-top: 8px;"><em>"The serving API cluster must sustain 1,500 Queries Per Second (QPS) without dropping connections."</em></p>
+        </div>
+        <div class="card">
+          <h3 class="highlight-green">Hardware Envelope</h3>
+          <p>Physical constraints:</p>
+          <p style="font-size: 19px; margin-top: 8px;"><em>"Model weights must fit within 2 GB VRAM on an edge ARM device consuming &lt; 15 Watts."</em></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== SLIDE 9 ==================== -->
+    <div class="slide">
+      <span class="tag tag-rose">Non-Functional Requirements</span>
+      <h2 class="slide-heading">NFR Pillar 2: Statistical Quality Attributes</h2>
+      <p class="lead-text">In AI, standard uptime metrics must be paired with probabilistic statistical performance metrics.</p>
+      
+      <div class="card" style="margin-bottom: 20px; border-left: 6px solid var(--accent-rose);">
+        <h3 class="highlight-rose">The "Accuracy" Fallacy</h3>
+        <p style="font-size: 22px;">
+          Stating <em>"The model must be 99% accurate"</em> is an engineering trap. If fraud occurs in only 0.5% of transactions, a dumb model that predicts "never fraud" is 99.5% accurate while failing 100% of the time.
+        </p>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3 class="highlight-blue">Precision vs. Recall SLAs</h3>
+          <ul>
+            <li><strong>High-Recall Priority (e.g., Cancer Detection):</strong> Missed cases are catastrophic. SLA: <em>Recall ≥ 99.2%</em>.</li>
+            <li><strong>High-Precision Priority (e.g., Spam Filtering):</strong> False accusations ruin user trust. SLA: <em>Precision ≥ 98%</em>.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3 class="highlight-cyan">Calibration & Uncertainty</h3>
+          <ul>
+            <li>The model's output confidence must reflect true empirical probability (expected calibration error &lt; 0.05).</li>
+            <li>Out-of-Distribution (OOD) detection must flag unrecognizable samples.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== SLIDE 10 ==================== -->
+    <div class="slide">
+      <span class="tag tag-rose">Non-Functional Requirements</span>
+      <h2 class="slide-heading">NFR Pillar 3: Fairness, Drift & Explainability</h2>
+      <p class="lead-text">Modern AI systems require non-functional guardrails for ethics, explainability, and lifecycle degradation.</p>
+      
+      <div class="grid-3">
+        <div class="card">
+          <h3 class="highlight-purple">Demographic Parity</h3>
+          <p>Disparate impact ratio or false positive rate variation across protected groups must not deviate by more than 2%.</p>
+        </div>
+        <div class="card">
+          <h3 class="highlight-amber">Drift Detection</h3>
+          <p>System must trigger automated alerts if Kolmogorov-Smirnov distribution drift on input features exceeds $p &lt; 0.01$.</p>
+        </div>
+        <div class="card">
+          <h3 class="highlight-green">Local Explainability</h3>
+          <p>For every declined loan application, the system must compute SHAP feature importance vectors within 100ms.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== SLIDE 11 ==================== -->
+    <div class="slide">
+      <span class="tag tag-blue">Synthesis</span>
+      <h2 class="slide-heading">The Golden Requirement Matrix</h2>
+      
+      <table class="comp-table">
+        <thead>
+          <tr>
+            <th style="width: 20%;">Dimension</th>
+            <th style="width: 40%;">Functional Requirements (FR)</th>
+            <th style="width: 40%;">Non-Functional Requirements (NFR)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Core Question</strong></td>
+            <td><em>WHAT</em> must the system do?</td>
+            <td><em>HOW WELL</em> and under what constraints?</td>
+          </tr>
+          <tr>
+            <td><strong>Verification</strong></td>
+            <td>Pass/Fail input-output unit tests.</td>
+            <td>Statistical profiling, load testing, latency benchmarking.</td>
+          </tr>
+          <tr>
+            <td><strong>Failure Symptom</strong></td>
+            <td>Incorrect schema, missing outputs, logic bugs.</td>
+            <td>System works, but is too slow, memory-heavy, or biased.</td>
+          </tr>
+          <tr>
+            <td><strong>AI Specifics</strong></td>
+            <td>Feature transforms, score thresholds, fallback loops.</td>
+            <td>Recall targets, p99 latency, drift tolerance, fairness.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- ==================== SLIDE 12 ==================== -->
+    <div class="slide">
+      <span class="tag tag-amber">Case Study 1: Scenario</span>
+      <h2 class="slide-heading">Airport Biometric E-Gate: The Operational Setting</h2>
+      <p class="lead-text">An international airport automates passport border control using facial recognition turnstiles.</p>
+      
+      <div class="card" style="border-left: 6px solid var(--accent-blue); padding: 32px;">
+        <h3 class="highlight-blue">Physical & Algorithmic Workflow</h3>
+        <p style="font-size: 23px; line-height: 1.65;">
+          1. <strong>Document Ingestion:</strong> The traveler places their e-passport on an optical scanner; an embedded NFC reader extracts the official digital face photo.<br>
+          2. <strong>Live Capture:</strong> A dual-lens camera captures a live image of the passenger standing in front of the gate under variable airport lighting.<br>
+          3. <strong>Feature Matching:</strong> A deep convolutional neural network extracts facial embedding vectors from both images and computes a similarity distance.<br>
+          4. <strong>Gate Decision:</strong> If the match score meets the security threshold, the turnstile unlocks. If it fails, security is alerted.
+        </p>
+      </div>
+    </div>
+
+    <!-- ==================== SLIDE 13 ==================== -->
+    <div class="slide">
+      <span class="tag tag-amber">Case Study 1: Questions</span>
+      <h2 class="slide-heading">Airport Biometric E-Gate: Classroom Diagnosis</h2>
+      <p class="lead-text">Consider the operational challenges of this system and evaluate the following questions:</p>
+      
+      <div class="card" style="margin-bottom: 20px;">
+        <h3 class="highlight-amber">❓ Question 1: What is the primary functional fallback?</h3>
+        <p>If the traveler has changed their facial appearance (e.g., glasses, beard, aging) and the model confidence is low, what must the system functionally do?</p>
+      </div>
+
+      <div class="card">
+        <h3 class="highlight-rose">❓ Question 2: Which non-functional metric is most critical?</h3>
+        <p>Between <em>False Acceptance Rate (FAR)</em> and <em>False Rejection Rate (FRR)</em>, which one governs national security, and which one governs airport passenger wait times?</p>
+      </div>
+    </div>
+
+    <!-- ==================== SLIDE 14 ==================== -->
+    <div class="slide">
+      <span class="tag tag-amber">Case Study 1: Requirements</span>
+      <h2 class="slide-heading">Airport Biometric E-Gate: Specification</h2>
+      
+      <div class="grid-2">
+        <div class="card" style="border-top: 5px solid var(--accent-emerald);">
+          <h3 class="highlight-green"><span class="badge-tag badge-fr">FR</span> Functional Requirements</h3>
+          <ul>
+            <li>Extract JPEG digital photo from passport chip via NFC interface.</li>
+            <li>Detect face in live RGB camera stream and align facial landmarks.</li>
+            <li>Generate 512-dimensional embedding and compute cosine distance.</li>
+            <li>Transmit hardware signal to open turnstile if similarity &gt; 0.88.</li>
+            <li>Route traveler to human border guard desk if verification fails twice.</li>
+          </ul>
+        </div>
+
+        <div class="card" style="border-top: 5px solid var(--accent-rose);">
+          <h3 class="highlight-rose"><span class="badge-tag badge-nfr">NFR</span> Non-Functional Requirements</h3>
+          <ul>
+            <li><strong>Security SLA:</strong> False Acceptance Rate (FAR) must be &lt; 0.001%.</li>
+            <li><strong>Latency:</strong> Complete end-to-end matching in &lt; 800ms per passenger.</li>
+            <li><strong>Demographic Fairness:</strong> False Rejection Rate variation across skin tones must not exceed 0.5%.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== SLIDE 15 ==================== -->
+    <div class="slide">
+      <span class="tag tag-cyan">Case Study 2: Scenario</span>
+      <h2 class="slide-heading">Drive-Thru Voice Ordering: The Operational Setting</h2>
+      <p class="lead-text">A fast-food chain deploys a conversational AI kiosk to automate drive-thru ordering.</p>
+      
+      <div class="card" style="border-left: 6px solid var(--accent-cyan); padding: 32px;">
+        <h3 class="highlight-cyan">Physical & Algorithmic Workflow</h3>
+        <p style="font-size: 23px; line-height: 1.65;">
+          1. <strong>Trigger:</strong> Vehicle ground sensors detect a car arriving at the outdoor speaker post.<br>
+          2. <strong>Acoustic Capture:</strong> Directional microphones capture speech audio amidst idling diesel engines, wind, and traffic noise.<br>
+          3. <strong>Speech-to-Text & Intent:</strong> Automated Speech Recognition (ASR) converts audio to text; Natural Language Processing (NLP) extracts menu items, quantities, and modifications (e.g., <em>"no pickles"</em>).<br>
+          4. <strong>Display & POS Integration:</strong> Items appear on the visual screen, total price is calculated, and order tickets are routed to kitchen displays.
+        </p>
+      </div>
+    </div>
+
+    <!-- ==================== SLIDE 16 ==================== -->
+    <div class="slide">
+      <span class="tag tag-cyan">Case Study 2: Questions</span>
+      <h2 class="slide-heading">Drive-Thru Voice Ordering: Classroom Diagnosis</h2>
+      <p class="lead-text">Analyze the real-world operational bottlenecks of this conversational speech pipeline:</p>
+      
+      <div class="card" style="margin-bottom: 20px;">
+        <h3 class="highlight-amber">❓ Question 1: What is the conversational latency limit?</h3>
+        <p>If the AI system takes 2.5 seconds to process each spoken sentence, what happens to customer behavior and drive-thru lane throughput?</p>
+      </div>
+
+      <div class="card">
+        <h3 class="highlight-rose">❓ Question 2: How do functional requirements handle acoustic noise?</h3>
+        <p>When wind or engine noise makes a customer's speech unrecognizable, what functional fallback actions must be specified in the design?</p>
+      </div>
+    </div>
+
+    <!-- ==================== SLIDE 17 ==================== -->
+    <div class="slide">
+      <span class="tag tag-cyan">Case Study 2: Requirements</span>
+      <h2 class="slide-heading">Drive-Thru Voice Ordering: Specification</h2>
+      
+      <div class="grid-2">
+        <div class="card" style="border-top: 5px solid var(--accent-emerald);">
+          <h3 class="highlight-green"><span class="badge-tag badge-fr">FR</span> Functional Requirements</h3>
+          <ul>
+            <li>Stream and resample microphone audio input at 16 kHz.</li>
+            <li>Transcribe audio stream to text tokens in real time.</li>
+            <li>Parse text into structured JSON tickets containing item IDs and modifiers.</li>
+            <li>Render transcribed item list on the customer-facing outdoor screen.</li>
+            <li>Transfer live audio channel to human cashier if customer requests help.</li>
+          </ul>
+        </div>
+
+        <div class="card" style="border-top: 5px solid var(--accent-rose);">
+          <h3 class="highlight-rose"><span class="badge-tag badge-nfr">NFR</span> Non-Functional Requirements</h3>
+          <ul>
+            <li><strong>Response Latency:</strong> Turnaround response latency must be &lt; 500ms to preserve conversational flow.</li>
+            <li><strong>Noise Robustness:</strong> Maintain Word Error Rate (WER) &lt; 6% in 75 dB ambient background noise.</li>
+            <li><strong>System Availability:</strong> 99.95% uptime during business hours.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== SLIDE 18 ==================== -->
+    <div class="slide">
+      <span class="tag tag-green">Case Study 3: Scenario</span>
+      <h2 class="slide-heading">Autonomous Weeder Robot: The Operational Setting</h2>
+      <p class="lead-text">An autonomous agricultural rover identifies and destroys weeds in commercial farm fields.</p>
+      
+      <div class="card" style="border-left: 6px solid var(--accent-emerald); padding: 32px;">
+        <h3 class="highlight-green">Physical & Algorithmic Workflow</h3>
+        <p style="font-size: 23px; line-height: 1.65;">
+          1. <strong>Field Traversal:</strong> The rover drives autonomously down crop rows at a steady speed of 5 km/h.<br>
+          2. <strong>Vision Ingestion:</strong> Downward-facing high-speed cameras capture continuous video frames of the soil and foliage under varying sunlight.<br>
+          3. <strong>Edge Segmentation:</strong> An onboard computer runs a semantic segmentation network to differentiate crops from invasive weed species.<br>
+          4. <strong>Precision Spray:</strong> Micro-solenoid nozzles spray targeted micro-droplets of herbicide directly onto weed leaves, keeping crop leaves untouched.
+        </p>
+      </div>
+    </div>
+
+    <!-- ==================== SLIDE 19 ==================== -->
+    <div class="slide">
+      <span class="tag tag-green">Case Study 3: Questions</span>
+      <h2 class="slide-heading">Autonomous Weeder Robot: Classroom Diagnosis</h2>
+      <p class="lead-text">Analyze the hardware and environmental constraints of edge computer vision in agriculture:</p>
+      
+      <div class="card" style="margin-bottom: 20px;">
+        <h3 class="highlight-amber">❓ Question 1: How does vehicle velocity constrain latency?</h3>
+        <p>If the rover moves forward at 5 km/h (1.4 m/s), how fast must the vision model infer coordinates before the sprayer passes the weed?</p>
+      </div>
+
+      <div class="card">
+        <h3 class="highlight-rose">❓ Question 2: What is the cost of a false positive vs. false negative?</h3>
+        <p>Is it worse for the model to accidentally spray a commercial crop leaf (False Positive) or fail to spray a weed (False Negative)?</p>
+      </div>
+    </div>
+
+    <!-- ==================== SLIDE 20 ==================== -->
+    <div class="slide">
+      <span class="tag tag-green">Case Study 3: Requirements</span>
+      <h2 class="slide-heading">Autonomous Weeder Robot: Specification</h2>
+      
+      <div class="grid-2">
+        <div class="card" style="border-top: 5px solid var(--accent-emerald);">
+          <h3 class="highlight-green"><span class="badge-tag badge-fr">FR</span> Functional Requirements</h3>
+          <ul>
+            <li>Segment input video frames into three masks: Soil, Crop, and Weed.</li>
+            <li>Compute 2D spatial coordinate offsets for weed centroids.</li>
+            <li>Send actuation pulse to target solenoid valves within the spray manifold.</li>
+            <li>Halt rover locomotion immediately if forward LiDAR detects an obstruction.</li>
+            <li>Log GPS coordinates and weed density metrics to farm telemetry servers.</li>
+          </ul>
+        </div>
+
+        <div class="card" style="border-top: 5px solid var(--accent-rose);">
+          <h3 class="highlight-rose"><span class="badge-tag badge-nfr">NFR</span> Non-Functional Requirements</h3>
+          <ul>
+            <li><strong>Frame Rate:</strong> Edge inference must process ≥ 30 frames/second.</li>
+            <li><strong>Crop Precision:</strong> False Positive Rate &lt; 0.1% (spraying valuable crops reduces harvest yield).</li>
+            <li><strong>Power Budget:</strong> Edge compute hardware consumption must stay under 65 Watts to conserve battery.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== SLIDE 21 ==================== -->
+    <div class="slide">
+      <span class="tag tag-rose">Case Study 4: Scenario</span>
+      <h2 class="slide-heading">Emergency Stroke CT Triage: The Clinical Setting</h2>
+      <p class="lead-text">A hospital emergency department deploys an AI system to triage brain CT scans for acute stroke signs.</p>
+      
+      <div class="card" style="border-left: 6px solid var(--accent-rose); padding: 32px;">
+        <h3 class="highlight-rose">Clinical & Algorithmic Workflow</h3>
+        <p style="font-size: 23px; line-height: 1.65;">
+          1. <strong>Scan Completion:</strong> A suspected stroke patient completes an emergency non-contrast brain CT scan.<br>
+          2. <strong>DICOM Transfer:</strong> The scanner automatically sends volumetric DICOM slices to the AI triage server.<br>
+          3. <strong>Deep Learning Analysis:</strong> A 3D convolutional neural network segments scans for intracranial hemorrhage (brain bleeding).<br>
+          4. <strong>Notification:</strong> If hemorrhage is detected, the AI pushes an emergency alert to the on-duty radiologist's mobile device, moving the patient to the top of the reading queue.
+        </p>
+      </div>
+    </div>
+
+    <!-- ==================== SLIDE 22 ==================== -->
+    <div class="slide">
+      <span class="tag tag-rose">Case Study 4: Analysis</span>
+      <h2 class="slide-heading">Emergency Stroke CT Triage: Specification</h2>
+      
+      <div class="grid-2">
+        <div class="card" style="border-top: 5px solid var(--accent-emerald);">
+          <h3 class="highlight-green"><span class="badge-tag badge-fr">FR</span> Functional Requirements</h3>
+          <ul>
+            <li>Ingest multi-slice DICOM volumetric series via hospital PACS network.</li>
+            <li>Segment bleeding regions and compute total hemorrhage volume in mL.</li>
+            <li>Send push notification and bump patient to top of radiologist worklist if score &gt; 0.70.</li>
+            <li>Render heatmaps on the radiologist PACS viewer indicating suspicious slices.</li>
+          </ul>
+        </div>
+
+        <div class="card" style="border-top: 5px solid var(--accent-rose);">
+          <h3 class="highlight-rose"><span class="badge-tag badge-nfr">NFR</span> Non-Functional Requirements</h3>
+          <ul>
+            <li><strong>Safety Sensitivity:</strong> Hemorrhage Recall must exceed 99.5% (missed bleeding can lead to patient death).</li>
+            <li><strong>Triage Latency:</strong> Complete ingestion, inference, and alert notification in &lt; 2 minutes.</li>
+            <li><strong>Compliance:</strong> Zero unencrypted storage of Protected Health Information (HIPAA / GDPR).</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== SLIDE 23 ==================== -->
+    <div class="slide">
+      <span class="tag tag-amber">Classroom Exercise</span>
+      <h2 class="slide-heading">Interactive Knowledge Check: Classify the Requirement</h2>
+      <p class="lead-text">Ask students to classify each of the following 5 requirements as either <strong>Functional (FR)</strong> or <strong>Non-Functional (NFR)</strong>:</p>
+      
+      <div style="margin-top: 18px;">
+        <div class="card" style="margin-bottom: 12px; padding: 16px 24px; display: flex; justify-content: space-between; align-items: center;">
+          <span style="font-size: 21px;">1. "Model must flag loan applications with a default risk score greater than 0.75."</span>
+          <span class="badge-tag badge-fr" style="font-size: 16px;">FR (Behavior)</span>
+        </div>
+        <div class="card" style="margin-bottom: 12px; padding: 16px 24px; display: flex; justify-content: space-between; align-items: center;">
+          <span style="font-size: 21px;">2. "End-to-end inference latency must not exceed 40ms under 2,000 QPS load."</span>
+          <span class="badge-tag badge-nfr" style="font-size: 16px;">NFR (Performance)</span>
+        </div>
+        <div class="card" style="margin-bottom: 12px; padding: 16px 24px; display: flex; justify-content: space-between; align-items: center;">
+          <span style="font-size: 21px;">3. "System must route samples to human operators if confidence is below 0.65."</span>
+          <span class="badge-tag badge-fr" style="font-size: 16px;">FR (Fallback)</span>
+        </div>
+        <div class="card" style="margin-bottom: 12px; padding: 16px 24px; display: flex; justify-content: space-between; align-items: center;">
+          <span style="font-size: 21px;">4. "Model weights must be quantized to INT8 to occupy less than 1.8 GB RAM."</span>
+          <span class="badge-tag badge-nfr" style="font-size: 16px;">NFR (Resource)</span>
+        </div>
+        <div class="card" style="margin-bottom: 12px; padding: 16px 24px; display: flex; justify-content: space-between; align-items: center;">
+          <span style="font-size: 21px;">5. "System must compute SHAP feature importance vectors for adverse actions."</span>
+          <span class="badge-tag badge-fr" style="font-size: 16px;">FR (Output)</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== SLIDE 24 ==================== -->
+    <div class="slide">
+      <span class="tag tag-blue">Review</span>
+      <h2 class="slide-heading">Common Pitfalls in AI System Requirements</h2>
+      
+      <div class="grid-2">
+        <div class="card" style="border-top: 5px solid var(--accent-rose);">
+          <h3 class="highlight-rose">❌ Anti-Patterns to Avoid</h3>
+          <ul>
+            <li><strong>Vague Superlatives:</strong> Writing requirements like <em>"the model must be fast and accurate"</em> without numbers.</li>
+            <li><strong>The Accuracy Trap:</strong> Using overall accuracy on imbalanced datasets rather than Precision, Recall, and PR-AUC.</li>
+            <li><strong>Ignoring the Fallback:</strong> Failing to define what the software must do when the model is uncertain.</li>
+          </ul>
+        </div>
+
+        <div class="card" style="border-top: 5px solid var(--accent-emerald);">
+          <h3 class="highlight-green">✅ Best Engineering Practices</h3>
+          <ul>
+            <li><strong>Quantify Latency SLAs:</strong> Express latency with percentiles (e.g., <em>p95 &lt; 30ms</em>, <em>p99 &lt; 60ms</em>).</li>
+            <li><strong>Decouple Model from Business Rules:</strong> Let the model output probabilities; keep decision thresholds in configurable configuration files.</li>
+            <li><strong>Plan for Drift:</strong> Include non-functional requirements for continuous data monitoring and automated retraining triggers.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== SLIDE 25 ==================== -->
+    <div class="slide">
+      <span class="tag tag-purple">Assignment</span>
+      <h2 class="slide-heading">Homework: Formulating Project Requirements</h2>
+      <p class="lead-text">Prepare a formal 1-page System Requirements Specification (SRS) for your term project.</p>
+      
+      <div class="card" style="border-left: 6px solid var(--accent-purple); padding: 28px;">
+        <h3 class="highlight-purple">Submission Deliverables Checklist</h3>
+        <ol style="font-size: 22px; line-height: 1.7; padding-left: 28px;">
+          <li><strong>System Overview:</strong> A 1-paragraph summary of the operational problem and target users.</li>
+          <li><strong>4 Functional Requirements (FR):</strong> Exactly one requirement for each stage:
+            <ul style="font-size: 20px; margin-top: 6px;">
+              <li>Data Ingestion / Preprocessing</li>
+              <li>Model Inference Output (with schema)</li>
+              <li>Decision Threshold / Business Rule</li>
+              <li>Fallback Mechanism / Telemetry</li>
+            </ul>
+          </li>
+          <li><strong>3 Non-Functional Requirements (NFR):</strong> Each must include a specific, measurable target:
+            <ul style="font-size: 20px; margin-top: 6px;">
+              <li>Latency / Throughput SLA (with specified percentiles)</li>
+              <li>Statistical Performance Target (Precision, Recall, or F1)</li>
+              <li>Resource Constraint (RAM, CPU/GPU, or Power)</li>
+            </ul>
+          </li>
+        </ol>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Sticky Bottom Navigation Bar -->
+  <footer class="nav-bar">
+    <div class="slide-counter">
+      Slide <span id="currentSlideNum">1</span> / <span id="totalSlideNum">25</span>
+    </div>
+
+    <div class="btn-group">
+      <button class="nav-btn" id="prevBtn" onclick="prevSlide()">
+        <span>←</span> Prev
+      </button>
+      <button class="nav-btn" id="nextBtn" onclick="nextSlide()">
+        Next <span>→</span>
+      </button>
+      <button class="nav-btn" onclick="toggleFullScreen()" style="margin-left: 12px; background: transparent; border-color: #475569;">
+        ⛶ Fullscreen
+      </button>
+    </div>
+  </footer>
+
+  <!-- Slide Controller Logic -->
+  <script>
+    let currentSlide = 0;
+    const slides = document.querySelectorAll('.slide');
+    const totalSlides = slides.length;
+    
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const currentSlideNum = document.getElementById('currentSlideNum');
+    const totalSlideNum = document.getElementById('totalSlideNum');
+    const progressBar = document.getElementById('progressBar');
+
+    totalSlideNum.textContent = totalSlides;
+
+    function updateSlide() {
+      slides.forEach((slide, index) => {
+        slide.classList.toggle('active', index === currentSlide);
+      });
+
+      // Update counter and progress bar
+      currentSlideNum.textContent = currentSlide + 1;
+      const progressPercent = ((currentSlide + 1) / totalSlides) * 100;
+      progressBar.style.width = progressPercent + '%';
+
+      // Update button disabled state
+      prevBtn.disabled = (currentSlide === 0);
+      nextBtn.disabled = (currentSlide === totalSlides - 1);
+    }
+
+    function nextSlide() {
+      if (currentSlide < totalSlides - 1) {
+        currentSlide++;
+        updateSlide();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    function prevSlide() {
+      if (currentSlide > 0) {
+        currentSlide--;
+        updateSlide();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    // Keyboard Arrow Controls
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === 'Space') {
+        nextSlide();
+      } else if (e.key === 'ArrowLeft') {
+        prevSlide();
+      }
+    });
+
+    // Fullscreen Toggle
+    function toggleFullScreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(err => {
+          console.error(`Error attempting fullscreen: ${err.message}`);
+        });
+      } else {
+        if (document.exitFullscreen) {
+          document.exitFullscreen();
+        }
+      }
+    }
+
+    // Initialize
+    updateSlide();
+  </script>
+</body>
+</html>

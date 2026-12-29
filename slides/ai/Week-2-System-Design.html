@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Project Design & Development</title>
+  
+  <!-- KaTeX for Clean Math Rendering -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+
+  <style>
+    :root {
+      --bg-canvas: #090d16;
+      --bg-slide: #111827;
+      --accent-blue: #38bdf8;
+      --accent-cyan: #06b6d4;
+      --accent-green: #34d399;
+      --accent-amber: #fbbf24;
+      --accent-rose: #f87171;
+      --text-bright: #ffffff;
+      --text-body: #e5e7eb;
+      --text-dim: #9ca3af;
+      --border-line: #1f2937;
+      --code-bg: #030712;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-canvas);
+      color: var(--text-body);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      overflow: hidden;
+    }
+
+    .presentation-frame {
+      width: 96vw;
+      max-width: 1400px;
+      height: 92vh;
+      background: var(--bg-slide);
+      border: 1px solid var(--border-line);
+      border-radius: 20px;
+      box-shadow: 0 30px 60px rgba(0, 0, 0, 0.7);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .deck-header {
+      padding: 18px 48px;
+      border-bottom: 2px solid var(--border-line);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(17, 24, 39, 0.95);
+    }
+
+    .deck-header h3 {
+      font-size: 1.15rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--accent-blue);
+      font-weight: 700;
+    }
+
+    .slide-counter {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--accent-amber);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .deck-body {
+      flex: 1;
+      padding: 44px 54px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .slide {
+      display: none;
+      height: 100%;
+      flex-direction: column;
+      justify-content: flex-start;
+      animation: fadeIn 0.2s ease-in-out;
+    }
+
+    .slide.active {
+      display: flex;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    h1 {
+      font-size: 3.1rem;
+      line-height: 1.15;
+      color: var(--text-bright);
+      margin-bottom: 20px;
+      font-weight: 800;
+    }
+
+    h2 {
+      font-size: 2.3rem;
+      color: var(--text-bright);
+      margin-bottom: 22px;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    p.subtitle {
+      font-size: 1.45rem;
+      color: var(--text-dim);
+      line-height: 1.5;
+      margin-bottom: 30px;
+    }
+
+    p.paragraph {
+      font-size: 1.25rem;
+      line-height: 1.6;
+      color: var(--text-body);
+      margin-bottom: 20px;
+    }
+
+    .definition-box {
+      background: rgba(3, 7, 18, 0.6);
+      border-left: 6px solid var(--accent-blue);
+      padding: 20px 24px;
+      border-radius: 0 12px 12px 0;
+      margin-bottom: 26px;
+    }
+
+    .definition-box h4 {
+      color: var(--accent-blue);
+      font-size: 1.15rem;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+      letter-spacing: 0.05em;
+    }
+
+    .definition-box p {
+      font-size: 1.35rem;
+      color: var(--text-bright);
+      line-height: 1.5;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 28px;
+      margin-bottom: 20px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 22px;
+      margin-bottom: 20px;
+    }
+
+    .content-box {
+      background: rgba(3, 7, 18, 0.45);
+      border: 1px solid var(--border-line);
+      border-radius: 12px;
+      padding: 24px;
+    }
+
+    .content-box h3 {
+      font-size: 1.35rem;
+      color: var(--accent-blue);
+      margin-bottom: 12px;
+      font-weight: 700;
+    }
+
+    .content-box p, .content-box li {
+      font-size: 1.15rem;
+      color: var(--text-body);
+      line-height: 1.55;
+    }
+
+    ul.lecture-list {
+      list-style-type: none;
+      margin-top: 10px;
+    }
+
+    ul.lecture-list li {
+      position: relative;
+      padding-left: 28px;
+      margin-bottom: 14px;
+      font-size: 1.2rem;
+      line-height: 1.5;
+    }
+
+    ul.lecture-list li::before {
+      content: "•";
+      position: absolute;
+      left: 8px;
+      color: var(--accent-blue);
+      font-size: 1.8rem;
+      line-height: 1;
+      top: -2px;
+    }
+
+    table.slide-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+      margin-bottom: 20px;
+    }
+
+    table.slide-table th, table.slide-table td {
+      padding: 16px 20px;
+      text-align: left;
+      border-bottom: 1px solid var(--border-line);
+      font-size: 1.15rem;
+    }
+
+    table.slide-table th {
+      background: rgba(3, 7, 18, 0.8);
+      color: var(--text-bright);
+      font-weight: 700;
+    }
+
+    table.slide-table td {
+      color: var(--text-body);
+    }
+
+    pre.code-canvas {
+      background: var(--code-bg);
+      border: 1px solid var(--border-line);
+      border-radius: 10px;
+      padding: 20px;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 1.05rem;
+      color: #38bdf8;
+      line-height: 1.5;
+      overflow-x: auto;
+      margin-top: 10px;
+    }
+
+    .takeaway-banner {
+      margin-top: auto;
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      border-radius: 10px;
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .takeaway-banner p {
+      font-size: 1.15rem;
+      color: var(--accent-blue);
+      font-weight: 600;
+    }
+
+    .deck-footer {
+      padding: 18px 48px;
+      border-top: 2px solid var(--border-line);
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      background: rgba(17, 24, 39, 0.95);
+    }
+
+    .nav-buttons {
+      display: flex;
+      gap: 14px;
+    }
+
+    button.nav-btn {
+      background: var(--border-line);
+      border: 1px solid #374151;
+      color: var(--text-bright);
+      padding: 10px 24px;
+      border-radius: 8px;
+      font-size: 1.05rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    button.nav-btn:hover {
+      background: var(--accent-blue);
+      color: #000000;
+      border-color: var(--accent-blue);
+    }
+
+    .katex {
+      font-size: 1.1em;
+      color: #67e8f9;
+    }
+  </style>
+</head>
+<body>
+
+<div class="presentation-frame">
+  <!-- Top Bar -->
+  <div class="deck-header">
+    <h3 id="module-tag">AI Project Design & Development</h3>
+    <div class="slide-counter"><span id="slide-num">1</span> / <span id="total-num">18</span></div>
+  </div>
+
+  <!-- Slides Body -->
+  <div class="deck-body">
+
+    <!-- SLIDE 1: Title -->
+    <div class="slide active" data-tag="Course Introduction">
+      <h1>AI Project Design & Development</h1>
+      <p class="subtitle">System Architecture, Runtime Constraints, and Production Infrastructure</p>
+      
+      <div class="content-box" style="margin-top: 10px;">
+        <h3>The Reality of Applied AI</h3>
+        <p class="paragraph">
+          Training a neural network in a Jupyter Notebook represents less than 10% of building an AI system. The remaining 90% is data plumbing, hardware adaptation, interface validation, latency management, and failure recovery.
+        </p>
+        <p class="paragraph" style="color: var(--accent-cyan); font-weight: 600;">
+          Goal of this module: Learn how to transform raw model weights into reliable, robust, production-grade applications.
+        </p>
+      </div>
+
+      <div class="takeaway-banner">
+        <p>Core Philosophy: An AI model is an engine. System architecture is the vehicle that makes it safe and drivable.</p>
+      </div>
+    </div>
+
+    <!-- SLIDE 2: Case Study Intro -->
+    <div class="slide" data-tag="The Anchor Case Study">
+      <h2>Our Anchor: SafeWatch Smart Patient Monitor</h2>
+      <p class="subtitle">Every architecture concept we discuss will map directly to this single clinical monitoring unit.</p>
+
+      <div class="grid-3">
+        <div class="content-box">
+          <h3 style="color: var(--accent-rose);">Subsystem 1: Safety Vision</h3>
+          <p>Overhead camera tracking patient posture, bed elevation, and instant fall detection.</p>
+        </div>
+        <div class="content-box">
+          <h3 style="color: var(--accent-blue);">Subsystem 2: Speech Scribe</h3>
+          <p>Room microphone capturing and transcribing daily doctor-patient medical consultations.</p>
+        </div>
+        <div class="content-box">
+          <h3 style="color: var(--accent-green);">Subsystem 3: Vital Analytics</h3>
+          <p>High-frequency physiological sensors logging pulse, respiratory rate, and room temperature.</p>
+        </div>
+      </div>
+
+      <div class="takeaway-banner">
+        <p>Key Insight: One physical device runs three distinct AI workloads with radically different resource demands.</p>
+      </div>
+    </div>
+
+    <!-- SLIDE 3: Requirements Engineering - Definitions -->
+    <div class="slide" data-tag="Requirements Engineering">
+      <h2>Functional vs. Non-Functional Requirements</h2>
+      <p class="subtitle">Defining what the system computes versus how the system behaves under operational constraints.</p>
+
+      <div class="grid-2">
+        <div class="content-box" style="border-top: 4px solid var(--accent-blue);">
+          <h3>Functional Requirements (FR)</h3>
+          <div class="definition-box" style="padding: 12px 16px; margin-bottom: 12px;">
+            <p style="font-size: 1.15rem;">The discrete algorithmic operations, transformations, and features the software executes given specific inputs.</p>
+          </div>
+          <p class="paragraph">Answers: <strong>"What does the software do?"</strong></p>
+          <ul class="lecture-list">
+            <li>Take an image and output bounding boxes.</li>
+            <li>Ingest audio bytes and return text strings.</li>
+            <li>Detect anomalies in pulse time-series.</li>
+          </ul>
+        </div>
+
+        <div class="content-box" style="border-top: 4px solid var(--accent-amber);">
+          <h3>Non-Functional Requirements (NFR)</h3>
+          <div class="definition-box" style="padding: 12px 16px; margin-bottom: 12px; border-left-color: var(--accent-amber);">
+            <p style="font-size: 1.15rem;">The qualitative and quantitative constraints imposed on the system's operational envelope.</p>
+          </div>
+          <p class="paragraph">Answers: <strong>"How well must the software perform?"</strong></p>
+          <ul class="lecture-list">
+            <li>Inference latency limits (\(p99 \le 50\text{ ms}\)).</li>
+            <li>Privacy and regulatory boundaries (HIPAA, GDPR).</li>
+            <li>Compute and thermal limits (Wattage, SRAM).</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="takeaway-banner">
+        <p>In AI Engineering, model accuracy metrics (Precision, Recall, F1) are Non-Functional Requirements!</p>
+      </div>
+    </div>
+
+    <!-- SLIDE 4: Requirements Engineering - SafeWatch Mapping -->
+    <div class="slide" data-tag="Requirements Engineering">
+      <h2>Applying FR & NFR to SafeWatch</h2>
+      <p class="subtitle">Translating clinical needs into rigorous engineering specifications.</p>
+
+      <table class="slide-table">
+        <thead>
+          <tr>
+            <th style="width: 25%;">System Subsystem</th>
+            <th style="width: 35%;">Functional Requirement (FR)</th>
+            <th style="width: 40%;">Non-Functional Requirement (NFR)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Fall Detector</strong></td>
+            <td>Detect when a human torso rapidly changes coordinates toward the floor plane.</td>
+            <td><strong>Latency:</strong> Alert within \(\le 500\text{ ms}\).<br><strong>Accuracy:</strong> False Negative Rate \(< 0.1\%\).</td>
+          </tr>
+          <tr>
+            <td><strong>Consultation Scribe</strong></td>
+            <td>Transcribe multi-speaker doctor/patient conversation and extract billing codes.</td>
+            <td><strong>Privacy:</strong> No raw audio stored permanently.<br><strong>Throughput:</strong> Process 15-min audio in \(< 60\text{ s}\).</td>
+          </tr>
+          <tr>
+            <td><strong>Vitals Monitor</strong></td>
+            <td>Record ECG, SpO2, and room temperature every 100 milliseconds.</td>
+            <td><strong>Reliability:</strong> 99.999% uptime; zero data loss during network disconnection.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="takeaway-banner">
+        <p>Engineering Rule: If an NFR has no measurable number attached to it, it is not a requirement—it is a wish.</p>
+      </div>
+    </div>
+
+    <!-- SLIDE 5: Interfaces & Contracts - Definition -->
+    <div class="slide" data-tag="Interfaces & Contracts">
+      <h2>Interfaces & Communication Protocols</h2>
+      <p class="subtitle">How distinct system modules communicate without knowing internal implementation details.</p>
+
+      <div class="definition-box">
+        <h4>Formal Definition</h4>
+        <p>An <strong>Interface</strong> is a syntactically and semantically validated contract establishing how data and commands pass between producers and consumers in a software system.</p>
+      </div>
+
+      <div class="grid-3">
+        <div class="content-box">
+          <h3>REST (HTTP/JSON)</h3>
+          <p class="paragraph">Stateless, request-response. Standard for web apps, but high latency overhead for high-frequency numeric streaming.</p>
+        </div>
+        <div class="content-box">
+          <h3>gRPC (HTTP/2 + Protobuf)</h3>
+          <p class="paragraph">Binary serialization, multiplexed channels, strictly typed schemas. Ideal for high-speed microservice pipelines.</p>
+        </div>
+        <div class="content-box">
+          <h3>WebSockets / WebRTC</h3>
+          <p class="paragraph">Persistent, full-duplex streaming connections. Essential for real-time video, continuous audio, and live sensor feeds.</p>
+        </div>
+      </div>
+
+      <div class="takeaway-banner">
+        <p>The Interface isolates the model: Front-end clients do not care if your model runs PyTorch, ONNX, or C++.</p>
+      </div>
+    </div>
+
+    <!-- SLIDE 6: Interfaces - The Silent Failure Problem -->
+    <div class="slide" data-tag="Interfaces & Contracts">
+      <h2>Why Interfaces Must Enforce Data Contracts</h2>
+      <p class="subtitle">Traditional software crashes on bad data. AI software computes silently on bad data.</p>
+
+      <div class="grid-2">
+        <div class="content-box">
+          <h3 style="color: var(--accent-rose);">The Silent AI Failure</h3>
+          <ul class="lecture-list">
+            <li>What happens if camera brightness drops, or pixels arrive scaled \(0–255\) instead of \(0.0–1.0\)?</li>
+            <li><strong>The model does NOT throw an error!</strong></li>
+            <li>It performs matrix multiplication anyway and outputs a confidently wrong probability: <code>0.0001% fall probability</code>.</li>
+            <li>A fallen patient is ignored because bad data passed through unnoticed.</li>
+          </ul>
+        </div>
+
+        <div class="content-box">
+          <h3 style="color: var(--accent-green);">The Defensive Bouncer Pattern</h3>
+          <p class="paragraph">Use runtime schema validation (e.g., Pydantic) to reject invalid payloads at the API boundary:</p>
+          <pre class="code-canvas"><code>class FrameContract(BaseModel):
+    sensor_id: str
+    channels: int = Field(3, ge=1, le=3)
+    pixel_array: list[float]
+
+    @field_validator("pixel_array")
+    def bounds_check(cls, v):
+        if any(x < 0.0 or x > 1.0 for x in v):
+            raise ValueError("Data outside [0, 1]!")
+        return v</code></pre>
+        </div>
+      </div>
+
+      <div class="takeaway-banner">
+        <p>Golden Rule: Never allow an unchecked tensor or dictionary to touch your model's forward pass.</p>
+      </div>
+    </div>
+
+    <!-- SLIDE 7: System Architecture - Overview -->
+    <div class="slide" data-tag="System Architecture">
+      <h2>System Architecture for AI Projects</h2>
+      <p class="subtitle">The high-level structural blueprint connecting continuous ingestion, inference, and feedback loops.</p>
+
+      <div class="definition-box">
+        <h4>Formal Definition</h4>
+        <p><strong>AI System Architecture</strong> defines the structural composition, relationships, and operational data flows between data ingestion pipelines, model serving engines, artifact registries, and observability layers.</p>
+      </div>
+
+      <div class="content-box" style="text-align: center; padding: 26px;">
+        <pre class="code-canvas" style="font-size: 1.15rem; color: #a5b4fc; background: none; border: none;">
+[ Sensors / Video ] ──> [ Preprocessing Gate ] ──> [ Inference Serving Runtime ] ──> [ Alarm / Action ]
+                              │                              │
+                              ▼                              ▼
+                    [ Feature Stores / DB ]        [ Drift & Observability Engine ]
+                                                             │
+                                                             ▼
+                                                [ Model Registry (v1 -> v2) ]
+        </pre>
+      </div>
+
+      <div class="takeaway-banner">
+        <p>The model weights file is a single node in a complex, multi-stage processing network.</p>
+      </div>
+    </div>
+
+    <!-- SLIDE 8: System Architecture - Core Components -->
+    <div class="slide" data-tag="System Architecture">
+      <h2>The Core Architectural Subsystems</h2>
+      <p class="subtitle">Every robust AI platform is composed of four distinct operational layers.</p>
+
+      <div class="grid-2">
+        <div class="content-box">
+          <h3>1. Ingestion & Preprocessing</h3>
+          <p class="paragraph">Handles raw bytes from physical sensors. Normalizes lighting, filters audio background hum, and resizes image tensors to model input shapes.</p>
+        </div>
+        <div class="content-box">
+          <h3>2. Inference Serving Runtime</h3>
+          <p class="paragraph">Specialized execution environments (ONNX Runtime, Triton). Manages dynamic batching, GPU memory allocation, and concurrency across worker threads.</p>
+        </div>
+        <div class="content-box">
+          <h3>3. Model Registry & Artifact Store</h3>
+          <p class="paragraph">Stores versioned model weights, commit hashes, and evaluation benchmarks. Enables instant rollback if a newly deployed model behaves unexpectedly.</p>
+        </div>
+        <div class="content-box">
+          <h3>4. Observability & Drift Detection</h3>
+          <p class="paragraph">Monitors inference latency and tracks incoming feature distributions to detect when the real world diverges from training data.</p>
+        </div>
+      </div>
+
+      <div class="takeaway-banner">
+        <p>Notice what is missing from this slide? The ML training script! Training happens offline; architecture runs live.</p>
+      </div>
+    </div>
+
+    <!-- SLIDE 9: System Architecture - Data & Concept Drift -->
+    <div class="slide" data-tag="System Architecture">
+      <h2>Drift: Why AI Systems Degrade Over Time</h2>
+      <p class="subtitle">Traditional software runs the same forever until code changes. AI software degrades when the world changes.</p>
+
+      <div class="grid-2">
+        <div class="content-box">
+          <h3 style="color: var(--accent-cyan);">Data Drift: \(P(X)\) Changes</h3>
+          <div class="definition-box" style="padding: 10px 14px; margin-bottom: 10px;">
+            <p style="font-size: 1.1rem;">The statistical distribution of input features changes, even though the relationship to the label remains the same.</p>
+          </div>
+          <p class="paragraph"><strong>SafeWatch Example:</strong></p>
+          <p class="paragraph">Winter arrives. Patients begin using heavy, dark wool blankets. The camera's input pixel distributions shift drastically away from the summer training dataset, confusing the pose estimator.</p>
+        </div>
+
+        <div class="content-box">
+          <h3 style="color: var(--accent-rose);">Concept Drift: \(P(Y|X)\) Changes</h3>
+          <div class="definition-box" style="padding: 10px 14px; margin-bottom: 10px; border-left-color: var(--accent-rose);">
+            <p style="font-size: 1.1rem;">The underlying mathematical relationship between features and labels changes.</p>
+          </div>
+          <p class="paragraph"><strong>SafeWatch Example:</strong></p>
+          <p class="paragraph">Hospital installs low-profile floor mats designed to let patients safely sit on the rug. The system classifies sitting on the rug as a "catastrophic fall," flooding nurses with false alarms.</p>
+        </div>
+      </div>
+
+      <div class="takeaway-banner">
+        <p>Architectural Solution: Automated drift monitors log inference outputs and alert engineers when retraining is required.</p>
+      </div>
+    </div>
+
+    <!-- SLIDE 10: Event-Driven Programming - Fundamentals -->
+    <div class="slide" data-tag="Event-Driven Paradigms">
+      <h2>Event-Driven Programming Paradigms</h2>
+      <p class="subtitle">Decoupling computation producers from compute-heavy inference consumers.</p>
+
+      <div class="definition-box">
+        <h4>Formal Definition</h4>
+        <p><strong>Event-Driven Architecture (EDA)</strong> is a software pattern in which execution flow is triggered by asynchronous messages ("events") emitted by producers and routed via an intermediary broker to independent consumers.</p>
+      </div>
+
+      <div class="grid-2">
+        <div class="content-box">
+          <h3 style="color: var(--accent-rose);">Synchronous (Blocking)</h3>
+          <ul class="lecture-list">
+            <li>Caller halts execution and waits for callee.</li>
+            <li>Client socket remains tied up during processing.</li>
+            <li>If the server takes 10 seconds to run inference, the client freezes or times out.</li>
+            <li>Fails catastrophically during traffic spikes.</li>
+          </ul>
+        </div>
+        <div class="content-box">
+          <h3 style="color: var(--accent-green);">Event-Driven (Asynchronous)</h3>
+          <ul class="lecture-list">
+            <li>Producer publishes an event: <code>TaskCreated</code>.</li>
+            <li>Intermediary broker holds the message in a queue.</li>
+            <li>Producer immediately returns to other tasks.</li>
+            <li>Workers consume tasks whenever GPU capacity frees up.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="takeaway-banner">
+        <p>Takeaway: Event-driven queues convert dangerous concurrency spikes into a smooth, orderly line of work.</p>
+      </div>
+    </div>
+
+    <!-- SLIDE 11: Event-Driven - Load Leveling in SafeWatch -->
+    <div class="slide" data-tag="Event-Driven Paradigms">
+      <h2>Event Queues as Shock Absorbers</h2>
+      <p class="subtitle">How SafeWatch handles asynchronous medical transcription without crashing servers.</p>
+
+      <div class="content-box" style="margin-bottom: 20px;">
+        <h3 style="color: var(--accent-amber);">The 5:00 PM Shift-Change Rush</h3>
+        <p class="paragraph">
+          At 5:00 PM, 40 physicians conclude rounds simultaneously and upload 20-minute audio recordings. 
+          If SafeWatch used synchronous REST, 40 concurrent transcription requests would allocate all GPU VRAM at once, triggering an <code>Out Of Memory (OOM)</code> crash and dropping patient records.
+        </p>
+      </div>
+
+      <div class="content-box">
+        <h3 style="color: var(--accent-green);">The Event-Driven Solution</h3>
+        <pre class="code-canvas" style="font-size: 1.1rem;">
+[ Physician Tablet ] ──(Emits Event)──> [ RabbitMQ / Kafka Queue ] ──(Job Pulled)──> [ Whisper Worker ]
+        │                                                                                     │
+        │                                                                                     ▼
+        └──────────────────<──(Receives Push Notification)──<────────────────(Emits "Job Done")
+        </pre>
+        <p class="paragraph" style="margin-top: 12px;">
+          The queue buffers all 40 files safely on disk. Worker pools process files sequentially at 100% GPU efficiency. The tablet receives an immediate confirmation: <code>{"status": "queued", "job_id": 104}</code>.
+        </p>
+      </div>
+
+      <div class="takeaway-banner">
+        <p>Concept to Teach: "Load Leveling"—absorbing bursty real-world input without overloading fixed compute budgets.</p>
+      </div>
+    </div>
+
+    <!-- SLIDE 12: Host vs. Edge - The Core Divide -->
+    <div class="slide" data-tag="Host vs. Edge Architecture">
+      <h2>Host vs. Edge Architecture</h2>
+      <p class="subtitle">The fundamental architectural decision of where inference computation physically occurs.</p>
+
+      <div class="definition-box">
+        <h4>Formal Definition</h4>
+        <p><strong>Host (Cloud/Central):</strong> Running inference on centralized server clusters with scalable compute.<br>
+        <strong>Edge (On-Device):</strong> Running inference on local, physically co-located microcontrollers, NPUs, or embedded boards directly at the sensor source.</p>
+      </div>
+
+      <table class="slide-table">
+        <thead>
+          <tr>
+            <th>Dimension</th>
+            <th>Host (Cloud Infrastructure)</th>
+            <th>Edge (Local Room Device)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Compute Power</strong></td>
+            <td>Virtually unconstrained (H100s, petabytes of RAM)</td>
+            <td>Severely limited (Wattage limits, 8–16GB unified memory)</td>
+          </tr>
+          <tr>
+            <td><strong>Inference Latency</strong></td>
+            <td>Network round-trip dependent (\(50–500\text{ ms}\))</td>
+            <td>Deterministic and instantaneous (\(\le 10\text{ ms}\))</td>
+          </tr>
+          <tr>
+            <td><strong>Connectivity</strong></td>
+            <td>Requires 100% continuous uplink internet</td>
+            <td>Zero internet required; operates offline</td>
+          </tr>
+          <tr>
+            <td><strong>Privacy & Security</strong></td>
+            <td>Data leaves physical room; traverses public pipes</td>
+            <td>Raw video/audio never leaves the device perimeter</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="takeaway-banner">
+        <p>Engineering Trade-off: Edge gives you speed and privacy; Cloud gives you model capacity and compute power.</p>
+      </div>
+    </div>
+
+    <!-- SLIDE 13: Host vs. Edge - The SafeWatch Partition -->
+    <div class="slide" data-tag="Host vs. Edge Architecture">
+      <h2>Partitioning Workloads in SafeWatch</h2>
+      <p class="subtitle">Why a hybrid architecture is almost always the correct production design.</p>
+
+      <div class="grid-2">
+        <div class="content-box" style="border-left: 5px solid var(--accent-rose);">
+          <h3 style="color: var(--accent-rose);">Assigned to EDGE: Fall Detection</h3>
+          <ul class="lecture-list">
+            <li><strong>Why?</strong> If a patient collapses, we cannot wait for network round-trips.</li>
+            <li><strong>The Wi-Fi Cut Test:</strong> If a janitor accidentally unplugs the hospital router, the fall detection alarm must still trigger!</li>
+            <li><strong>Privacy:</strong> Continuous 24/7 video streams of a patient's room should never leave local hardware.</li>
+          </ul>
+        </div>
+
+        <div class="content-box" style="border-left: 5px solid var(--accent-blue);">
+          <h3 style="color: var(--accent-blue);">Assigned to HOST: Medical Scribe</h3>
+          <ul class="lecture-list">
+            <li><strong>Why?</strong> The transcription model has billions of parameters; it will not fit in the memory of an edge camera.</li>
+            <li><strong>Latency Tolerance:</strong> The doctor can wait 60 seconds after a visit to receive their written clinical notes.</li>
+            <li><strong>Execution:</strong> Encrypted audio snippet is dispatched to a cloud GPU server for high-accuracy processing.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="takeaway-banner">
+        <p>Architectural Lesson: Never force your entire project into "All Cloud" or "All Edge"—partition by workload requirements.</p>
+      </div>
+    </div>
+
+    <!-- SLIDE 14: Edge Optimization Techniques -->
+    <div class="slide" data-tag="Host vs. Edge Architecture">
+      <h2>Making Models Fit on the Edge</h2>
+      <p class="subtitle">How deep learning engineers compress models to execute within tight edge constraints.</p>
+
+      <div class="grid-3">
+        <div class="content-box">
+          <h3 style="color: var(--accent-amber);">1. Quantization</h3>
+          <p class="paragraph">Converting 32-bit floating-point weights (\(\text{FP32}\)) to 8-bit integers (\(\text{INT8}\)):</p>
+          <p class="paragraph" style="text-align: center; color: var(--accent-cyan); font-weight: 700;">
+            \(q = \text{round}\left(\frac{x}{S}\right) + Z\)
+          </p>
+          <p class="paragraph" style="color: var(--accent-cyan); font-weight: 600;">
+            Reduces model size by 75% and accelerates execution on lightweight integer ALUs.
+          </p>
+        </div>
+
+        <div class="content-box">
+          <h3 style="color: var(--accent-amber);">2. Structured Pruning</h3>
+          <p class="paragraph">Systematically identifying and removing redundant attention heads or convolutional filters.</p>
+          <p class="paragraph" style="color: var(--accent-cyan); font-weight: 600;">
+            Turns dense networks into smaller, sparser sub-networks that execute in fewer clock cycles.
+          </p>
+        </div>
+
+        <div class="content-box">
+          <h3 style="color: var(--accent-amber);">3. Knowledge Distillation</h3>
+          <p class="paragraph">Training a compact "student" model to reproduce the exact probability outputs of a massive "teacher" model.</p>
+          <p class="paragraph" style="color: var(--accent-cyan); font-weight: 600;">
+            Captures 95% of teacher accuracy with a fraction of parameter overhead.
+          </p>
+        </div>
+      </div>
+
+      <div class="takeaway-banner">
+        <p>Core Takeaway: You do not deploy the raw training checkpoint to the edge; you deploy an optimized runtime engine.</p>
+      </div>
+    </div>
+
+    <!-- SLIDE 15: Serialization - Fundamentals -->
+    <div class="slide" data-tag="Data Serialization Formats">
+      <h2>Data Serialization Formats</h2>
+      <p class="subtitle">How in-memory data structures are translated for network transmission and long-term storage.</p>
+
+      <div class="definition-box">
+        <h4>Formal Definition</h4>
+        <p><strong>Serialization</strong> is the process of converting in-memory runtime objects (matrices, tensor arrays, nested dictionaries) into a contiguous stream of bytes for network transport or persistent disk storage. <strong>Deserialization</strong> reconstructs the object.</p>
+      </div>
+
+      <div class="grid-2">
+        <div class="content-box">
+          <h3>The Naive Approach: JSON / CSV</h3>
+          <p class="paragraph">Every number is encoded as human-readable text characters. The number <code>0.12345678</code> takes 10 characters (10 bytes) instead of standard 4-byte floating-point binary storage.</p>
+          <p class="paragraph" style="color: var(--accent-rose);">
+            Massive file size blowup; high CPU cycles wasted parsing strings back into floats.
+          </p>
+        </div>
+
+        <div class="content-box">
+          <h3>The Machine Approach: Binary & Columnar</h3>
+          <p class="paragraph">Data is preserved in compact binary representation or organized by columns rather than rows to enable fast scanning, vectorization, and compression.</p>
+          <p class="paragraph" style="color: var(--accent-green);">
+            Maximizes network throughput and allows querying millions of rows in milliseconds.
+          </p>
+        </div>
+      </div>
+
+      <div class="takeaway-banner">
+        <p>Teaching Rule: Data pipelines spend more time reading and serializing bytes than running neural network forward passes.</p>
+      </div>
+    </div>
+
+    <!-- SLIDE 16: Serialization - Format Comparison -->
+    <div class="slide" data-tag="Data Serialization Formats">
+      <h2>The Serialization Landscape</h2>
+      <p class="subtitle">Choosing the right format based on where the data is traveling or resting.</p>
+
+      <table class="slide-table">
+        <thead>
+          <tr>
+            <th>Format</th>
+            <th>Data Layout</th>
+            <th>Primary Target</th>
+            <th>Core Architectural Benefit</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>JSON</strong></td>
+            <td>Text / Tree</td>
+            <td>Public APIs / Configs</td>
+            <td>Universally human-readable; native to web browsers.</td>
+          </tr>
+          <tr>
+            <td><strong>Protobuf</strong></td>
+            <td>Binary / Schema-led</td>
+            <td>Network RPC (gRPC)</td>
+            <td>Compact payloads, strongly typed, extremely fast CPU parsing.</td>
+          </tr>
+          <tr>
+            <td><strong>Apache Arrow</strong></td>
+            <td>Columnar in RAM</td>
+            <td>In-Memory Pipelines</td>
+            <td><strong>Zero-Copy Deserialization:</strong> Programs share memory without copying.</td>
+          </tr>
+          <tr>
+            <td><strong>Apache Parquet</strong></td>
+            <td>Columnar on Disk</td>
+            <td>Data Lakes / Analytics</td>
+            <td>Extreme compression; fast analytical queries on specific columns.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="takeaway-banner">
+        <p>Zero-Copy Memory: Apache Arrow allows a Python script and a C++ inference engine to read the exact same RAM buffer.</p>
+      </div>
+    </div>
+
+    <!-- SLIDE 17: Serialization in SafeWatch -->
+    <div class="slide" data-tag="Data Serialization Formats">
+      <h2>Data Serialization Choices in SafeWatch</h2>
+      <p class="subtitle">How our clinical monitor utilizes the entire serialization toolkit across its pipeline.</p>
+
+      <div class="grid-3">
+        <div class="content-box">
+          <h3 style="color: var(--accent-blue);">Nurse Alert: JSON</h3>
+          <p class="paragraph"><code>{"room": 302, "alert": "FALL"}</code></p>
+          <p class="paragraph" style="font-size: 1.05rem;">Lightweight, human-readable, and immediately rendered by web dashboards without custom decoders.</p>
+        </div>
+
+        <div class="content-box">
+          <h3 style="color: var(--accent-amber);">Sensor Ingress: Protobuf</h3>
+          <p class="paragraph">Continuous accelerometer and audio byteframes streamed over gRPC.</p>
+          <p class="paragraph" style="font-size: 1.05rem;">Binary compression minimizes network bandwidth on hospital Wi-Fi networks.</p>
+        </div>
+
+        <div class="content-box">
+          <h3 style="color: var(--accent-green);">Vital Archive: Parquet</h3>
+          <p class="paragraph">6 months of continuous pulse, respiration, and temperature readings.</p>
+          <p class="paragraph" style="font-size: 1.05rem;">Enables researchers to query only the <code>heart_rate</code> column across 10 million rows in seconds.</p>
+        </div>
+      </div>
+
+      <div class="takeaway-banner">
+        <p>Architectural Maturity: A production AI system uses different serialization formats for different phases of the lifecycle.</p>
+      </div>
+    </div>
+
+    <!-- SLIDE 18: Summary & Checklist -->
+    <div class="slide" data-tag="Summary Review">
+      <h2>The Production AI Architecture Checklist</h2>
+      <p class="subtitle">The complete system design synthesis for any real-world AI project.</p>
+
+      <div class="grid-2">
+        <div class="content-box">
+          <h3>The 5 Core Design Questions</h3>
+          <ul class="lecture-list">
+            <li><strong>Requirements:</strong> Have we defined latency and F1 bounds alongside functional goals?</li>
+            <li><strong>Placement:</strong> Does this task belong on the Edge (speed/privacy) or Host (heavy compute)?</li>
+            <li><strong>Boundaries:</strong> Are data contracts preventing invalid inputs from reaching the model?</li>
+            <li><strong>Concurrency:</strong> Are long-running inference jobs buffered through event-driven queues?</li>
+            <li><strong>Serialization:</strong> Are we avoiding JSON for big tensors and analytical telemetry?</li>
+          </ul>
+        </div>
+
+        <div class="content-box" style="border: 2px solid var(--accent-blue);">
+          <h3 style="color: var(--accent-blue);">The Final Takeaway</h3>
+          <p class="paragraph" style="font-size: 1.25rem; line-height: 1.6;">
+            A world-class machine learning model deployed inside a poor system architecture will fail in production.
+          </p>
+          <p class="paragraph" style="font-size: 1.25rem; line-height: 1.6; color: var(--accent-cyan);">
+            An average machine learning model supported by a resilient, event-driven, validated architecture will succeed and keep improving.
+          </p>
+        </div>
+      </div>
+
+      <div class="takeaway-banner">
+        <p>Final Thought: Great AI products are built by system engineers who treat models as components, not magic.</p>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Bottom Navigation -->
+  <div class="deck-footer">
+    <div class="nav-buttons">
+      <button class="nav-btn" id="prev-btn" onclick="navigate(-1)">← Previous</button>
+      <button class="nav-btn" id="next-btn" onclick="navigate(1)">Next →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  let activeIndex = 0;
+  const slides = document.querySelectorAll('.slide');
+  const slideNum = document.getElementById('slide-num');
+  const totalNum = document.getElementById('total-num');
+  const moduleTag = document.getElementById('module-tag');
+  const prevBtn = document.getElementById('prev-btn');
+  const nextBtn = document.getElementById('next-btn');
+
+  totalNum.textContent = slides.length;
+
+  function renderSlide(index) {
+    slides.forEach((slide, i) => {
+      slide.classList.toggle('active', i === index);
+    });
+    activeIndex = index;
+    slideNum.textContent = index + 1;
+    moduleTag.textContent = slides[index].getAttribute('data-tag') || 'AI Project Design';
+    prevBtn.disabled = (index === 0);
+    nextBtn.disabled = (index === slides.length - 1);
+  }
+
+  function navigate(direction) {
+    const target = activeIndex + direction;
+    if (target >= 0 && target < slides.length) {
+      renderSlide(target);
+    }
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === ' ') {
+      navigate(1);
+    } else if (e.key === 'ArrowLeft') {
+      navigate(-1);
+    }
+  });
+
+  // KaTeX Auto-render Setup
+  window.addEventListener('DOMContentLoaded', () => {
+    renderMathInElement(document.body, {
+      delimiters: [
+        { left: "\\(", right: "\\)", display: false },
+        { left: "\\[", right: "\\]", display: true }
+      ],
+      throwOnError: false
+    });
+    renderSlide(0);
+  });
+</script>
+
+</body>
+</html>
