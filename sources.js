@@ -17,6 +17,9 @@
       l1: ['lab', 'Lab 1', 'Lab 1 Manual and task.pdf', 'slides/is/Lab-1.pdf'],
       l2: ['lab', 'Lab 2', 'Lab 2 Manual and Task.pdf', 'slides/is/Lab-2.pdf'],
       l3: ['lab', 'Lab 3', 'Lab_3_NSTISSC_Security_Model (1).pdf', 'slides/is/Lab-3.pdf'],
+      l4: ['lab', 'Lab 4', 'Lab_4_Malware.docx', 'slides/is/Lab-4.pdf'],
+      l5: ['lab', 'Lab 5', 'Lab_5_Ethical_Hacking.docx', 'slides/is/Lab-5.pdf'],
+      l5k: ['lab', 'Lab 5 (two Kali)', 'Lab_5_Ethical_Hacking-Kali-Kali.docx', 'slides/is/Lab-5-two-Kali.pdf'],
       l6: ['lab', 'Lab 6', 'Lab_6_IDS_IPS.docx', 'slides/is/Lab-6.pdf'],
       l7: ['lab', 'Lab 7', 'Lab_7_Cryptography_Fundamentals.docx', 'slides/is/Lab-7.pdf'],
       l8: ['lab', 'Lab 8', 'Lab_8_RSA_Algorithm.docx', 'slides/is/Lab-8.pdf'],
@@ -35,6 +38,7 @@
       l4: ['lab', 'Lab 4', 'Lab_04_Introduction_to_OpenMP.pdf', 'slides/pdc/Lab-4.pdf'],
       l5: ['lab', 'Lab 5', 'PDC_Week_5_Lab_OpenMP_II.pdf', 'slides/pdc/Lab-5.pdf'],
       l6: ['lab', 'Lab 6', 'Lab06.pdf', 'slides/pdc/Lab-6.pdf'],
+      l6z: ['lab', 'Lab 6 code', 'Lab06_Linux_VM.zip', 'slides/pdc/Lab-6-Linux-VM.zip'],
       l7: ['lab', 'Lab 7', 'Lab_07_MPI_Point_to_Point_Communication.pdf', 'slides/pdc/Lab-7.pdf'],
       l9: ['lab', 'MPI lab', 'PDC__09_MPI_II_Lab.pdf', 'slides/pdc/MPI-lab.pdf'],
       l10: ['lab', 'CUDA I lab', 'PDC_CUDA_I_Lab10.pdf', 'slides/pdc/CUDA-I-lab.pdf'],
@@ -103,11 +107,45 @@
   };
   // topic: "file:pages file:pages"
   const FROM = {
-    is: { what: 'w1:6–12,15–16', terms: 'w2:8 w3:3,5', cube: 'w2:30–36 l3', hist: 'w2:11–25', law: 'w1:24–27 w2:26–29', controls: 'w3:4', threats: 'w3:5–8 w1:17–23', iot: 'w3:9–13', buffer: 'w3:14–18', balance: 'w4:4–12', privacy: 'w4:14–20', tor: 'w4:21–23', crypt: 'w5m:5–10,16–18 w5:10,12', classic: 'w5m:11–15', aes: 'w5m:20–28 w5:3–4', stream: 'w5m:22,29–31', modes: 'w5m:33–38 w5:5–9', hash: 'w5m:7 w7:9', keys: 'w5:12–15', pki: 'w7:15–25', proto: 'w7:27–35', tls: 'w7:36–37', lab1: 'l1:3–6', lab2: 'l2', lab3: 'l3', recon: 'w9:4–12', cvss: 'w9:14–15 w10:21–22', web: 'w9:16–19 w10:23–24', rsa: 'w10:3–5', dh: 'w10:6', pass: 'w10:7 w5:14–15', cbc: 'w10:8–10', net: 'w10:11–16', fw: 'w10:17–20', ddos: 'w10:25–27', risk: 'w10:28–31', people: 'w10:32–34', sign: 'w7:5–13', labids: 'l6', labcrypto: 'l7', labrsa: 'l8', labecc: 'l9', labfw: 'l10', labauth: 'l11', labpki: 'l12' },
-    pdc: { coll: 'mpi:3–31', rules: 'mpi:4–5,22,41', part: 'mpi:13–16', reduce: 'mpi:24–30', matvec: 'mpi:33–35', halo: 'mpi:36–40', cuda: 'c1:3–26', index: 'c1:9–14,24,33', timing: 'c1:16,27–32 c2:44–45', memory: 'c2:3–10', access: 'c2:11–19', warp: 'c2:20–27', matmul: 'c2:28–43', tensor: 'c3:2–8,19–28', precision: 'c3:9–18,29–31', lab2: 'l2', lab3: 'l3', lab4: 'l4', lab5: 'l5', lab6: 'l6', lab7: 'l7', labmpi1: 'l9:1–2', labmpi2: 'l9:2–3', labmpi3: 'l9:3–5', labcuda1: 'l10', labcuda2: 'l11 l11b', labcuda3: 'l11b:3 l12:3–4' },
+    is: { what: 'w1:6–12,15–16', terms: 'w2:8 w3:3,5', cube: 'w2:30–36 l3', hist: 'w2:11–25', law: 'w1:24–27 w2:26–29', controls: 'w3:4', threats: 'w3:5–8 w1:17–23', iot: 'w3:9–13', buffer: 'w3:14–18', balance: 'w4:4–12', privacy: 'w4:14–20', tor: 'w4:21–23', crypt: 'w5m:5–10,16–18 w5:10,12', classic: 'w5m:11–15', aes: 'w5m:20–28 w5:3–4', stream: 'w5m:22,29–31', modes: 'w5m:33–38 w5:5–9', hash: 'w5m:7 w7:9', keys: 'w5:12–15', pki: 'w7:15–25', proto: 'w7:27–35', tls: 'w7:36–37', lab1: 'l1:3–6', lab2: 'l2', lab3: 'l3', lab4: 'l4', lab5: 'l5 l5k', recon: 'w9:4–12', cvss: 'w9:14–15 w10:21–22', web: 'w9:16–19 w10:23–24', rsa: 'w10:3–5', dh: 'w10:6', pass: 'w10:7 w5:14–15', cbc: 'w10:8–10', net: 'w10:11–16', fw: 'w10:17–20', ddos: 'w10:25–27', risk: 'w10:28–31', people: 'w10:32–34', sign: 'w7:5–13', labids: 'l6', labcrypto: 'l7', labrsa: 'l8', labecc: 'l9', labfw: 'l10', labauth: 'l11', labpki: 'l12' },
+    pdc: { coll: 'mpi:3–31', rules: 'mpi:4–5,22,41', part: 'mpi:13–16', reduce: 'mpi:24–30', matvec: 'mpi:33–35', halo: 'mpi:36–40', cuda: 'c1:3–26', index: 'c1:9–14,24,33', timing: 'c1:16,27–32 c2:44–45', memory: 'c2:3–10', access: 'c2:11–19', warp: 'c2:20–27', matmul: 'c2:28–43', tensor: 'c3:2–8,19–28', precision: 'c3:9–18,29–31', lab2: 'l2', lab3: 'l3', lab4: 'l4', lab5: 'l5', lab6: 'l6 l6z', lab7: 'l7', labmpi1: 'l9:1–2', labmpi2: 'l9:2–3', labmpi3: 'l9:3–5', labcuda1: 'l10', labcuda2: 'l11 l11b', labcuda3: 'l11b:3 l12:3–4' },
     ai: { board: 'ab:2–10 hw:2–5', pins: 'hw:6–9 ab:5–14', serial: 'l10 hw:10–11', data: 'l11', act: 'l12 hw:12', loop: 'l12 sys:3', fusion: 'l13', design: 'act sys:2–9', wire: 'hw:9,12 ab:5–6,14', ui: 'gr sg:2–8 sc:2–5,8–10', hci: 'hc:3–11', arch: 'sc:6–7,10', models: 'vm:2–11 am:2–10 tm:2–11', store: 'dl:3–14 dc:2–5', fail: 'fl:2–12', scen: 'act sys:2–9', api: 'l14', pack: 'l14', lab1: 'l1', lab2: 'l2', lab3: 'l3', lab4: 'l4', lab5: 'l5', lab6: 'l6', lab9: 'l9', lab10: 'l10', labui: 'l7', labdb: 'l8', labdaq: 'l10 l11', labact: 'l12', labfus: 'l13', labapi: 'l14' },
     pe: { trans: 't1:1–5,8–12 ta:1–3,6', attn: 't1:5–8 ta:3–5', arch: 'n:1–5 t2:5–6', decode: 't2:2,4,6–8', prompt: 'p3 n:5–7', cot: 'n:7–9 p3:3–4', pretrain: 't2:5 o', sft: 'o', rlhf: 'o', react: 'n p3 l14', struct: 'n l14', llmapi: 'l12', embed: 'l13', rag: 'l13', advrag: 'o', agents: 'o l11:5', tune: 'o', eval: 'o p3', safe: 'o p3', lab1: 'l1', lab2: 'l2', lab3: 'l3', lab4: 'l4', lab5: 'l5', lab6: 'l6', lab7: 'l7', lab8: 'l8', lab9: 'l8', lab10: 'l10', lab11: 'l11', lab12: 'l12', lab13: 'l13', lab14: 'l14' },
     pak: { write: 'o', eco: 'e:2–8', inst: 'e:9–14', cpec: 'c:2–10', fp: 'f:2–12', neigh: 'o', wot: 'w:2–9', geo: 'o', rights: 'o', edu: 'o', media: 'o', sdg: 'o' }
+  };
+  // Files that no lesson uses. They get their own row of buttons on the subject page: [theory row, lab row].
+  // Each file: [icon, short name, file name, link]
+  const MORE = {
+    pdc: { theory: ['Before mids slides¦Mids se pehle ki slides', [
+      ['slides', 'Week 1', 'Week 1: Foundations, processor and ILP', 'slides/pdc/Week-1.pdf'],
+      ['slides', 'Week 2', 'Week 2: Decomposition, architectures and memory', 'slides/pdc/Week-2.pdf'],
+      ['slides', 'Week 3', 'Week 3: Dependencies, communication and synchronization', 'slides/pdc/Week-3.pdf'],
+      ['slides', 'Week 4', 'Week 4: Introduction to OpenMP', 'slides/pdc/Week-4.pdf'],
+      ['slides', 'Week 5', 'Week 5: OpenMP II', 'slides/pdc/Week-5.pdf'],
+      ['slides', 'Week 7', 'Week 7: Clusters and MPI', 'slides/pdc/Week-7.pdf']]] },
+    ai: { theory: ['Before mids slides¦Mids se pehle ki slides', [
+      ['slides', 'Foundations', 'Week 1: Foundations of AI Engineering', 'slides/ai/Week-1-Foundations.pdf'],
+      ['slides', 'Ubicomp', 'Week 1: Intro to Ubicomp and Context-Aware Systems', 'slides/ai/Week-1-Ubicom.pdf'],
+      ['slides', 'Requirements', 'Week 2: AI System Requirements', 'slides/ai/Week-2-Requirements.html'],
+      ['slides', 'System design', 'Week 2: AI System Design and Architecture', 'slides/ai/Week-2-System-Design.html'],
+      ['slides', 'CV prototypes', 'Week 3: Prototyping CV Models', 'slides/ai/Week-3-CV-Models.html']]],
+      lab: ['Extra lab guide¦Lab ki extra guide', [['doc', 'Wokwi guide', 'Arduino and Wokwi Project Ideas and A-to-Z Guide', 'slides/ai/Wokwi-Guide.pdf']]] },
+    pe: { theory: ['Before mids notes¦Mids se pehle ke notes', [
+      ['doc', 'Language models', 'Lecture 1: What Is a Language Model?', 'slides/pe/Language-Models.pdf'],
+      ['doc', 'LSTM', 'Training and Testing an LSTM Encoder-Decoder', 'slides/pe/LSTM-Encoder-Decoder.pdf'],
+      ['doc', 'Context vector, BPE', 'Context Vector, Semantic Similarity and Byte Pair Encoding', 'slides/pe/Context-Vector-and-BPE.pdf'],
+      ['doc', 'RNN to Transformer', 'From RNN to Transformer: Board Notes', 'slides/pe/RNN-to-Transformer.pdf']]] },
+    pak: { theory: ['Before mids slides¦Mids se pehle ki slides', [
+      ['slides', 'Islamic arc', 'India’s Islamic Evolutionary Arc', 'slides/pak/Islamic-Evolutionary-Arc.pdf'],
+      ['slides', 'Muslims in South Asia', 'Muslims in South Asia (1600–1927)', 'slides/pak/Muslims-in-South-Asia.pdf'],
+      ['slides', 'Minority to nation', 'From Minority to Nationhood (1857–1947)', 'slides/pak/Minority-to-Nation.pdf'],
+      ['slides', 'Geography', 'Geography of Pakistan', 'slides/pak/Geography.pdf'],
+      ['slides', 'Culture', 'Socio-Cultural Diversity in Pakistan', 'slides/pak/Socio-Cultural-Diversity.pdf'],
+      ['slides', '1947–1969', 'Political and Economic Developments 1947–1969', 'slides/pak/Pakistan-1947-1969.pdf'],
+      ['slides', '1971–1977', 'Political and Economic Developments 1971–1977', 'slides/pak/Pakistan-1971-1977.pdf'],
+      ['slides', '1977–1999', 'Pakistan 1977–1999', 'slides/pak/Pakistan-1977-1999.pdf'],
+      ['slides', '1999–2008', 'Political and Economic Developments 1999–2008', 'slides/pak/Pakistan-1999-2008.pdf'],
+      ['slides', '1971–2018', 'Pakistan’s Pendulum of Power 1971–2018', 'slides/pak/Pendulum-of-Power.pdf']]] }
   };
   const ICON = {
     slides: '<path d="M3 4h18v12H3zM12 16v4M8 20h8M7 12l3-3 2 2 4-4"/>',
@@ -117,7 +155,8 @@
   };
   const chip = ([icon, name, file, url], at) => { const say = K.esc(`${file}${at ? ', ' + at.replace(/,/g, ', ') : ''}`); return `<a class="src-i" href="${url}${at && url.endsWith('.pdf') ? '#page=' + parseInt(at) : ''}" target="_blank" rel="noopener" title="${say}" aria-label="${say}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[icon]}</svg><span>${name}</span>${at ? `<b>${at.replace(/,/g, ', ')}</b>` : ''}</a>`; };
   window.SRC = {
-    FILES, FROM,
+    FILES, FROM, MORE,
+    more: (s, lab, T) => { const m = (MORE[s] || {})[lab ? 'lab' : 'theory']; return m ? `<p class="lab">${T(K.b(m[0]))}</p><div class="srcs">${m[1].map(f => chip(f)).join('')}</div>` : ''; },
     topic: (s, t) => { const f = FROM[s] && FROM[s][t]; return f ? `<div class="srcs">${f.split(' ').map(x => { const [k, at] = x.split(':'); return chip(FILES[s][k], at); }).join('')}</div>` : ''; },
     // Every file that at least one topic uses. Lab manuals show in the lab section, everything else in theory.
     subject: (s, lab, ids) => { const used = new Set(Object.entries(FROM[s] || {}).filter(([t]) => !ids || ids.includes(t)).map(x => x[1]).join(' ').split(' ').map(x => x.split(':')[0])); return Object.entries(FILES[s] || {}).filter(([k, f]) => used.has(k) && (f[0] === 'lab') === !!lab).map(([, f]) => chip(f)).join(''); }
