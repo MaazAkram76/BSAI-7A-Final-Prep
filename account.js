@@ -13,24 +13,37 @@
   const say = (page, text, bad) => { notice = { page, text, bad }; };
 
   // ---------- Progress ----------
-  const wipe = () => { for (const o of [done, best, dates, queue]) for (const k in o) delete o[k]; owner = ''; keep(); save('prep-owner', ''); save('prep-queue', queue); };
+  // Highlights and drawings live in prep-ink-<page>. The waiting list holds only the time of the change, not a second copy.
+  const INK = 'prep-ink-', inkPages = () => Object.keys(localStorage).filter(k => k.startsWith(INK)).map(k => k.slice(INK.length)).filter(k => /^[a-z0-9-]{1,40}$/.test(k));
+  const ink = p => { const x = load(INK + p, null) || {}; return { h: x.h || [], d: x.d || [] }; };
+  const setInk = (p, x) => { if (x && (x.h?.length || x.d?.length)) save(INK + p, x); else localStorage.removeItem(INK + p); };
+  const join = (a, b) => { const seen = new Set(a.map(x => JSON.stringify(x))); return a.concat(b.filter(x => !seen.has(JSON.stringify(x)))); };
+  const wipe = () => { for (const p of inkPages()) localStorage.removeItem(INK + p); for (const o of [done, best, dates, queue]) for (const k in o) delete o[k]; owner = ''; keep(); save('prep-owner', ''); save('prep-queue', queue); };
   const keep = () => { save('prep-done', done); save('prep-best', best); save('prep-dates', dates); };
   const put = (kind, item, v) => { if (kind === 'done') { if (v) done[item] = 1; else delete done[item]; } else if (kind === 'best') best[item] = v; else if (v) dates[item] = v; else delete dates[item]; };
   const later = ms => { clearTimeout(timer); timer = setTimeout(push, ms); };
   const mark = s => { saved = s; const el = document.getElementById('saved'); if (el) el.innerHTML = savedText(); };
 
   // Every tick, score and date goes in a waiting list first, so nothing is lost without internet
-  APP.note = (kind, item, value) => { if (!owner) return; queue[kind + '|' + item] = value; save('prep-queue', queue); mark('wait'); later(800); };
+  APP.note = (kind, item, value) => { if (!owner || !/^[a-z0-9-]{1,40}$/.test(item)) return; queue[kind + '|' + item] = value; save('prep-queue', queue); mark('wait'); later(800); };
   async function push() {
     if (!user || owner !== user.id || busy) return;
-    const who = user.id, sent = { ...queue }, keys = Object.keys(sent); if (!keys.length) return mark('yes');
+    const who = user.id, sent = { ...queue }, all = Object.keys(sent), drawn = all.filter(k => k.startsWith('marks|')), keys = all.filter(k => !k.startsWith('marks|')); if (!all.length) return mark('yes');
     busy = true;
-    const { error } = await db.from('progress').upsert(keys.map(k => { const [kind, item] = k.split('|'); return { user_id: who, kind, item, value: sent[k] }; }), { onConflict: 'user_id,kind,item' });
+    const put1 = rows => db.from('progress').upsert(rows, { onConflict: 'user_id,kind,item' });
+    const { error } = keys.length ? await put1(keys.map(k => { const [kind, item] = k.split('|'); return { user_id: who, kind, item, value: sent[k] }; })) : {};
+    // Marks go one page at a time, after the ticks. A problem with one drawing must not stop the ticks.
+    let left = false;
+    if (!error) for (const k of drawn) {
+      if (owner !== who) break;
+      const item = k.slice(6), r = await put1([{ user_id: who, kind: 'marks', item, value: ink(item) }]);
+      if (r.error) { left = true; console.warn('Marks not saved online:', item, r.error.code, r.error.message); } else keys.push(k);
+    }
     busy = false; if (owner !== who) return;
     if (error) { mark('no'); return later(20000); }
     here3();
     for (const k of keys) if (queue[k] === sent[k]) delete queue[k];
-    save('prep-queue', queue); if (Object.keys(queue).length) return push(); mark('yes');
+    save('prep-queue', queue); if (left) { mark('no'); return later(120000); } if (Object.keys(queue).length) return push(); mark('yes');
   }
   // Tells the database that this student is still here. Accounts not opened for 3 days are deleted.
   let told = 0;
@@ -44,6 +57,11 @@
     if (!user || user.id !== who) return;
     if (error) { mark('no'); setTimeout(() => { if (user && user.id === who) pull(); }, 20000); return; }
     const online = Object.fromEntries(data.map(r => [r.kind + '|' + r.item, r.value]));
+    for (const p of inkPages()) { const k = 'marks|' + p, on = online[k]; // Marks that are not in the account yet
+      if (!on) queue[k] ??= Date.now();
+      else if (!owner) { const x = ink(p); setInk(p, { h: join(on.h || [], x.h), d: join(on.d || [], x.d) }); queue[k] = Date.now(); }
+    }
+    save('prep-queue', queue);
     if (!owner) { // Ticks made before signing in go into the account
       for (const k in done) if (online['done|' + k] !== true) queue['done|' + k] = true;
       for (const k in best) if (!(online['best|' + k] >= best[k])) queue['best|' + k] = best[k];
@@ -51,7 +69,7 @@
       owner = who; save('prep-owner', owner); save('prep-queue', queue);
     }
     for (const o of [done, best, dates]) for (const k in o) delete o[k];
-    for (const [k, v] of Object.entries({ ...online, ...queue })) { const i = k.indexOf('|'); put(k.slice(0, i), k.slice(i + 1), v); }
+    for (const [k, v] of Object.entries({ ...online, ...queue })) { const i = k.indexOf('|'); if (k.startsWith('marks|')) { if (!(k in queue)) setInk(k.slice(6), v); } else put(k.slice(0, i), k.slice(i + 1), v); }
     keep(); APP.refresh(); push();
   }
   addEventListener('online', () => later(500));
@@ -87,7 +105,7 @@
       run: f => db.auth.signInWithPassword({ email: mailOf(email), password: f.password.value })
     },
     new: {
-      html: () => page('Create an account¦Account banao', 'It is free. You can also study without an account.¦Yeh free hai. Aap account ke baghair bhi parh sakte ho.', `<form data-form="new">${USER()}<p class="hint">${t('3 to 20 letters, numbers or _. No spaces.¦3 se 20 letters, numbers ya _. Space nahi.')}</p>${PASS('Choose a password¦Password chuno', 1)}${SEND('Create my account¦Mera account banao')}</form><p class="hint">${t('Write your password down. There is no email, so you cannot get a new one if you forget it. We save your username, the topics you finish, your quiz scores and your exam dates. Your password is stored scrambled, so nobody can read it. If you do not open the app for 3 days, your account and progress are deleted.¦Password kahin likh lo. Email nahi hai, is liye bhool gaye to naya nahi milega. Hum aap ka username, khatam kiye hue topics, quiz scores aur exam ki tareekhen save karte hain. Password scrambled save hota hai, is liye koi usay parh nahi sakta. Agar aap 3 din tak app nahi kholte to account aur progress delete ho jate hain.')}</p>${links(['account', 'I already have an account¦Mera account pehle se hai'])}`),
+      html: () => page('Create an account¦Account banao', 'It is free. You can also study without an account.¦Yeh free hai. Aap account ke baghair bhi parh sakte ho.', `<form data-form="new">${USER()}<p class="hint">${t('3 to 20 letters, numbers or _. No spaces.¦3 se 20 letters, numbers ya _. Space nahi.')}</p>${PASS('Choose a password¦Password chuno', 1)}${SEND('Create my account¦Mera account banao')}</form><p class="hint">${t('Write your password down. There is no email, so you cannot get a new one if you forget it. We save your username, the topics you finish, your quiz scores, your exam dates, your highlights and your drawings. Your password is stored scrambled, so nobody can read it. If you do not open the app for 3 days, your account and progress are deleted.¦Password kahin likh lo. Email nahi hai, is liye bhool gaye to naya nahi milega. Hum aap ka username, khatam kiye hue topics, quiz scores, exam ki tareekhen, highlights aur drawings save karte hain. Password scrambled save hota hai, is liye koi usay parh nahi sakta. Agar aap 3 din tak app nahi kholte to account aur progress delete ho jate hain.')}</p>${links(['account', 'I already have an account¦Mera account pehle se hai'])}`),
       run: async f => {
         const x = await (await fetch(C.url + '/auth/v1/settings', { headers: { apikey: C.key } })).json();
         if (!x.mailer_autoconfirm) return { error: { code: 'not_open' } }; // "Confirm email" must be off in Supabase

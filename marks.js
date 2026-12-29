@@ -1,4 +1,4 @@
-// Highlighter and pen. Marks are saved in this browser, one list for each page.
+// Highlighter and pen. Marks are saved in this browser, one list for each page. account.js also saves them online.
 // A highlight remembers its words, and a drawing remembers the paragraph it sits on, so both stay in place when the page changes.
 (function () {
   const main = document.getElementById('main'), T = s => APP.T(s), NS = 'http://www.w3.org/2000/svg';
@@ -14,7 +14,7 @@
   const page = () => decodeURIComponent(location.hash.slice(1)) || 'home', off = () => /^account/.test(page()), key = () => 'prep-ink-' + page();
   const read = () => { try { const x = JSON.parse(localStorage.getItem(key())) || {}; return { h: x.h || [], d: x.d || [] }; } catch { return { h: [], d: [] }; } };
   const write = x => {
-    try { if (x.h.length || x.d.length) localStorage.setItem(key(), JSON.stringify(x)); else localStorage.removeItem(key()); }
+    try { if (x.h.length || x.d.length) localStorage.setItem(key(), JSON.stringify(x)); else localStorage.removeItem(key()); APP.note('marks', page(), Date.now()); }
     catch { tell('This mark was not saved. The storage of this browser is full or blocked.'); }
     show();
   };

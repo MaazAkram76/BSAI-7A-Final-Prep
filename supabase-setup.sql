@@ -36,6 +36,18 @@ drop policy if exists "Change own progress" on public.progress;
 create policy "Change own progress" on public.progress
   for update to authenticated using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
 
+-- ---------- Save highlights and drawings too ----------
+alter table public.progress drop constraint if exists progress_value_ok;
+alter table public.progress add constraint progress_value_ok check (
+  case kind
+    when 'done' then jsonb_typeof(value) = 'boolean'
+    when 'best' then value::text ~ '^([0-9]{1,2}|100)$'
+    when 'date' then value::text ~ '^"([0-9]{4}-[0-9]{2}-[0-9]{2})?"$'
+    when 'marks' then jsonb_typeof(value) = 'object' and length(value::text) < 1000000
+    else false
+  end
+);
+
 -- ---------- Delete accounts that nobody opened for 3 days ----------
 -- The app writes the time here each time a signed-in student opens it.
 create table if not exists public.last_seen (
