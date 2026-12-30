@@ -64,7 +64,7 @@
     ['Prime number¦Prime number', 'A number that can be divided only by 1 and by itself, for example 3, 11 or 13.¦Aisa number jo sirf 1 aur khud se divide hota hai, jaise 3, 11 ya 13.'],
     ['mod¦mod', 'Divide and keep only what is left over. 64 mod 33 = 31.¦Divide karo aur sirf bacha hua rakho. 64 mod 33 = 31.']], [
     ['Meet the numbers', 'meet the five numbers¦Paanch numbers se milo', []],
-    ['Lock and open one message', 'lock and open one message¦Ek message lock karo aur kholo', ['Sara wants to send the number 4 to Ali. She uses only his public key. Ali uses his private key. Follow the two calculations below.¦Sara Ali ko number 4 bhejna chahti hai. Woh sirf us ki public key use karti hai. Ali apni private key use karta hai. Neeche dono hisaab dekho.']],
+    ['Lock and open one message', 'lock and open one message¦Ek message lock karo aur kholo', ['You get both keys and one message. First you encrypt the message with the public key. Then you decrypt it with the private key. You must get the same message back.¦Tumhein dono keys aur ek message milta hai. Pehle public key se message encrypt karo. Phir private key se decrypt karo. Wahi message wapas milna chahiye.']],
     ['How Ali makes his two keys', 'make the two keys¦Do keys banao', ['Until now the keys were just given. Now you learn how Ali finds them. This is the part that the exam asks.¦Ab tak keys di hui thi. Ab seekho ke Ali unhein kaise nikalta hai. Exam yehi hissa poochhta hai.']],
     ['Why can nobody else find d?', 'understand why RSA is safe¦Samjho RSA mehfooz kyun hai', ['Everybody knows e and n. So why can nobody calculate d?¦e aur n sab ko pata hain. Phir koi d kyun nahi nikal sakta?']],
     ['Exam sums', 'solve the exam sums¦Exam ke sums hal karo', []]]);
