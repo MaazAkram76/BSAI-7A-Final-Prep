@@ -9,7 +9,7 @@
   const power = (x, e, n, name) => {
     const s = powSteps(x, e, n), rows = [], parts = s.need.map(t => t.p);
     if (parts.length > 1) rows.push([`${name}: split the power¦${name}: power ko toro`, `${e} = ${parts.join(' + ')}`, 'Take the biggest power of two that fits, then the next one.¦Sab se bari two ki power lo jo aa jaye, phir agli.']);
-    for (let i = 1; i < s.sq.length; i++) { const p = s.sq[i - 1].v; rows.push([`${x}<sup>${s.sq[i].p}</sup>`, br(`${p} × ${p} = ${p * p}`, cut(p * p, n)), i === 1 ? `Square ${x}. Then take away ${n} as often as it fits.¦${x} ka square lo. Phir ${n} jitni baar aaye nikaal do.` : 'Square the last remainder.¦Pichhle remainder ka square lo.']); }
+    for (let i = 1; i < s.sq.length; i++) { const p = s.sq[i - 1].v, h = `${x}<sup>${s.sq[i - 1].p}</sup>`; rows.push([`${x}<sup>${s.sq[i].p}</sup>`, br(`${x}<sup>${s.sq[i].p}</sup> = ${h} × ${h}<br>${p} × ${p} = ${p * p}`, cut(p * p, n)), `We use the result of ${h}, which is ${p}. So we write ${p} × ${p}.¦Hum ${h} ka result use karte hain, jo ${p} hai. Is liye ${p} × ${p} likhte hain.`]); }
     s.mul.forEach((m, i) => rows.push([`${name}: multiply¦${name}: multiply`, br(`${m.a} × ${m.b} = ${m.raw}`, cut(m.raw, n)), i ? 'Multiply the next part and take the remainder again.¦Agla hissa multiply karo aur phir remainder lo.' : 'Multiply only the powers from the split.¦Sirf woh powers multiply karo jo split mein hain.']));
     return { rows, v: s.result };
   };
