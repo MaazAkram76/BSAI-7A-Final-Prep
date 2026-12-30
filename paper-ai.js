@@ -51,6 +51,15 @@
     ['commands¦commands', 'every event¦har event'],
     ['4. Output layer¦4. Output layer', [['Actuator module¦Actuator module', q ? 'Arduino + relays: aerator, valve, feeder, light' : 'Arduino + relays: pump, fan, light', 'm'], ['Storage module¦Storage module', 'SQLite + pandas', 'm']]]
   ], `Architecture diagram of ${v.sys}: 5 modules in 4 layers.¦${v.sys} ka architecture diagram: 4 layers mein 5 modules.`); };
+  PREP.aip.fusion = k => { const q = k === 'aqua'; return layers([
+    ['1. Inputs¦1. Inputs', [['Camera (YOLO)¦Camera (YOLO)', 'confidence + time¦confidence + waqt'], ['Sensors¦Sensors', q ? 'oxygen, temperature, pH, turbidity + time' : 'soil moisture, temperature, humidity + time']]],
+    ['every picture¦har picture', 'every reading¦har reading'],
+    ['2. Match¦2. Milao', [['Match by time¦Waqt se milao', 'reading not older than 1 second¦reading 1 second se purani na ho', 'm']]],
+    ['matched values¦mile hue values'],
+    ['3. Decide¦3. Faisla', [[q ? 'Risk score¦Risk score' : 'Pest risk score¦Pest risk score', q ? '0.4 × camera + 0.4 × low oxygen + 0.2 × temperature' : '0.6 × camera + 0.2 × humidity + 0.2 × temperature', 'k'], ['Limits¦Limits', q ? 'oxygen < 3, pH, turbidity' : 'soil < 30 %, over 30 °C', 'k']]],
+    ['ON or OFF¦ON ya OFF'],
+    ['4. Act¦4. Amal', (q ? [['Aerator', 'air¦hawa', 'm'], ['Valve', 'fresh water¦taza paani', 'm']] : [['Pump', 'water¦paani', 'm'], ['Fan', 'fresh air¦taza hawa', 'm']]).concat([['Light¦Light', 'warning¦warning', 'm']])]
+  ], 'After step 4, go back to step 1 and measure again. This is the closed loop.¦Step 4 ke baad step 1 par wapas jao aur dobara naapo. Yeh closed loop hai.'); };
   PREP.aip.backend = k => { const q = k === 'farm'; return layers([
     ['1. Screen layer¦1. Screen layer', [[q ? 'Dashboard, office 1¦Dashboard, office 1' : 'Kiosk screen 1¦Kiosk screen 1', 'no AI model inside¦andar AI model nahi'], [q ? 'Dashboard, office 2¦Dashboard, office 2' : 'Kiosk screen 2¦Kiosk screen 2', 'no AI model inside¦andar AI model nahi']]],
     ['~question and answer (JSON)¦sawal aur jawab (JSON)'],
