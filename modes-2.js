@@ -79,7 +79,7 @@
   Object.entries({
     'is-recon': 'Passive: you send nothing to the target. Active: you send packets and read the answers.¦Passive: target ko kuch nahi bhejte. Active: packets bhejte ho aur jawab parhte ho.',
     'is-rsa': 'The public key locks a message. The private key opens it.¦Public key message lock karti hai. Private key usay kholti hai.',
-    'is-cbc': 'Each block is mixed with the locked block before it.¦Har block apne se pehle wale locked block ke saath mix hota hai.',
+    'is-cbc': 'ECB: every block is encrypted alone. CBC: every block is first combined with the encrypted block before it.¦ECB: har block akela encrypt hota hai. CBC: har block pehle pichhle encrypted block ke saath milta hai.',
     'is-labids': 'tcpdump detects. iptables blocks.¦tcpdump pata lagata hai. iptables rokta hai.',
     'is-labcrypto': 'Same key for both directions = symmetric. Two different keys = asymmetric.¦Dono taraf ek hi key = symmetric. Do alag keys = asymmetric.',
     'is-labfw': 'Order matters: first ACCEPT the allowed address, then DROP the rest.¦Tarteeb ahem hai: pehle allowed address ko ACCEPT, phir baqi ko DROP.',

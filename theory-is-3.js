@@ -100,12 +100,13 @@
 
   R('is-cbc', [
     ['Block¦Block', 'A piece of the message with 16 bytes.¦Message ka 16 bytes ka tukra.'],
-    ['Plaintext, ciphertext¦Plaintext, ciphertext', 'Plaintext is the text that you can read. Ciphertext is the locked text.¦Plaintext woh text hai jo parh sakte ho. Ciphertext lock kiya hua text hai.'],
-    ['ECB¦ECB', 'Electronic codebook. Every block is locked alone.¦Electronic codebook. Har block akela lock hota hai.'],
-    ['CBC¦CBC', 'Cipher block chaining. Every block is first mixed with the locked block before it.¦Cipher block chaining. Har block pehle pichhle locked block ke saath mix hota hai.'],
+    ['Plaintext, ciphertext¦Plaintext, ciphertext', 'Plaintext is the text that you can read. Ciphertext is the encrypted text.¦Plaintext woh text hai jo parh sakte ho. Ciphertext encrypt kiya hua text hai.'],
+    ['ECB¦ECB', 'Electronic codebook. Every block is encrypted alone.¦Electronic codebook. Har block akela encrypt hota hai.'],
+    ['CBC¦CBC', 'Cipher block chaining. Every block is first combined with the encrypted block before it.¦Cipher block chaining. Har block pehle pichhle encrypted block ke saath milta hai.'],
     ['Bit¦Bit', 'The smallest piece of data. It is 0 or 1.¦Data ka sab se chhota tukra. Yeh 0 ya 1 hai.']], [
     ['Meet the letters', 'meet the letters¦Letters se milo', ['The formulas in this lesson use six signs. Read this table once now, and look back when you need it.¦Is lesson ke formulas chhe nishan use karte hain. Yeh table abhi ek baar parho, aur zaroorat par wapas dekho.']],
     ['How to mix two blocks: XOR', 'mix two blocks with XOR¦XOR se do blocks mix karo', ['XOR compares two bits. If they are equal, the result is 0. If they are different, the result is 1.¦XOR do bits ka muqabla karta hai. Barabar hon to 0. Alag hon to 1.']],
+    ['ECB and CBC on the same message', 'use ECB and CBC on the same message¦Ek hi message par ECB aur CBC chalao', ['Here is the whole difference in one small sum. The message has two equal blocks. Watch what happens to them in ECB, and then in CBC.¦Poora farq ek chhote sum mein. Message mein do barabar blocks hain. Dekho ECB mein un ke saath kya hota hai, aur phir CBC mein.']],
     ['Lock and open', 'lock and open three blocks¦Teen blocks lock karo aur kholo', ['The table shows both directions. To lock, you mix first and lock after that. To open, you do it the other way round.¦Table dono taraf dikhati hai. Lock karne ke liye pehle mix karo, phir lock. Kholne ke liye ulta karo.']],
     ['What happens if one bit is wrong?', 'follow one wrong bit¦Ek ghalat bit ka peecha karo', ['On the way, one bit of the locked block C2 changes from 0 to 1. Which blocks can the receiver not read any more? This is a favourite exam question.¦Raaste mein locked block C2 ka ek bit 0 se 1 ho jata hai. Receiver ab kaun se blocks nahi parh sakta? Yeh pasandeeda exam sawal hai.']],
     ['ECB and CBC side by side', 'compare ECB and CBC¦ECB aur CBC ka muqabla karo', ['“Compare ECB and CBC” is a usual exam question. Each row of this table is one sentence of your answer.¦“ECB aur CBC ka muqabla karo” aam exam sawal hai. Table ki har row jawab ka ek jumla hai.']]]);
