@@ -51,6 +51,9 @@
     ['commands¦commands', 'every event¦har event'],
     ['4. Output layer¦4. Output layer', [['Actuator module¦Actuator module', q ? 'Arduino + relays: aerator, valve, feeder, light' : 'Arduino + relays: pump, fan, light', 'm'], ['Storage module¦Storage module', 'SQLite + pandas', 'm']]]
   ], `Architecture diagram of ${v.sys}: 5 modules in 4 layers.¦${v.sys} ka architecture diagram: 4 layers mein 5 modules.`); };
+  // Part 2b: the two search pipelines
+  PREP.aip.tfidf = () => flow(['*Text¦*Text', 'Tokenize: cut into words¦Tokenize: alfaaz mein kaato', 'Lemmatize: leaves → leaf¦Lemmatize: leaves → leaf', 'TF-IDF: words to numbers¦TF-IDF: alfaaz se numbers', 'Cosine similarity¦Cosine similarity', '+Best 3 entries¦+Best 3 entries'], 'Pipeline 1 finds the same words.¦Pipeline 1 same alfaaz dhoondti hai.');
+  PREP.aip.transformer = () => flow(['*Text¦*Text', 'all-MiniLM-L6-v2: sentence to numbers¦all-MiniLM-L6-v2: jumle se numbers', 'Cosine similarity¦Cosine similarity', '+Best 3 entries¦+Best 3 entries'], 'Pipeline 2 finds the same meaning.¦Pipeline 2 same matlab dhoondti hai.');
   PREP.aip.backend = k => { const q = k === 'farm'; return layers([
     ['1. Screen layer¦1. Screen layer', [[q ? 'Dashboard, office 1¦Dashboard, office 1' : 'Kiosk screen 1¦Kiosk screen 1', 'no AI model inside¦andar AI model nahi'], [q ? 'Dashboard, office 2¦Dashboard, office 2' : 'Kiosk screen 2¦Kiosk screen 2', 'no AI model inside¦andar AI model nahi']]],
     ['~question and answer (JSON)¦sawal aur jawab (JSON)'],

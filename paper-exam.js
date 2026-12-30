@@ -143,8 +143,8 @@ START
     show the text, the user can correct it
     send the text to the search
 END`, 'farmer → visitor, wind → crowd noise'],
-    match: ['2b', 'Search by meaning¦Matlab se search', ['*User text', 'Clean, keep "not"', 'all-MiniLM-L6-v2: text to numbers', 'semantic_search: compare with catalogue', '+Best 3 answers'],
-      [['nltk.word_tokenize()', 'cuts the text into words¦text ko alfaaz mein kaatta hai'], ['spacy.load("en_core_web_sm")', 'loads a tool that finds the basic form of words¦tool load karta hai jo lafz ki bunyadi shakal dhoondta hai'], ['TfidfVectorizer().fit_transform()', 'turns words into numbers¦alfaaz ko numbers banata hai'], ['SentenceTransformer("all-MiniLM-L6-v2")', 'loads the meaning model¦matlab wala model load karta hai'], ['model.encode()', 'turns a sentence into numbers¦jumle ko numbers banata hai'], ['util.semantic_search()', 'finds the entries with the nearest meaning¦sab se qareeb matlab wali entries dhoondta hai']],
+    match: ['2b', 'Search by meaning¦Matlab se search', ['*User text', 'Clean, keep "not"', 'all-MiniLM-L6-v2: text to numbers', 'Cosine similarity', '+Best 3 answers'],
+      [['nltk.word_tokenize()', 'cuts the text into words¦text ko alfaaz mein kaatta hai'], ['spacy.load("en_core_web_sm")', 'loads a tool that finds the basic form of words¦tool load karta hai jo lafz ki bunyadi shakal dhoondta hai'], ['TfidfVectorizer().fit_transform()', 'turns words into numbers¦alfaaz ko numbers banata hai'], ['SentenceTransformer("all-MiniLM-L6-v2")', 'loads the meaning model¦matlab wala model load karta hai'], ['model.encode()', 'turns a sentence into numbers¦jumle ko numbers banata hai'], ['cosine_similarity(), util.cos_sim()', 'say how similar two texts are. The first is for TF-IDF, the second for the transformer¦batate hain do texts kitne milte hain. Pehla TF-IDF ke liye, doosra transformer ke liye']],
       `LIBRARIES: spacy (or nltk), scikit-learn, sentence-transformers
 
 ONCE, BEFORE USE
@@ -249,14 +249,38 @@ START THE APP
 
 CHOICE: --onedir, because big models then start faster`, 'field office → museum kiosk, agronomist app → visitor app']
   };
-  const card = ([, , boxes, fn, code, swap, typed]) => (typed ? ps('Draw the architecture diagram from above. No time to draw? Type it like this:¦Oopar wala architecture diagram banao. Draw karne ka waqt nahi? Isay aise type karo:') + pre(typed).replace(' class="soft"', '') : flow(boxes, 'Your diagram. The arrows show where the data goes.¦Tumhara diagram. Arrows dikhate hain data kahan jata hai.')) +
+  // 2b compares two pipelines, so it gets two diagrams and two pseudocodes
+  P.match.two = [['Pipeline 1: TF-IDF¦Pipeline 1: TF-IDF', PREP.aip.tfidf, `LIBRARIES: spacy, scikit-learn
+START
+  load spaCy with spacy.load("en_core_web_sm")
+  FOR each disease text AND the text of the farmer
+    cut the text into words (tokenize)
+    change each word to its basic form (lemmatize)
+    delete small words, but keep "no" and "not"
+  vectorizer = TfidfVectorizer()
+  disease numbers = vectorizer.fit_transform(disease texts)
+  farmer numbers = vectorizer.transform(farmer text)
+  scores = cosine_similarity(farmer numbers, disease numbers)
+  show the 3 diseases with the highest scores
+END`], ['Pipeline 2: Transformer (Sentence-Transformers)¦Pipeline 2: Transformer (Sentence-Transformers)', PREP.aip.transformer, `LIBRARIES: sentence-transformers
+START
+  model = SentenceTransformer("all-MiniLM-L6-v2")
+  disease numbers = model.encode(disease texts)
+  farmer numbers = model.encode(full sentence of the farmer)
+  scores = util.cos_sim(farmer numbers, disease numbers)
+  IF the highest score is below 0.4 THEN
+    say "not sure" and ask for more details
+  ELSE
+    show the 3 diseases with the highest scores
+END`]];
+  const card = ([, , boxes, fn, code, swap, typed], two) => (two ? two.map(([n, pic, c]) => h3(n) + pic() + pre(c)).join('') : typed ? ps('Draw the architecture diagram from above. No time to draw? Type it like this:¦Oopar wala architecture diagram banao. Draw karne ka waqt nahi? Isay aise type karo:') + pre(typed).replace(' class="soft"', '') : flow(boxes, 'Your diagram. The arrows show where the data goes.¦Tumhara diagram. Arrows dikhate hain data kahan jata hai.')) +
     h3('Libraries and key functions¦Libraries aur key functions') + tb(['Write this¦Yeh likho', 'What it does¦Yeh kya karta hai'], fn.map(([f, w]) => [`<code>${esc(f)}</code>`, w])) +
-    h3('Pseudocode to type¦Type karne ka pseudocode') + pre(code) +
+    (two ? '' : h3('Pseudocode to type¦Type karne ka pseudocode') + pre(code)) +
     `<p><b>${b('For the second story, change these words:¦Doosri kahani ke liye yeh alfaaz badlo:')}</b> <span lang="en">${swap}</span></p>`;
   UR.add({ 'Type this in the exam': 'Exam mein yeh type karo' });
   for (const id in P) {
     const t = s.topics.find(t => t.id === id);
-    t.easy = t.easy.replace(/<\/section>$/, () => `<h2>Type this in the exam</h2>${ps('Your professor wants pseudocode, not a full program. Learn the order of the steps and the names of the functions. The words around them can be your own.¦Professor ko pseudocode chahiye, poora program nahi. Steps ki tarteeb aur functions ke naam yaad karo. Baaki alfaaz tumhare apne ho sakte hain.')}${card(P[id])}</section>`);
+    t.easy = t.easy.replace(/<\/section>$/, () => `<h2>Type this in the exam</h2>${ps('Your professor wants pseudocode, not a full program. Learn the order of the steps and the names of the functions. The words around them can be your own.¦Professor ko pseudocode chahiye, poora program nahi. Steps ki tarteeb aur functions ke naam yaad karo. Baaki alfaaz tumhare apne ho sakte hain.')}${card(P[id], P[id].two)}</section>`);
   }
 
   const mock = (name, story, parts) => `<details class="item"><summary>${name}</summary><div lang="en"><p>${story}</p><ol type="a">${parts.map(([q, id]) => `<li><p>${q}<br><a href="#aip-${id}">Check with ${P[id][0]}</a></p></li>`).join('')}</ol></div></details>`;
