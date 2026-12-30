@@ -124,7 +124,7 @@
   main.addEventListener('dragstart', e => { if (tool === 'hand' || tool === 'high') e.preventDefault(); });
 
   // ---------- Pen ----------
-  const BLOCK = 'h1,h2,h3,p,li,tr,td,th,pre,figure,figure svg,summary', sign = e => e.tagName + '|' + e.textContent.replace(/\s+/g, ' ').trim().slice(0, 70);
+  const BLOCK = 'h1,h2,h3,p,li,tr,td,th,pre,figure,figure svg,.ab,summary', sign = e => e.tagName + '|' + e.textContent.replace(/\s+/g, ' ').trim().slice(0, 70);
   const blocks = () => [...main.querySelectorAll(BLOCK)], seen = e => e.getClientRects().length > 0;
   function anchor(x, y) { // the smallest block that is nearest to the middle of the drawing
     let best = null, far = 1e9, size = 1e12;

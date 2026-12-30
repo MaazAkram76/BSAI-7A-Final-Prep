@@ -23,7 +23,24 @@ START
     send the order to the Arduino
     save the values and the order in the database
   close the camera, the cable and the database
-END`, 'fish → plant, sick fish → pest or damaged leaf, aerator → water pump'],
+END`, 'fish → plant, sick fish → pest or damaged leaf, aerator → water pump', `ARCHITECTURE
+
+[Water sensors]                [Tank camera]
+      | signals                      | pictures
+      v                              v
+[Sensor I/O module]            [Vision module]
+ Arduino + pyserial             OpenCV + YOLO
+      | clean values                 | problem + confidence
+      +--------------+---------------+
+                     v
+           [Decision controller]
+                  Python
+                     |
+      +--------------+---------------+
+      | commands                     | every event
+      v                              v
+[Actuator module]              [Storage module]
+ Arduino + relays               SQLite + pandas`],
     vision: ['1b', 'Camera and YOLO¦Camera aur YOLO', ['*Camera picture', 'Resize', 'Gaussian blur', 'BGR to RGB', 'YOLO', 'Confidence + NMS', '+Result'],
       [['cap.read()', 'takes one picture¦ek picture leta hai'], ['cv2.resize()', 'changes the size¦size badalta hai'], ['cv2.GaussianBlur()', 'removes small dots¦chhote daane hatata hai'], ['cv2.cvtColor()', 'changes the colour order¦colours ki tarteeb badalta hai'], ['YOLO("best.pt")', 'loads the trained model¦trained model load karta hai'], ['model(picture, conf=0.5, iou=0.6)', 'finds objects. conf = how sure, iou = limit for double boxes¦cheezein dhoondta hai. conf = kitna yaqeen, iou = double boxes ki limit']],
       `LIBRARIES: cv2 (opencv-python), ultralytics
@@ -168,7 +185,25 @@ SERVICE (one computer in the office)
 DASHBOARD (every other computer)
   send the text with requests.post()
   IF there is no answer THEN show "service not available"
-  ELSE show the results`, 'field offices → kiosks, catalogue of diseases → catalogue of artifacts'],
+  ELSE show the results`, 'field offices → kiosks, catalogue of diseases → catalogue of artifacts', `ARCHITECTURE
+
+[Dashboard 1]                  [Dashboard 2]
+      ^                              ^
+      | question / answer (JSON)     |
+      +--------------+---------------+
+                     v
+           [FastAPI + Pydantic]
+     /transcribe    /match    /health
+                     ^
+                     | checked data / result
+      +--------------+---------------+
+      v                              v
+[Speech model]                 [Search model]
+ Whisper                        Sentence-Transformers
+                                     ^
+                                     | read
+                                     v
+                        [Catalogue]     [SQLite history]`],
     dash: ['2d', 'Dashboard¦Dashboard', ['*Upload voice', 'Edit text', 'Set threshold', 'Call API', '+Ranked results', 'History chart'],
       [['st.file_uploader()', 'the user gives a file¦user file deta hai'], ['st.audio()', 'plays the sound¦awaaz chalata hai'], ['st.text_area()', 'a box for editing text¦text badalne ka box'], ['st.slider()', 'a slider for the threshold¦threshold ka slider'], ['st.session_state', 'remembers values after each click¦har click ke baad values yaad rakhta hai'], ['st.dataframe(), st.line_chart()', 'show a table and a chart¦table aur chart dikhate hain']],
       `LIBRARIES: streamlit, requests, pandas
@@ -211,7 +246,7 @@ START THE APP
 
 CHOICE: --onedir, because big models then start faster`, 'field office → museum kiosk, agronomist app → visitor app']
   };
-  const card = ([, , boxes, fn, code, swap]) => flow(boxes, 'Your diagram. The arrows show where the data goes.¦Tumhara diagram. Arrows dikhate hain data kahan jata hai.') +
+  const card = ([, , boxes, fn, code, swap, typed]) => (typed ? ps('Draw the architecture diagram from above. No time to draw? Type it like this:¦Oopar wala architecture diagram banao. Draw karne ka waqt nahi? Isay aise type karo:') + pre(typed).replace(' class="soft"', '') : flow(boxes, 'Your diagram. The arrows show where the data goes.¦Tumhara diagram. Arrows dikhate hain data kahan jata hai.')) +
     h3('Libraries and key functions¦Libraries aur key functions') + tb(['Write this¦Yeh likho', 'What it does¦Yeh kya karta hai'], fn.map(([f, w]) => [`<code>${esc(f)}</code>`, w])) +
     h3('Pseudocode to type¦Type karne ka pseudocode') + pre(code) +
     `<p><b>${b('For the second story, change these words:¦Doosri kahani ke liye yeh alfaaz badlo:')}</b> <span lang="en">${swap}</span></p>`;
