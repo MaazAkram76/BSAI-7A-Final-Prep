@@ -85,6 +85,15 @@
       ['Choose e, the number that locks¦e chuno, jo lock karta hai', 'e = 3. The rule: no number except 1 may divide both e and φ(n). So 5 is not allowed here, because 5 divides 20.¦e = 3. Rule: 1 ke siwa koi number e aur φ(n) dono ko divide na kare. Is liye yahan 5 allowed nahi, kyunke 5, 20 ko divide karta hai.'],
       ['Find d, the number that opens¦d nikalo, jo kholta hai', 'The rule: e × d must be 1 more than a multiple of φ(n). The first multiple is 20, and 20 + 1 = 21. Now 21 ÷ 3 = 7. So d = 7.¦Rule: e × d, φ(n) ke kisi multiple se 1 zyada ho. Pehla multiple 20 hai, aur 20 + 1 = 21. Ab 21 ÷ 3 = 7. Is liye d = 7.'],
       ['Give one key away and hide the other¦Ek key sab ko do, doosri chhupao', 'Everyone gets (3, 33). Ali tells nobody the number 7.¦Sab ko (3, 33) milti hai. Ali number 7 kisi ko nahi batata.']]) +
+    h3('What is gcd?¦gcd kya hai?') +
+    ps('<b>gcd</b> means <b>greatest common divisor</b>. A divisor is a number that divides another number with nothing left over. Common means that it divides both numbers. Greatest means the biggest one. So the gcd is the biggest number that divides both numbers.¦<b>gcd</b> ka matlab <b>greatest common divisor</b> hai. Divisor woh number hai jo doosre number ko poora divide kare aur kuch na bache. Common matlab dono numbers ko divide kare. Greatest matlab sab se bara. Yani gcd woh sab se bara number hai jo dono ko divide karta hai.') +
+    ps('<b>Example: gcd(12, 20).</b>¦<b>Misaal: gcd(12, 20).</b>') +
+    stp([['Write the divisors of 12¦12 ke divisors likho', '1, 2, 3, 4, 6, 12'],
+      ['Write the divisors of 20¦20 ke divisors likho', '1, 2, 4, 5, 10, 20'],
+      ['Find the numbers that are in both lists¦Woh numbers dhoondo jo dono lists mein hain', '1, 2, 4'],
+      ['Take the biggest one¦Sab se bara lo', 'gcd(12, 20) = 4']]) +
+    ps('<b>Why RSA needs it:</b> you may use e only if gcd(e, φ(n)) = 1. This means that only 1 divides both of them. If the gcd is not 1, no d exists.¦<b>RSA mein kyun chahiye:</b> e sirf tab use kar sakte ho jab gcd(e, φ(n)) = 1 ho. Matlab dono ko sirf 1 divide karta hai. Agar gcd 1 nahi to d hota hi nahi.') +
+    tb(['e', 'φ(n)', 'Numbers that divide both¦Jo dono ko divide karein', 'gcd', 'Can you use this e?¦Kya yeh e chalega?'], [['3', '20', '1', '1', 'Yes¦Haan'], ['5', '20', '1, 5', '5', 'No¦Nahi'], ['6', '20', '1, 2', '2', 'No¦Nahi']]) +
     h3('How to find d, slowly¦d kaise nikalein, aaram se') + form('(e × d) mod φ(n) = 1') +
     ps('In words: multiply e by d, divide by φ(n), and the remainder must be 1. You know e and φ(n). You are looking for d.¦Matlab: e ko d se multiply karo, φ(n) se divide karo, aur remainder 1 hona chahiye. e aur φ(n) pata hain. d dhoondna hai.') +
     stp([['Take φ(n) and add 1¦φ(n) lo aur 1 jama karo', 'A number that is 1 more than φ(n) leaves remainder 1.¦Jo number φ(n) se 1 zyada ho, us ka remainder 1 hota hai.'],
