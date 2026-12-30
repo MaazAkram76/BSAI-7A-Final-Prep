@@ -124,23 +124,26 @@ REPORT
   read the last 7 days with pandas.read_sql_query()
   calculate the average for each day with groupby().mean()
   draw a line chart`, 'tanks → zones, samples → readings, incidents → detections and actions'],
-    speech: ['2a', 'Voice to text¦Awaaz se text', ['*Microphone', 'Load 16 kHz mono', 'Remove noise', 'VAD: keep speech', 'Whisper', '+User checks text'],
-      [['soundfile.read()', 'reads a sound file¦sound file parhta hai'], ['librosa.load(file, sr=16000, mono=True)', 'loads the sound in the right form¦awaaz sahi shakal mein load karta hai'], ['librosa.feature.melspectrogram()', 'makes a picture of the tones¦suron ki picture banata hai'], ['librosa.effects.split()', 'finds the parts that are not silent¦woh hisse dhoondta hai jo khamosh nahi'], ['whisper.load_model("base")', 'loads the speech model¦speech model load karta hai'], ['model.transcribe()', 'turns speech into text¦baat ko text banata hai']],
-      `LIBRARIES: librosa, soundfile, whisper
+    speech: ['2a', 'Voice to text¦Awaaz se text', ['*Microphone: question.wav', 'librosa: 16,000 Hz, mono', 'Filter: cut below 80 Hz', '+Silero VAD: keep speech only', 'Whisper: speech to text', 'User checks the text'],
+      [['librosa.load("question.wav", sr=16000, mono=True)', 'loads the sound in the form that Whisper needs¦awaaz us shakal mein load karta hai jo Whisper ko chahiye'], ['get_speech_timestamps(sound, vad_model)', 'Silero VAD: gives the start and end of each part with speech¦Silero VAD: har baat wale hisse ka shuru aur aakhir deta hai'], ['pipeline("automatic-speech-recognition", model="openai/whisper-tiny.en")', 'loads Whisper, as in Lab 4¦Whisper load karta hai, jaise Lab 4 mein'], ['soundfile.write("clean.wav", speech, 16000)', 'saves the cleaned sound¦saaf awaaz save karta hai'], ['load_silero_vad()', 'loads the VAD model¦VAD model load karta hai'], ['scipy.signal.butter(), sosfilt()', 'make and use the filter for low noise¦neeche ke shor ka filter banate aur chalate hain'], ['librosa.stft()', 'calculates the spectrogram (only for testing)¦spectrogram banata hai (sirf testing ke liye)']],
+      `LIBRARIES: librosa, soundfile, scipy, silero-vad, transformers (Whisper)
 START
-  record the farmer while the button is pressed
-  load the sound with librosa.load(): 16000 Hz, one channel
-  IF the sound is empty or too short THEN ask the farmer to record again
-  remove the very low tones, because this is wind
-  VAD: find the parts with speech and delete the silence
-  IF there is no speech THEN ask the farmer to record again
-  load the offline model with whisper.load_model()
-  text = model.transcribe(speech parts)
-  show the text to the farmer
-  IF the text is wrong THEN the farmer corrects it
-  send the text to the search
-END`, 'farmer → visitor, wind → noise of the crowd'],
-    match: ['2b', 'Search by meaning¦Matlab se search', ['*User text', 'Clean, keep "not"', 'Make embedding', 'Compare with catalogue', '+Best 3 answers'],
+  load Silero VAD with load_silero_vad()
+  load Whisper with pipeline("automatic-speech-recognition", model="openai/whisper-tiny.en")
+  record while the button is pressed, save question.wav
+  sound = librosa.load("question.wav", sr=16000, mono=True)
+  remove everything below 80 Hz with a scipy filter
+  parts = get_speech_timestamps(sound, vad_model)
+  IF there are no parts THEN
+    say "I heard no speech, please record again"
+  ELSE
+    speech = join only these parts
+    save it with soundfile.write("clean.wav", speech, 16000)
+    text = whisper("clean.wav")["text"]
+    show the text, the user can correct it
+    send the text to the search
+END`, 'farmer → visitor, wind → crowd noise'],
+    match: ['2b', 'Search by meaning¦Matlab se search', ['*User text', 'Clean, keep "not"', 'all-MiniLM-L6-v2: text to numbers', 'semantic_search: compare with catalogue', '+Best 3 answers'],
       [['nltk.word_tokenize()', 'cuts the text into words¦text ko alfaaz mein kaatta hai'], ['spacy.load("en_core_web_sm")', 'loads a tool that finds the basic form of words¦tool load karta hai jo lafz ki bunyadi shakal dhoondta hai'], ['TfidfVectorizer().fit_transform()', 'turns words into numbers¦alfaaz ko numbers banata hai'], ['SentenceTransformer("all-MiniLM-L6-v2")', 'loads the meaning model¦matlab wala model load karta hai'], ['model.encode()', 'turns a sentence into numbers¦jumle ko numbers banata hai'], ['util.semantic_search()', 'finds the entries with the nearest meaning¦sab se qareeb matlab wali entries dhoondta hai']],
       `LIBRARIES: spacy (or nltk), scikit-learn, sentence-transformers
 
