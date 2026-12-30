@@ -59,17 +59,17 @@ START
     send the highest confidence to the controller
 END`, 'sick fish → insect or damaged leaf'],
     stream: ['1c', 'Arduino to Python¦Arduino se Python', ['*Sensors', 'Arduino', 'USB serial', 'Read + check line', 'Remove bad values', 'Smooth', '+Clean value + time'],
-      [['Serial.begin(9600)', 'Arduino: sets the speed¦Arduino: speed set karta hai'], ['analogRead()', 'Arduino: reads a sensor¦Arduino: sensor parhta hai'], ['Serial.println()', 'Arduino: sends one line¦Arduino: ek line bhejta hai'], ['serial.Serial("COM3", 9600, timeout=1)', 'Python: opens the cable, waits 1 second at most¦Python: cable kholta hai, zyada se zyada 1 second intezar'], ['readline()', 'Python: reads one line¦Python: ek line parhta hai'], ['statistics.median()', 'gives the middle value¦darmiyani value deta hai'], ['time.time()', 'gives the time now¦abhi ka waqt deta hai']],
+      [['Serial.begin(115200)', 'Arduino: sets the speed¦Arduino: speed set karta hai'], ['analogRead()', 'Arduino: reads a sensor¦Arduino: sensor parhta hai'], ['Serial.println()', 'Arduino: sends one line¦Arduino: ek line bhejta hai'], ['serial.Serial("COM3", 115200, timeout=1)', 'Python: opens the cable, waits 1 second at most¦Python: cable kholta hai, zyada se zyada 1 second intezar'], ['readline()', 'Python: reads one line¦Python: ek line parhta hai'], ['statistics.median()', 'gives the middle value¦darmiyani value deta hai'], ['time.time()', 'gives the time now¦abhi ka waqt deta hai']],
       `LIBRARIES: pyserial (serial), statistics, time
 
 ARDUINO
-  set the speed with Serial.begin(9600)
+  set the speed with Serial.begin(115200)
   REPEAT two times per second
     read the sensors with analogRead()
-    send one line with Serial.println(), for example "T=26.4,PH=7.2,DO=5.8,TU=12"
+    send one line with Serial.println(), for example "T=26.4;PH=7.1;DO=5.8"
 
 PYTHON
-  open the cable: serial.Serial("COM3", 9600, timeout=1)
+  open the cable: serial.Serial("COM3", 115200, timeout=1)
   REPEAT
     read one line with readline()
     IF the line is empty THEN count it as "no data"
@@ -88,20 +88,19 @@ START
   REPEAT
     take the newest camera result and its time
     find the sensor value with the nearest time
-    IF the sensor value is older than 1 second THEN
+    IF the sensor value is too old THEN
       turn the warning ON and go to the safe mode
     ELSE
       make every danger a number from 0 to 1
       risk = 0.4 x camera + 0.4 x low oxygen + 0.2 x temperature
-      IF oxygen is below 3 mg/L THEN aerator ON at once
+      IF oxygen is very low THEN aerator ON at once
       ELSE IF risk is 0.5 or more THEN aerator ON
       ELSE IF risk is 0.3 or less THEN aerator OFF
       ELSE change nothing
-    IF pH is below 6.5 or above 8.5 THEN open the water valve
     send the order with ser.write()
-    check after 5 minutes: did the oxygen go up?
+    check after some time: did the oxygen go up?
     IF not THEN call a person
-END`, 'Pump: ON if soil moisture is below 30 %, OFF above 45 %. Fan: ON above 30 °C or 85 % humidity. Warning light: pest risk = 0.6 x camera + 0.2 x humidity + 0.2 x temperature, ON at 0.5 or more. The camera gives 25 pictures per second, the Arduino 2 values per second'],
+END`, 'low oxygen → dry soil, aerator → irrigation pump. The camera gives 25 pictures per second, the Arduino 2 values per second'],
     store: ['1e', 'Database and reports¦Database aur reports', ['*Sensor values + events', 'INSERT', 'Commit', 'SQLite file', 'pandas', '+Chart and report'],
       [['sqlite3.connect("farm.db")', 'opens the database file¦database file kholta hai'], ['execute("CREATE TABLE …")', 'makes a table¦table banata hai'], ['execute("INSERT … VALUES (?, ?)")', 'adds one row¦ek row dalta hai'], ['commit()', 'saves it on the disk¦disk par save karta hai'], ['pandas.read_sql_query()', 'reads rows into a pandas table¦rows ko pandas table mein parhta hai'], ['groupby().mean()', 'gives the average for each group¦har group ka average deta hai']],
       `LIBRARIES: sqlite3, pandas
@@ -116,7 +115,7 @@ SAVE
   make the tables if they do not exist
   FOR each new sensor value
     add a row with INSERT
-    commit() every 5 seconds
+    commit() after a few seconds
   FOR each incident or machine order
     add a row with INSERT
     commit() at once, so a power cut cannot delete it
@@ -154,7 +153,7 @@ ONCE, BEFORE USE
   save these numbers
 
 FOR EACH QUESTION
-  make small letters and remove extra spaces
+  take the text and make it clean
   keep the words "no" and "not"
   turn the text into numbers with model.encode()
   find the best 3 entries with util.semantic_search()
