@@ -340,7 +340,7 @@
   K.caseHTML = (c, T, ur, open) => `<details class="item pq case" id="item-${c.id}" ${open ? 'open' : ''}><summary>${T(c.title)} <em>${marks(c)} marks</em></summary><div>
       <h3>${T('The case')}</h3>${c.story.map(x => `<p lang="en">${x}</p>${ur ? `<p class="mean">${T(x)}</p>` : ''}`).join('')}
       ${c.find.length ? `<h3>${T('What the security check found')}</h3><ul>${c.find.map(x => `<li><span lang="en">${x}</span>${ur ? `<span class="mean">${T(x)}</span>` : ''}</li>`).join('')}</ul>` : ''}${c.fig}
-      <h3>${T('The questions')}</h3><p>${T('Write your own answer on paper first. Then open a question to see the answer.')}</p>
+      <h3>${T('The questions')}</h3>${c.id === 'quiz3' ? `<p><a class="btn" href="#is-quiz4">${T('Learn the topics of this quiz first')}</a></p>` : ''}<p>${T('Write your own answer on paper first. Then open a question to see the answer.')}</p>
       ${c.parts.map((p, i) => `<details class="part"><summary lang="en"><span>${'abcd'[i]}) ${p.q} ${p.m ? `<em>${p.m} marks</em>` : ''}</span></summary><ol class="pcs">${p.a.map(a => `<li><p class="qs"><b>${T('It means')}</b><span>${T(a.mean)}</span></p><div class="wr" lang="en"><b>${T('Write this')}</b>${a.lines.filter(tip).map(x => `<p class="tip">${x}</p>`).join('')}${ul(a.lines.filter(x => !tip(x)))}${a.pic}</div>${ur ? `<details class="orig"><summary>${T('In Roman Urdu')}</summary>${ul(a.lines.map(x => T(x)))}</details>` : ''}</li>`).join('')}</ol></details>`).join('')}
       <p class="lab">${T('Lessons for this case')}</p><p class="clinks">${c.topics.map(id => `<a href="#is-${id}">${T(name(id).title)}</a>`).join('')}</p></div></details>`;
   K.casesOf = id => list.filter(c => c.topics.includes(id)).sort((a, z) => a.topics.indexOf(id) - z.topics.indexOf(id));

@@ -177,7 +177,7 @@
     const v = visible(s, lab), two = part(s, 1).length, out = lab ? [] : s.topics.filter(t => t.out), pp = paperOf(s, lab);
     const list = (s, lab, v) => `${v.length ? `<ol class="topics">${v.map(t => { const id = s.id + '-' + t.id; return `<li class="${done[id] ? 'done' : ''}"><a href="#${id}"><b>${T(t.title)}</b><span>${T(t.say)}</span></a>${tick(id, t)}</li>`; }).join('')}</ol>` : none()}<ol class="topics"><li><a href="#${testId(s, lab)}"><b>${T(testName(lab, s))}</b><span>${T(s.paper ? 'Fifteen random questions from the sample paper lessons.' : lab ? 'Fifteen random questions, only from the lab.' : 'Fifteen random questions, only from theory.')}</span></a></li></ol>`;
     document.title = s.name + (lab ? ' lab' : ''); subjectBar(s, '', lab);
-    main.innerHTML = `<header class="hero"><h1>${s.name}</h1><p>${T(lab ? 'Lab exam practice' : s.intro)}</p>${halfBar(s, lab)}${two ? tabs(s.id, lab) : ''}${filterHTML(pp ? [s, pp] : [s], lab)}</header><div class="wrap"><div class="srcs">${SRC.subject(s.id, lab, now(s, lab).map(t => t.id))}</div>${SRC.more(s.id, lab, T)}${PREP.special[s.id] ? allLink(s, lab) : ''}${caseLink(s, lab)}${s.id === 'is' && !lab ? `<p class="alls"><a class="btn" href="#is-quiz4">${icon('<circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6.5"/>')}<span>${T('Quiz 4')}</span> <b>${PREP.quiz4.length}</b></a></p>` : ''}${s.source && !lab ? `<details class="info"><summary aria-label="${T('About these notes')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 11v6M12 7v.5"/></svg></summary><p>${T(s.source)}</p></details>` : ''}
+    main.innerHTML = `<header class="hero"><h1>${s.name}</h1><p>${T(lab ? 'Lab exam practice' : s.intro)}</p>${halfBar(s, lab)}${two ? tabs(s.id, lab) : ''}${filterHTML(pp ? [s, pp] : [s], lab)}</header><div class="wrap"><div class="srcs">${SRC.subject(s.id, lab, now(s, lab).map(t => t.id))}</div>${SRC.more(s.id, lab, T)}${PREP.special[s.id] ? allLink(s, lab) : ''}${caseLink(s, lab)}${s.id === 'is' && !lab ? `<p class="alls"><a class="btn" href="#is-quiz4">${icon('<circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6.5"/>')}<span>${T('Quiz 3 and Quiz 4: the topics')}</span></a></p>` : ''}${s.source && !lab ? `<details class="info"><summary aria-label="${T('About these notes')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 11v6M12 7v.5"/></svg></summary><p>${T(s.source)}</p></details>` : ''}
       ${lab ? '' : sylLink(s)}${pp ? `<h2>${T('Sample paper for the lab exam')}</h2><p>${T(pp.source)}</p>${list(pp, false, visible(pp))}<h2>${T('Lab lessons')}</h2>` : ''}${list(s, lab, v)}${out.length ? `<details class="outs"><summary>${T('Not in this final')} (${out.length})</summary><div><ol class="topics">${out.map(t => `<li><a href="#${s.id}-${t.id}"><b>${T(t.title)}</b></a></li>`).join('')}</ol></div></details>` : ''}</div>`;
   }
 
@@ -315,12 +315,15 @@
       ${list.map(t => `<section><h2>${T(t.title)}</h2><ol class="alist">${PREP.focus[s.id + '-' + t.id].items.map(w => `<li><a href="#${s.id}-${t.id}/${w}">${T(K.titleOf(w))}</a></li>`).join('')}</ol></section>`).join('')}
       <details class="item"><summary>${T(x.sheet)}</summary><div>${T(sheet)}</div></details></div>`;
   }
-  // The 30 questions of Quiz 4, always all of them
-  function quiz4(s) {
-    const id = 'is-quiz4', list = PREP.quiz4; document.title = 'Quiz 4'; subjectBar(s, '', false);
-    main.innerHTML = `<header class="hero">${crumb(s, false)}<h1>${T('Quiz 4')}</h1><p>${T('All 30 questions of Quiz 4.')}${best[id] ? ' ' + T(`Your best is ${best[id]}%.`) : ''}</p></header><div class="wrap"><p>${T('The questions and right answers are from the quiz. The wrong options and the reasons are written for this app.')}</p>${quizHTML(list, id)}<div class="end">${turn('prev', '#is', 'Previous', T('All topics'))}<button type="button" id="again">${T('Start again')}</button>${turn('next', '#is-cases', 'Next', T('All case studies'))}</div></div>`;
+  // The topics of Quiz 3 and Quiz 4, explained first. The 30 questions of Quiz 4 are closed at the end.
+  function quiz4(s, item, open) {
+    const id = 'is-quiz4', list = PREP.quiz4; document.title = 'Quiz 3 and Quiz 4: the topics'; subjectBar(s, '', false);
+    const part = n => `<h2>${T('Topics of Quiz ' + n)}</h2>${PREP.quizTopics.filter(t => t.quiz === n).map(t => `<details class="item" id="item-${t.id}" ${t.id === item ? 'open' : ''}><summary>${T(t.title)}</summary><div>${T(t.html)}<p><b>${T('Full lesson:')}</b> <a href="#is-${t.id}">${T(t.full)}</a></p></div></details>`).join('')}`;
+    main.innerHTML = `<header class="hero">${crumb(s, false)}<h1>${T('Quiz 3 and Quiz 4: the topics')}</h1><p>${T('Learn each topic first. The questions come at the end.')}</p></header><div class="wrap">${part(3)}${part(4)}
+      <h2>${T('Now test yourself')}</h2><p><a href="#is-cases/quiz3">${T('Quiz 3: read the story and the questions')}</a></p><details class="item" id="item-questions" ${open ? 'open' : ''}><summary>${T('Open the 30 questions of Quiz 4')}</summary><div><p>${T('The questions and right answers are from the quiz. The wrong options and the reasons are written for this app.')}${best[id] ? ' ' + T(`Your best is ${best[id]}%.`) : ''}</p>${quizHTML(list, id)}<button type="button" id="again">${T('Start again')}</button></div></details>
+      <div class="end">${turn('prev', '#is', 'Previous', T('All topics'))}${turn('next', '#is-cases', 'Next', T('All case studies'))}</div></div>`;
     wireQuiz(main.querySelector('.quiz'), list, id);
-    document.getElementById('again').addEventListener('click', () => { quizzes = {}; quiz4(s); scrollTo(0, 0); });
+    document.getElementById('again').addEventListener('click', () => { quizzes = {}; quiz4(s, '', true); document.getElementById('item-questions').scrollIntoView(); });
   }
   // All case studies of one subject: the mid paper first, then the new ones
   function casePage(s) {
@@ -342,7 +345,7 @@
     if (tid === 'syllabus' && s.syllabus) return sylPage(s);
     if (PREP.special[s.id] && (tid === 'all' || tid === 'laball')) return allPage(s, tid === 'laball');
     if (tid === 'cases' && casesIn(s)) { casePage(s); const c = item && document.getElementById('item-' + item); if (c) c.open = true; return; }
-    if (sid === 'is' && tid === 'quiz4') return quiz4(s);
+    if (sid === 'is' && tid === 'quiz4') return quiz4(s, item);
     if (!tid || tid === 'lab') return subject(s, tid === 'lab' && two);
     if (tid === 'test' || (tid === 'labtest' && two)) return test(s, tid === 'labtest');
     const t = s.topics.find(x => x.id === tid); if (t && !t.lab && split(s) && !!t.pre !== isPre(s)) { half[s.id] = t.pre ? 'pre' : 'post'; save('prep-half', half); }
