@@ -324,10 +324,10 @@
   }
   // All case studies of one subject: the mid paper first, then the new ones
   function casePage(s) {
-    const x = PREP.cases[s.id], part = (mid, title, note) => `<h2>${T(title)}</h2>${note ? `<p>${T(note)}</p>` : ''}${x.list.filter(c => c.mid === mid).map(c => K.caseHTML(c, T, lang === 'ur')).join('')}`;
+    const x = PREP.cases[s.id], part = (kind, title, note) => `<h2>${T(title)}</h2>${note ? `<p>${T(note)}</p>` : ''}${x.list.filter(c => c.kind === kind).map(c => K.caseHTML(c, T, lang === 'ur')).join('')}`;
     document.title = x.all; subjectBar(s, '', false);
-    main.innerHTML = `<header class="hero">${crumb(s, false)}<h1>${T(x.all)}</h1><p>${T('The three questions of the mid paper with answers, and new practice cases in the same style.')}</p></header><div class="wrap">
-      <details class="item"><summary>${T('How to answer a case study')}</summary><div>${T(K.steps(x.how))}</div></details>${part(true, 'Your mid paper')}${part(false, 'New cases in the same style', 'The new cases are practice. They are not the real final paper.')}</div>`;
+    main.innerHTML = `<header class="hero">${crumb(s, false)}<h1>${T(x.all)}</h1><p>${T('Your mid paper, Quiz 3 and Assignments 2 and 3 with answers, and new practice cases in the same style.')}</p></header><div class="wrap">
+      <details class="item"><summary>${T('How to answer a case study')}</summary><div>${T(K.steps(x.how))}</div></details>${part('mid', 'Your mid paper')}${part('hw', 'Quiz 3 and your assignments', 'The questions are your teacher’s. The answers are written for this app in short form, for the exam.')}${part('new', 'New cases in the same style', 'The new cases are practice. They are not the real final paper.')}</div>`;
   }
   const tabs2 = (s, lab) => `<nav class="tabs" aria-label="${T('Theory or lab')}">${['Theory', 'Lab'].map((w, k) => `<a href="#${allId(s, k)}" ${!!lab === !!k ? 'aria-current="page"' : ''}>${SECTION[k]}<span>${w}</span></a>`).join('')}</nav>`;
 
