@@ -177,7 +177,7 @@
     const v = visible(s, lab), two = part(s, 1).length, out = lab ? [] : s.topics.filter(t => t.out), pp = paperOf(s, lab);
     const list = (s, lab, v) => `${v.length ? `<ol class="topics">${v.map(t => { const id = s.id + '-' + t.id; return `<li class="${done[id] ? 'done' : ''}"><a href="#${id}"><b>${T(t.title)}</b><span>${T(t.say)}</span></a>${tick(id, t)}</li>`; }).join('')}</ol>` : none()}<ol class="topics"><li><a href="#${testId(s, lab)}"><b>${T(testName(lab, s))}</b><span>${T(s.paper ? 'Fifteen random questions from the sample paper lessons.' : lab ? 'Fifteen random questions, only from the lab.' : 'Fifteen random questions, only from theory.')}</span></a></li></ol>`;
     document.title = s.name + (lab ? ' lab' : ''); subjectBar(s, '', lab);
-    main.innerHTML = `<header class="hero"><h1>${s.name}</h1><p>${T(lab ? 'Lab exam practice' : s.intro)}</p>${halfBar(s, lab)}${two ? tabs(s.id, lab) : ''}${filterHTML(pp ? [s, pp] : [s], lab)}</header><div class="wrap"><div class="srcs">${SRC.subject(s.id, lab, now(s, lab).map(t => t.id))}</div>${SRC.more(s.id, lab, T)}${PREP.special[s.id] ? allLink(s, lab) : ''}${s.source && !lab ? `<details class="info"><summary aria-label="${T('About these notes')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 11v6M12 7v.5"/></svg></summary><p>${T(s.source)}</p></details>` : ''}
+    main.innerHTML = `<header class="hero"><h1>${s.name}</h1><p>${T(lab ? 'Lab exam practice' : s.intro)}</p>${halfBar(s, lab)}${two ? tabs(s.id, lab) : ''}${filterHTML(pp ? [s, pp] : [s], lab)}</header><div class="wrap"><div class="srcs">${SRC.subject(s.id, lab, now(s, lab).map(t => t.id))}</div>${SRC.more(s.id, lab, T)}${PREP.special[s.id] ? allLink(s, lab) : ''}${caseLink(s, lab)}${s.source && !lab ? `<details class="info"><summary aria-label="${T('About these notes')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 11v6M12 7v.5"/></svg></summary><p>${T(s.source)}</p></details>` : ''}
       ${lab ? '' : sylLink(s)}${pp ? `<h2>${T('Sample paper for the lab exam')}</h2><p>${T(pp.source)}</p>${list(pp, false, visible(pp))}<h2>${T('Lab lessons')}</h2>` : ''}${list(s, lab, v)}${out.length ? `<details class="outs"><summary>${T('Not in this final')} (${out.length})</summary><div><ol class="topics">${out.map(t => `<li><a href="#${s.id}-${t.id}"><b>${T(t.title)}</b></a></li>`).join('')}</ol></div></details>` : ''}</div>`;
   }
 
@@ -189,13 +189,13 @@
 
   function topic(s, t) {
     const id = s.id + '-' + t.id, lab = !!t.lab, list = t.out ? s.topics.filter(x => x.out) : now(s, lab), i = list.indexOf(t), sp = onlyExtra(), mine = x => !sp || PREP.focus[s.id + '-' + x.id], next = list.slice(i + 1).find(mine), prev = list.slice(0, i).reverse().find(mine), f = sp && PREP.focus[id];
-    const exam = sp ? (f?.ask || []).map(k => t.exam[k]) : t.exam || [], home = sp ? '#' + allId(s, lab) : '';
+    const exam = mode === 'case' ? [] : sp ? (f?.ask || []).map(k => t.exam[k]) : t.exam || [], home = sp ? '#' + allId(s, lab) : '';
     const label = () => T(done[id] ? 'Done. Click to undo' : 'I understand this topic');
     document.title = T(t.title); subjectBar(s, t.id, lab);
     main.innerHTML = `<header class="hero">${crumb(s, lab)}<h1>${T(t.title)}</h1><p>${T(t.say)}</p>${SRC.topic(s.id, t.id)}${halfBar(s, lab)}</header>
-      <article class="wrap way-${mode}">${modeBar(s)}${sp ? allLink(s, lab) : ''}${t.easy ? T(t.easy) : ''}${t.easy && mode !== 'steps' ? `<details class="deep"><summary>${T('More detail, only if you have time')}</summary><div>` : ''}${T(lesson(s, t))}
+      <article class="wrap way-${mode}">${modeBar(s, lab)}${sp ? allLink(s, lab) : ''}${mode === 'case' ? caseLink(s, lab) + `<h2>${T('Case studies with this topic')}</h2>` + K.casesOf(t.id).map((c, i) => K.caseHTML(c, T, lang === 'ur', !i)).join('') : ''}${t.easy ? T(t.easy) : ''}${t.easy && mode !== 'steps' ? `<details class="deep"><summary>${T('More detail, only if you have time')}</summary><div>` : ''}${mode === 'case' ? '' : T(lesson(s, t))}
       ${exam.length && mode !== 'pictures' ? `<section><h2>${T('Exam questions with full answers')}</h2><p>${T('Write your own answer on paper first. Then open the model answer.')}</p>${exam.map(examHTML).join('')}</section>` : ''}${t.easy && mode !== 'steps' ? '</div></details>' : ''}
-      ${t.quiz && !sp && mode !== 'pictures' ? `<section><h2>${T('Check yourself')}</h2>${quizHTML(t.quiz, id)}</section>` : ''}
+      ${t.quiz && !sp && mode !== 'pictures' && mode !== 'case' ? `<section><h2>${T('Check yourself')}</h2>${quizHTML(t.quiz, id)}</section>` : ''}
       ${mode === 'steps' ? `<div class="stepper"><span class="track"><i></i></span><button type="button" data-step="-1" aria-label="${T('Previous step')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><b aria-live="polite"></b><button type="button" data-step="1">${T('Next step')}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>` : ''}<div class="end">${prev ? turn('prev', `#${s.id}-${prev.id}`, 'Previous', T(prev.title)) : turn('prev', home || '#' + at(s, lab), 'Previous', T(sp ? sp.all : 'All topics'))}<button type="button" id="mark" aria-pressed="${!!done[id]}">${label()}</button>${next ? turn('next', `#${s.id}-${next.id}`, 'Next', T(next.title)) : turn('next', home || '#' + testId(s, lab), 'Next', T(sp ? sp.all : testName(lab, s)))}</div></article>`;
     main.querySelectorAll('.tool').forEach(mountTool); main.querySelectorAll('[data-fn]').forEach(mountFn); main.querySelectorAll('.walk').forEach(mountWalk);
     const q = main.querySelector('.quiz'); if (q) wireQuiz(q, t.quiz, id);
@@ -213,16 +213,19 @@
   ], icon = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
   let base = load('prep-mode', 'direct'); if (!MODES.some(m => m[0] === base)) base = 'direct';
   let mode = base; const extraOn = load('prep-extra', {});
-  const modesOf = s => PREP.special[s.id] ? [...MODES, [PREP.special[s.id].mode, PREP.special[s.id].name, PREP.special[s.id].icon]] : MODES;
+  // Case study: one more mode, only in the theory part of a subject that has cases
+  const casesIn = (s, lab) => !lab && PREP.cases[s.id];
+  const modesOf = (s, lab) => [...MODES, ...[PREP.special[s.id], casesIn(s, lab)].filter(Boolean).map(x => [x.mode, x.name, x.icon])];
   const onlyExtra = () => Object.values(PREP.special).find(x => x.mode === mode);
-  const pickMode = s => { mode = PREP.special[s.id] && extraOn[s.id] ? PREP.special[s.id].mode : base; };
+  const pickMode = (s, lab) => { const on = extraOn[s.id]; mode = on === 'case' ? (casesIn(s, lab) ? 'case' : base) : PREP.special[s.id] && on ? PREP.special[s.id].mode : base; };
+  const caseLink = (s, lab) => { const x = casesIn(s, lab); return x ? `<p class="alls"><a class="btn" href="#${s.id}-cases">${icon(x.icon)}<span>${T(x.all)}</span> <b>${x.list.length}</b></a></p>` : ''; };
   const allId = (s, lab) => `${s.id}-${lab ? 'laball' : 'all'}`, extraTopics = (s, lab) => now(s, lab).filter(t => PREP.focus[s.id + '-' + t.id]);
   const allLink = (s, lab) => { const x = PREP.special[s.id], n = extraTopics(s, lab).reduce((n, t) => n + PREP.focus[s.id + '-' + t.id].items.length, 0); return n ? `<p class="alls"><a class="btn" href="#${allId(s, lab)}">${icon(x.icon)}<span>${T(x.all)}</span> <b>${n}</b></a></p>` : ''; };
   const stepAt = {};
   // The switch above all other modes: before the mids or after the mids. Both halves have the same modes below it.
   const HALVES = [['pre', 'Before mids', '<path d="M12 4v16M4 7h8M4 12h8M4 17h8"/><path d="M16 9l4 3-4 3" opacity=".35"/>'], ['post', 'After mids', '<path d="M12 4v16M12 7h8M12 12h8M12 17h8"/><path d="M8 9l-4 3 4 3" opacity=".35"/>']];
   const halfBar = (s, lab) => split(s) && !lab ? `<div class="halves" role="group" aria-label="${T('Before or after the mids?')}">${HALVES.map(([k, n, d]) => `<button type="button" data-half="${k}" data-of="${s.id}" aria-pressed="${(k === 'pre') === isPre(s)}">${icon(d)}<span>${T(n)}</span></button>`).join('')}</div>` : '';
-  const modeBar = s => `<div class="ways ${PREP.special[s.id] ? 'six' : ''}" role="group" aria-label="${T('How should it be explained?')}">${modesOf(s).map(([k, name, d]) => `<button type="button" data-way="${k}" aria-pressed="${k === mode}">${icon(d)}<span>${T(name)}</span></button>`).join('')}</div>`;
+  const modeBar = (s, lab) => `<div class="ways ${['', 'six', 'seven'][modesOf(s, lab).length - MODES.length]}" role="group" aria-label="${T('How should it be explained?')}">${modesOf(s, lab).map(([k, name, d]) => `<button type="button" data-way="${k}" aria-pressed="${k === mode}">${icon(d)}<span>${T(name)}</span></button>`).join('')}</div>`;
   // The lesson text for the chosen mode, still in English
   function lesson(s, t) {
     const x = PREP.extra[s.id + '-' + t.id], START = /<section class="start">[\s\S]*?<\/section>/, key = x.key ? `<p class="key">${x.key}</p>` : (t.html.match(START)?.[0].match(/<p class="key">[\s\S]*?<\/p>/) || [''])[0];
@@ -284,8 +287,8 @@
   }
   main.addEventListener('click', e => {
     const b = e.target.closest('[data-way]'); if (!b || b.dataset.way === mode) return; const k = b.dataset.way;
-    const s = subjects.find(x => location.hash.slice(1).startsWith(x.id + '-')), own = PREP.special[s.id]?.mode === k;
-    newMode(k, modesOf(s), () => { if (own) extraOn[s.id] = 1; else { delete extraOn[s.id]; base = k; save('prep-mode', base); } save('prep-extra', extraOn); mode = k; if (mode === 'steps') for (const x in stepAt) delete stepAt[x]; route(); const w = main.querySelector('.ways'); if (!w) return; scrollTo(0, w.getBoundingClientRect().top + scrollY - bar.offsetHeight - 8); w.querySelector(`[data-way="${mode}"]`).focus({ preventScroll: true }); });
+    const s = subjects.find(x => location.hash.slice(1).startsWith(x.id + '-')), own = PREP.special[s.id]?.mode === k || k === 'case', lab = !!s.topics.find(t => s.id + '-' + t.id === location.hash.slice(1).split('/')[0])?.lab;
+    newMode(k, modesOf(s, lab), () => { if (own) extraOn[s.id] = k === 'case' ? k : 1; else { delete extraOn[s.id]; base = k; save('prep-mode', base); } save('prep-extra', extraOn); mode = k; if (mode === 'steps') for (const x in stepAt) delete stepAt[x]; route(); const w = main.querySelector('.ways'); if (!w) return; scrollTo(0, w.getBoundingClientRect().top + scrollY - bar.offsetHeight - 8); w.querySelector(`[data-way="${mode}"]`).focus({ preventScroll: true }); });
   });
   main.addEventListener('click', e => {
     const b = e.target.closest('[data-half]'); if (!b || b.getAttribute('aria-pressed') === 'true') return;
@@ -312,6 +315,13 @@
       ${list.map(t => `<section><h2>${T(t.title)}</h2><ol class="alist">${PREP.focus[s.id + '-' + t.id].items.map(w => `<li><a href="#${s.id}-${t.id}/${w}">${T(K.titleOf(w))}</a></li>`).join('')}</ol></section>`).join('')}
       <details class="item"><summary>${T(x.sheet)}</summary><div>${T(sheet)}</div></details></div>`;
   }
+  // All case studies of one subject: the mid paper first, then the new ones
+  function casePage(s) {
+    const x = PREP.cases[s.id], part = (mid, title, note) => `<h2>${T(title)}</h2>${note ? `<p>${T(note)}</p>` : ''}${x.list.filter(c => c.mid === mid).map(c => K.caseHTML(c, T, lang === 'ur')).join('')}`;
+    document.title = x.all; subjectBar(s, '', false);
+    main.innerHTML = `<header class="hero">${crumb(s, false)}<h1>${T(x.all)}</h1><p>${T('The three questions of the mid paper with answers, and new practice cases in the same style.')}</p></header><div class="wrap">
+      <details class="item"><summary>${T('How to answer a case study')}</summary><div>${T(K.steps(x.how))}</div></details>${part(true, 'Your mid paper')}${part(false, 'New cases in the same style', 'The new cases are practice. They are not the real final paper.')}</div>`;
+  }
   const tabs2 = (s, lab) => `<nav class="tabs" aria-label="${T('Theory or lab')}">${['Theory', 'Lab'].map((w, k) => `<a href="#${allId(s, k)}" ${!!lab === !!k ? 'aria-current="page"' : ''}>${SECTION[k]}<span>${w}</span></a>`).join('')}</nav>`;
 
   function route() {
@@ -319,11 +329,12 @@
     soft = null; if (APP.pages[sid]) return APP.pages[sid](tid);
     const s = subjects.find(x => x.id === sid);
     if (!s) return home(tid === 'lab');
-    if (item && PREP.special[s.id] && !extraOn[s.id]) { extraOn[s.id] = 1; save('prep-extra', extraOn); }
+    if (item && tid !== 'cases' && PREP.special[s.id] && (!extraOn[s.id] || extraOn[s.id] === 'case')) { extraOn[s.id] = 1; save('prep-extra', extraOn); }
     if (s.paper && !s.topics.some(t => t.id === tid) && tid !== 'test') return subject(subjects.find(x => x.id === 'ai'), true);
-    pickMode(s); const two = part(s, 1).length;
+    pickMode(s, !!s.topics.find(t => t.id === tid)?.lab); const two = part(s, 1).length;
     if (tid === 'syllabus' && s.syllabus) return sylPage(s);
     if (PREP.special[s.id] && (tid === 'all' || tid === 'laball')) return allPage(s, tid === 'laball');
+    if (tid === 'cases' && casesIn(s)) { casePage(s); const c = item && document.getElementById('item-' + item); if (c) c.open = true; return; }
     if (!tid || tid === 'lab') return subject(s, tid === 'lab' && two);
     if (tid === 'test' || (tid === 'labtest' && two)) return test(s, tid === 'labtest');
     const t = s.topics.find(x => x.id === tid); if (t && !t.lab && split(s) && !!t.pre !== isPre(s)) { half[s.id] = t.pre ? 'pre' : 'post'; save('prep-half', half); }
